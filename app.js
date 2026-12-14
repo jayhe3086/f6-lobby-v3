@@ -306,12 +306,23 @@
     ctx.fillStyle = "rgba(255,255,255,0.78)"; ctx.font = 'bold 42px "Microsoft YaHei", sans-serif';
     ctx.fillText("A1 规范待转区", mx(6.0), mz(-5.8));
 
-    // Left Blue Staff Walkway
-    ctx.fillStyle = "#365474"; ctx.fillRect(mx(-3.55), 0, 205, h);
-    ctx.fillStyle = "#edf4fc"; ctx.fillRect(mx(-3.55), 0, 10, h); ctx.fillRect(mx(-1.58), 0, 10, h);
+    // Left Blue Staff Walkway — curves cleanly NORTH of the soft divider (Z=-6.9) into the 3.6m portal (X=-1.68..-0.68)!
+    ctx.fillStyle = "#365474";
+    ctx.beginPath();
+    ctx.moveTo(mx(-3.55), mz(0));
+    ctx.lineTo(mx(-3.55), mz(-6.95));
+    ctx.quadraticCurveTo(mx(-3.55), mz(-8.15), mx(-1.68), mz(-8.55));
+    ctx.lineTo(mx(-1.68), mz(-9.0));
+    ctx.lineTo(mx(-0.68), mz(-9.0));
+    ctx.lineTo(mx(-0.68), mz(-8.35));
+    ctx.quadraticCurveTo(mx(-0.68), mz(-7.45), mx(-1.50), mz(-6.95));
+    ctx.lineTo(mx(-1.50), mz(0));
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#edf4fc"; ctx.lineWidth = 10; ctx.stroke();
+    ctx.fillStyle = "#edf4fc";
     for (let i = 0; i < 6; i++) {
       ctx.fillRect(mx(-3.38) + i * 30, mz(-1.45), 16, 90);
-      ctx.fillRect(mx(-3.38) + i * 30, mz(-8.55), 16, 75);
     }
     const px = mx(-2.52), py = mz(-3.5);
     ctx.fillStyle = "#ffffff";
@@ -321,22 +332,44 @@
     ctx.beginPath(); ctx.moveTo(px - 22, py + 4); ctx.lineTo(px, py - 10); ctx.lineTo(px + 22, py + 6); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(px - 18, py + 46); ctx.lineTo(px, py + 14); ctx.lineTo(px + 20, py + 46); ctx.stroke();
 
-    // Center-Right AGV Lane
-    ctx.fillStyle = "#949da8"; ctx.fillRect(mx(-0.50), 0, 186, h);
-    ctx.fillStyle = "#22c7d0"; ctx.fillRect(mx(-0.50), 0, 10, h); ctx.fillRect(mx(1.28), 0, 10, h);
+    // Center-Right AGV Lane — smoothly aligns to center of 3.6m portal (X=-0.62..+0.62) BEFORE Z=-9.0!
+    ctx.fillStyle = "#949da8";
+    ctx.beginPath();
+    ctx.moveTo(mx(-0.50), mz(0));
+    ctx.lineTo(mx(-0.50), mz(-6.6));
+    ctx.lineTo(mx(-0.62), mz(-8.3));
+    ctx.lineTo(mx(-0.62), mz(-9.0));
+    ctx.lineTo(mx(0.62), mz(-9.0));
+    ctx.lineTo(mx(0.62), mz(-8.3));
+    ctx.lineTo(mx(1.36), mz(-6.6));
+    ctx.lineTo(mx(1.36), mz(0));
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#22c7d0"; ctx.lineWidth = 10; ctx.stroke();
     ctx.strokeStyle = "#32dce4"; ctx.lineWidth = 10;
-    for (let z = -1.6; z >= -8.0; z -= 2.1) {
+    for (let z = -1.6; z >= -6.2; z -= 2.1) {
       const cx = mx(0.43), cy = mz(z);
       for (let off of [-14, 12]) {
         ctx.beginPath(); ctx.moveTo(cx - 30, cy + off + 16); ctx.lineTo(cx, cy + off - 12); ctx.lineTo(cx + 30, cy + off + 16); ctx.stroke();
       }
     }
 
-    // Far-Right Manual Freight Lane
-    ctx.fillStyle = "#7c848e"; ctx.fillRect(mx(1.40), 0, 210, h);
-    ctx.fillStyle = "#eab308"; ctx.fillRect(mx(1.40), 0, 10, h); ctx.fillRect(mx(3.40), 0, 12, h);
+    // Far-Right Manual Freight Lane — curves cleanly BEFORE Z=-9.0 into the right side of the 3.6m portal (X=+0.68..+1.68)!
+    ctx.fillStyle = "#7c848e";
+    ctx.beginPath();
+    ctx.moveTo(mx(1.40), mz(0));
+    ctx.lineTo(mx(1.40), mz(-6.4));
+    ctx.quadraticCurveTo(mx(1.40), mz(-7.2), mx(0.68), mz(-8.2));
+    ctx.lineTo(mx(0.68), mz(-9.0));
+    ctx.lineTo(mx(1.68), mz(-9.0));
+    ctx.lineTo(mx(1.68), mz(-8.55));
+    ctx.quadraticCurveTo(mx(3.50), mz(-8.1), mx(3.50), mz(-6.4));
+    ctx.lineTo(mx(3.50), mz(0));
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = "#eab308"; ctx.lineWidth = 10; ctx.stroke();
     ctx.fillStyle = "rgba(255,255,255,0.88)";
-    for (let z = -1.8; z >= -7.8; z -= 2.4) {
+    for (let z = -1.8; z >= -6.2; z -= 2.2) {
       const cx = mx(2.45), cy = mz(z);
       ctx.beginPath();
       ctx.moveTo(cx, cy - 48); ctx.lineTo(cx + 28, cy - 8); ctx.lineTo(cx + 11, cy - 8);
@@ -352,30 +385,39 @@
   lobbyFloor.rotation.x = -Math.PI / 2; lobbyFloor.position.set(0, 0.012, -4.5); lobbyFloor.receiveShadow = true;
   groundCoreGroup.add(lobbyFloor);
 
-  // Elevator Hall Floor
+  // Elevator Hall Floor — seamlessly joins the 3.6m portal entry lanes at Z=-9.0!
   const elevFloorTex = makeCanvasTex(720, 900, (ctx, w, h) => {
     ctx.fillStyle = "#8d949e"; ctx.fillRect(0, 0, w, h);
     const ex = (x) => (x + 3.6) * 100;
     const ez = (z) => (z + 18.0) * 100;
+    // Left Blue Staff Zone (enters at X=-1.68..-0.68, flares left to Left-Front Passenger Elevator!)
     ctx.fillStyle = "#365474";
-    ctx.beginPath(); ctx.moveTo(ex(-1.15), ez(-9.0)); ctx.lineTo(ex(-3.6), ez(-9.0));
-    ctx.lineTo(ex(-3.6), ez(-13.7)); ctx.lineTo(ex(-1.8), ez(-13.7));
-    ctx.quadraticCurveTo(ex(-1.15), ez(-13.7), ex(-1.15), ez(-12.7)); ctx.closePath(); ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(ex(-0.68), ez(-9.0));
+    ctx.lineTo(ex(-1.68), ez(-9.0));
+    ctx.quadraticCurveTo(ex(-1.85), ez(-10.3), ex(-3.6), ez(-10.6));
+    ctx.lineTo(ex(-3.6), ez(-13.8));
+    ctx.lineTo(ex(-1.65), ez(-13.8));
+    ctx.quadraticCurveTo(ex(-0.68), ez(-13.8), ex(-0.68), ez(-12.6));
+    ctx.closePath();
+    ctx.fill();
     ctx.strokeStyle = "#edf4fc"; ctx.lineWidth = 9; ctx.stroke();
 
-    ctx.fillStyle = "#9da7b3"; ctx.fillRect(ex(-0.85), ez(-16.9), 170, 790); ctx.fillRect(ex(-3.6), ez(-16.9), 720, 190);
-    ctx.strokeStyle = "#22c7d0"; ctx.lineWidth = 10; ctx.strokeRect(ex(-0.85), ez(-15.0), 170, 600);
+    // Center AGV Cyan Zone (enters at X=-0.62..+0.62 straight to Rear x2 AGV Elevators!)
+    ctx.fillStyle = "#9da7b3"; ctx.fillRect(ex(-0.62), ez(-16.9), 124, 790); ctx.fillRect(ex(-3.6), ez(-16.9), 720, 190);
+    ctx.strokeStyle = "#22c7d0"; ctx.lineWidth = 10; ctx.strokeRect(ex(-0.62), ez(-15.0), 124, 600);
     ctx.beginPath(); ctx.moveTo(0, ez(-16.9)); ctx.lineTo(w, ez(-16.9)); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(0, ez(-15.0)); ctx.lineTo(ex(-0.85), ez(-15.0)); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(ex(0.85), ez(-15.0)); ctx.lineTo(w, ez(-15.0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, ez(-15.0)); ctx.lineTo(ex(-0.62), ez(-15.0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ex(0.62), ez(-15.0)); ctx.lineTo(w, ez(-15.0)); ctx.stroke();
     ctx.strokeStyle = "#32dce4"; ctx.lineWidth = 9;
     for (let z = -10.5; z >= -15.5; z -= 1.8) {
       const cx = ex(0), cy = ez(z);
       ctx.beginPath(); ctx.moveTo(cx - 24, cy + 12); ctx.lineTo(cx, cy - 10); ctx.lineTo(cx + 24, cy + 12); ctx.stroke();
     }
+    // Right Yellow Manual Freight Zone (enters at X=+0.68..+1.68, curves cleanly right to Right-Front Freight Elevator!)
     ctx.strokeStyle = "#eab308"; ctx.lineWidth = 12;
-    ctx.beginPath(); ctx.moveTo(ex(1.7), ez(-9.0)); ctx.lineTo(ex(1.7), ez(-11.4));
-    ctx.quadraticCurveTo(ex(1.7), ez(-12.4), ex(2.7), ez(-12.4)); ctx.lineTo(ex(3.6), ez(-12.4)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ex(1.18), ez(-9.0)); ctx.lineTo(ex(1.18), ez(-11.2));
+    ctx.quadraticCurveTo(ex(1.18), ez(-12.35), ex(2.4), ez(-12.35)); ctx.lineTo(ex(3.6), ez(-12.35)); ctx.stroke();
   }).tex;
   const elevFloor = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 9.0), new THREE.MeshStandardMaterial({ map: elevFloorTex, roughness: 0.72, metalness: 0.05 }));
   elevFloor.rotation.x = -Math.PI / 2; elevFloor.position.set(0, 0.012, -13.5); elevFloor.receiveShadow = true;
@@ -433,21 +475,40 @@
   addBox(groundCoreGroup, 0.08, 3.35, airlockD, -1.48, 1.675, -airlockD / 2, matGlassClear, false); // divider inside vestibule
   addBox(groundCoreGroup, 0.08, 3.35, airlockD, -0.52, 1.675, -airlockD / 2, matGlassClear, false);
   addBox(groundCoreGroup, 0.08, 3.35, airlockD,  3.45, 1.675, -airlockD / 2, matGlassClear, false);
-  // Sleek slim metallic framing on BOTH Outer (Z=+0.05) AND Inner (Z=-2.35) double doors so both layers are unmistakably visible!
+  // Sleek slim metallic framing on BOTH Outer (Z=+0.05) AND Inner (Z=-2.35) double doors — animated bi-parting panels!
+  const airlockDoors = [];
   for (let dz of [0.05, -airlockD]) {
-    // Left 2m Staff Double Sliding Doors
-    addBox(groundCoreGroup, 1.95, 3.2, 0.05, -2.48, 1.6, dz, matGlassClear, false);
-    addBox(groundCoreGroup, 1.98, 0.16, 0.14, -2.48, 3.26, dz, matBrushedSilver); // header track
-    addBox(groundCoreGroup, 0.06, 3.2, 0.09, -2.48, 1.6, dz, matBrushedSilver, false); // center meeting stile
-    addBox(groundCoreGroup, 1.95, 0.06, 0.07, -2.48, 1.35, dz, new THREE.MeshBasicMaterial({ color: 0xf4f8fc }), false);
-    // Right 4m Cargo/AGV Double Rapid Insulated Sliding Doors
-    addBox(groundCoreGroup, 3.88, 3.2, 0.07, 1.45, 1.6, dz, matGlassClear, false);
-    addBox(groundCoreGroup, 3.92, 0.22, 0.18, 1.45, 3.28, dz, matGunmetal); // heavy thermal header + air curtain housing
-    addBox(groundCoreGroup, 3.88, 0.26, 0.10, 1.45, 0.13, dz, matBrushedSilver, false); // kickplate
-    addBox(groundCoreGroup, 0.08, 3.2, 0.10, 1.45, 1.6, dz, matBrushedSilver, false); // center parting seam
+    // Left 2m Staff Double Sliding Doors (bi-parting leaves)
+    addBox(groundCoreGroup, 1.98, 0.16, 0.14, -2.48, 3.26, dz, matBrushedSilver);
+    const sL = new THREE.Group();
+    addBox(sL, 0.96, 3.18, 0.05, 0, 1.59, 0, matGlassClear, false);
+    addBox(sL, 0.04, 3.18, 0.08, 0.46, 1.59, 0, matBrushedSilver, false);
+    addBox(sL, 0.96, 0.06, 0.07, 0, 1.35, 0, new THREE.MeshBasicMaterial({ color: 0xf4f8fc }), false);
+    sL.position.set(-2.96, 0, dz); groundCoreGroup.add(sL);
+    const sR = new THREE.Group();
+    addBox(sR, 0.96, 3.18, 0.05, 0, 1.59, 0, matGlassClear, false);
+    addBox(sR, 0.04, 3.18, 0.08, -0.46, 1.59, 0, matBrushedSilver, false);
+    addBox(sR, 0.96, 0.06, 0.07, 0, 1.35, 0, new THREE.MeshBasicMaterial({ color: 0xf4f8fc }), false);
+    sR.position.set(-2.00, 0, dz); groundCoreGroup.add(sR);
+    airlockDoors.push({ type: "staff", z: dz, left: sL, right: sR, baseL: -2.96, baseR: -2.00, maxSlide: 0.72, openAmt: 0 });
+
+    // Right 4m Cargo/AGV Double Rapid Insulated Sliding Doors (bi-parting leaves)
+    addBox(groundCoreGroup, 3.92, 0.22, 0.18, 1.45, 3.28, dz, matGunmetal);
     addBox(groundCoreGroup, 0.08, 3.2, 0.10, -0.46, 1.6, dz, matBrushedSilver, false);
     addBox(groundCoreGroup, 0.08, 3.2, 0.10,  3.36, 1.6, dz, matBrushedSilver, false);
-    addBox(groundCoreGroup, 3.88, 0.07, 0.08, 1.45, 1.35, dz, new THREE.MeshBasicMaterial({ color: 0xe6eef5 }), false);
+    const cL = new THREE.Group();
+    addBox(cL, 1.90, 3.18, 0.06, 0, 1.59, 0, matGlassClear, false);
+    addBox(cL, 1.90, 0.26, 0.09, 0, 0.13, 0, matBrushedSilver, false);
+    addBox(cL, 0.05, 3.18, 0.09, 0.93, 1.59, 0, matBrushedSilver, false);
+    addBox(cL, 1.90, 0.07, 0.08, 0, 1.35, 0, new THREE.MeshBasicMaterial({ color: 0xe6eef5 }), false);
+    cL.position.set(0.50, 0, dz); groundCoreGroup.add(cL);
+    const cR = new THREE.Group();
+    addBox(cR, 1.90, 3.18, 0.06, 0, 1.59, 0, matGlassClear, false);
+    addBox(cR, 1.90, 0.26, 0.09, 0, 0.13, 0, matBrushedSilver, false);
+    addBox(cR, 0.05, 3.18, 0.09, -0.93, 1.59, 0, matBrushedSilver, false);
+    addBox(cR, 1.90, 0.07, 0.08, 0, 1.35, 0, new THREE.MeshBasicMaterial({ color: 0xe6eef5 }), false);
+    cR.position.set(2.40, 0, dz); groundCoreGroup.add(cR);
+    airlockDoors.push({ type: "cargo", z: dz, left: cL, right: cR, baseL: 0.50, baseR: 2.40, maxSlide: 1.45, openAmt: 0 });
   }
   // Warm interior ceiling strip inside the double airlock chamber (visually illuminates the 2.35m thermal buffer!)
   addBox(groundCoreGroup, 6.4, 0.04, 0.10, 0, 3.32, -airlockD / 2, matLedWarm, false);
@@ -614,7 +675,7 @@
 
   // ---------- 6. ★ V3 ITEM 7: SOFT DIVIDER — KEEP 45cm SOLID BASE, REMOVE TALL FENCE, FILL WITH WHITE PEBBLES + VARIED COBBLESTONES! ----------
   const divX = -1.0;
-  const divZCenter = -5.15, divLen = 4.9;
+  const divZCenter = -4.80, divLen = 4.2;
   addBox(groundCoreGroup, 0.88, 0.45, divLen, divX, 0.225, divZCenter, matBrushedSilver);
   addBox(groundCoreGroup, 0.94, 0.07, divLen + 0.06, divX, 0.48, divZCenter, matTravertine);
   addBox(groundCoreGroup, 0.78, 0.05, divLen - 0.14, divX, 0.50, divZCenter, matPebbleWhite); // Crisp white small gravel bed!
@@ -630,7 +691,7 @@
     cob.castShadow = true; groundCoreGroup.add(cob);
   }
   // Just 3 restrained low sculptural hardy plant clusters spaced gently among the white pebbles
-  for (let pz of [-3.3, -5.1, -6.9]) {
+  for (let pz of [-3.3, -4.8, -6.3]) {
     addLowClusterPlant(groundCoreGroup, divX, 0.52, pz, 0.68);
   }
 
@@ -731,9 +792,9 @@
   addBox(groundCoreGroup, 4.1, 1.85, 0.65, 0, 4.65, -9.0, matGunmetal);
   addBox(groundCoreGroup, 0.25, 3.8, 0.65, -1.85, 1.9, -9.0, matGunmetal);
   addBox(groundCoreGroup, 0.25, 3.8, 0.65,  1.85, 1.9, -9.0, matGunmetal);
-  for (let bx of [-1.62, 1.62]) {
-    const bol = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.95, 16), matBrushedSilver);
-    bol.position.set(bx, 0.475, -8.68); groundCoreGroup.add(bol);
+  for (let bx of [-1.68, 1.68]) {
+    const bol = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.95, 16), matBrushedSilver);
+    bol.position.set(bx, 0.475, -8.62); groundCoreGroup.add(bol);
   }
 
   const portalSignTex = makeCanvasTex(1024, 160, (ctx, w, h) => {
@@ -984,10 +1045,40 @@
   const emp1 = createPerson(0x1e293b, 0x2563eb), emp2 = createPerson(0x334155, 0x0f766e);
   animGroup.add(agv1, agv2, manualCart, emp1, emp2);
 
-  const pathRobot1 = [new THREE.Vector3(0.45, 0, 2.5), new THREE.Vector3(0.45, 0, -7.8), new THREE.Vector3(0.0, 0, -9.2), new THREE.Vector3(0.0, 0, -15.85), new THREE.Vector3(-4.2, 0, -15.85)];
-  const pathRobot2 = [new THREE.Vector3(0.45, 0, 2.5), new THREE.Vector3(0.45, 0, -7.8), new THREE.Vector3(0.0, 0, -9.2), new THREE.Vector3(0.0, 0, -15.85), new THREE.Vector3(4.2, 0, -15.85)];
-  const pathEmp    = [new THREE.Vector3(-2.50, 0, 2.5), new THREE.Vector3(-2.50, 0, -8.2), new THREE.Vector3(-1.55, 0, -9.5), new THREE.Vector3(-1.55, 0, -12.35), new THREE.Vector3(-4.1, 0, -12.35)];
-  const pathManual = [new THREE.Vector3(15.2, -0.62, 5.0), new THREE.Vector3(3.6, 0, 5.0), new THREE.Vector3(2.45, 0, 2.2), new THREE.Vector3(2.45, 0, -8.2), new THREE.Vector3(1.55, 0, -9.5), new THREE.Vector3(1.55, 0, -12.35), new THREE.Vector3(4.1, 0, -12.35)];
+  // Collision-free trajectories: ALL 3 lanes smoothly converge inside the 3.6m portal (X=-1.60..+1.60) BEFORE Z=-8.4!
+  const pathRobot1 = [
+    new THREE.Vector3(0.45, 0, 2.6),
+    new THREE.Vector3(0.45, 0, -6.6),
+    new THREE.Vector3(0.0,  0, -8.25),
+    new THREE.Vector3(0.0,  0, -15.85),
+    new THREE.Vector3(-4.2, 0, -15.85)
+  ];
+  const pathRobot2 = [
+    new THREE.Vector3(0.45, 0, 2.6),
+    new THREE.Vector3(0.45, 0, -6.6),
+    new THREE.Vector3(0.0,  0, -8.25),
+    new THREE.Vector3(0.0,  0, -15.85),
+    new THREE.Vector3(4.2,  0, -15.85)
+  ];
+  const pathEmp = [
+    new THREE.Vector3(-2.50, 0, 2.6),
+    new THREE.Vector3(-2.50, 0, -6.95),
+    new THREE.Vector3(-1.20, 0, -8.35),
+    new THREE.Vector3(-1.20, 0, -10.5),
+    new THREE.Vector3(-1.75, 0, -12.35),
+    new THREE.Vector3(-4.1,  0, -12.35)
+  ];
+  const pathManual = [
+    new THREE.Vector3(15.2, -0.62, 5.0),
+    new THREE.Vector3(3.6,  0, 5.0),
+    new THREE.Vector3(2.45, 0, 5.0),
+    new THREE.Vector3(2.45, 0, 2.0),
+    new THREE.Vector3(2.45, 0, -6.4),
+    new THREE.Vector3(1.10, 0, -8.25),
+    new THREE.Vector3(1.10, 0, -10.4),
+    new THREE.Vector3(1.85, 0, -12.35),
+    new THREE.Vector3(4.1,  0, -12.35)
+  ];
 
   // ---------- 14. CAMERA PRESETS ----------
   const CAM_PRESETS = {
@@ -1119,8 +1210,26 @@
     const tm = (t * 0.062 + 0.36) % 1; const sm = samplePath(pathManual, tm); manualCart.position.copy(sm.pos); manualCart.rotation.y = sm.angle;
     const te1 = (t * 0.095 + 0.14) % 1; const se1 = samplePath(pathEmp, te1); emp1.position.copy(se1.pos); emp1.rotation.y = se1.angle;
     const te2 = (t * 0.095 + 0.60) % 1; const se2 = samplePath(pathEmp, te2); emp2.position.copy(se2.pos); emp2.rotation.y = se2.angle;
-    updateSlidingDoor("robot1", t1 > 0.72, dt); updateSlidingDoor("robot2", t2 > 0.72, dt);
-    updateSlidingDoor("freight", tm > 0.74, dt); updateSlidingDoor("emp", te1 > 0.72 || te2 > 0.72, dt);
+
+    // Proximity-based automatic elevator door opening (zero clipping with closed elevator doors!)
+    updateSlidingDoor("robot1", agv1.position.z < -13.5 && agv1.position.x < 0.2, dt);
+    updateSlidingDoor("robot2", agv2.position.z < -13.5 && agv2.position.x > -0.2, dt);
+    updateSlidingDoor("freight", manualCart.position.z < -10.4 && manualCart.position.x > 0.8, dt);
+    updateSlidingDoor("emp", (emp1.position.z < -10.4 && emp1.position.x < -0.8) || (emp2.position.z < -10.4 && emp2.position.x < -0.8), dt);
+
+    // Proximity-based automatic double-layer airlock door opening (zero clipping with glass airlock doors!)
+    airlockDoors.forEach((ad) => {
+      let trig = false;
+      if (ad.type === "staff") {
+        trig = Math.abs(emp1.position.z - ad.z) < 1.65 || Math.abs(emp2.position.z - ad.z) < 1.65;
+      } else {
+        trig = Math.abs(agv1.position.z - ad.z) < 1.85 || Math.abs(agv2.position.z - ad.z) < 1.85 ||
+               (manualCart.position.x < 3.6 && Math.abs(manualCart.position.z - ad.z) < 2.25);
+      }
+      ad.openAmt += ((trig ? 1 : 0) - ad.openAmt) * Math.min(1, dt * 5.0);
+      ad.left.position.x  = ad.baseL - ad.openAmt * ad.maxSlide;
+      ad.right.position.x = ad.baseR + ad.openAmt * ad.maxSlide;
+    });
   }
   updateAgents(simTime, 1.0);
 
