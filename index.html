@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>吉林辽源·东北袜业园区 F6 号楼｜1:1 建筑与一层大厅改造 3D 交互方案（V3 终版定稿）</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%230d949c'/><text x='16' y='22' text-anchor='middle' font-family='sans-serif' font-weight='bold' font-size='16' fill='white'>F6</text></svg>" />
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <header class="top-bar">
+    <div class="brand-card">
+      <div class="brand-badge">F6</div>
+      <div>
+        <div class="brand-title">东北袜业园区 F6 号楼 3D 数字孪生 · V3 终版</div>
+        <div class="brand-sub">双层门斗｜70cm顺墙长坡｜贴墙监控｜生态绿景｜品牌墙｜鹅卵石隔断</div>
+      </div>
+    </div>
+
+    <div class="top-controls">
+      <button id="btn-mode-cutaway" class="btn active" title="隐藏2-12层，直视一层大厅与4梯内部">📐 一层剖视/室内</button>
+      <button id="btn-mode-building" class="btn" title="显示12层整楼外部实景与70cm重载缓坡">🏢 12层整楼外观</button>
+      <button id="btn-toggle-ceiling" class="btn" title="显示或隐藏5.6m高举架免满吊顶棚与线性灯光">💡 免满吊顶棚</button>
+      <div class="divider-v"></div>
+      <button id="btn-toggle-dims" class="btn active" title="显示/隐藏外部与内部精确尺寸标尺">📏 尺寸标注</button>
+      <button id="btn-toggle-anim" class="btn active" title="播放/暂停AGV机器人、地牛与员工通行模拟">🤖 动线模拟</button>
+      <button id="btn-toggle-winter" class="btn amber" title="演示东北双层门斗与双热风幕防寒屏障">❄️ 东北双门防寒</button>
+      <button id="btn-toggle-night" class="btn" title="切换日间采光与夜间线性灯光模式">🌙 夜间灯光</button>
+      <div class="divider-v"></div>
+      <button id="btn-toggle-specs" class="btn active">📋 V3规格档案</button>
+      <button id="btn-open-gallery" class="btn gallery-btn">🖼️ V3高清效果图</button>
+    </div>
+  </header>
+
+  <aside id="spec-panel" class="spec-panel">
+    <div class="spec-header">
+      <h2>📐 V3 终版尺寸与 7 项升级档案</h2>
+      <button id="btn-close-specs" class="btn" style="padding:3px 7px;font-size:11px;">收起</button>
+    </div>
+    <div class="spec-tabs">
+      <button class="spec-tab active" data-tab="ext">坡道/防寒</button>
+      <button class="spec-tab" data-tab="int">V3室内升级</button>
+      <button class="spec-tab" data-tab="flow">三动线/4梯</button>
+    </div>
+    <div class="spec-body">
+      <div id="tab-ext" class="spec-section active">
+        <table class="dim-table">
+          <tr><td>正门实测高差 H</td><td>70 cm（0.70 m）</td></tr>
+          <tr><td>重载最优坡度</td><td>1:18（5.5%）~ 1:20（5%）</td></tr>
+          <tr><td>顺墙斜坡水平长度</td><td>12.6 m ~ 14.0 m</td></tr>
+          <tr><td>坡道净宽 / 防滑</td><td>2.8–3.0 m / 锯齿防滑槽</td></tr>
+          <tr><td>坡顶缓弧防刮底</td><td>R ≥ 6m 平滑过渡</td></tr>
+          <tr><td>左2m双层员工门斗</td><td>外+内互锁（深 2.4m）</td></tr>
+          <tr><td>右4m双层货运门斗</td><td>外+内高速门（深 2.8m）</td></tr>
+          <tr><td>总建筑面积 / 面宽</td><td>27,297.8 ㎡ / 80.43 m</td></tr>
+        </table>
+        <div class="note-box amber">
+          <strong>70cm 重载缓坡核算：</strong>原料满载 1–2 吨时，1:10 陡坡（7m）人工拉不动且 AGV 爬坡超限（AGV 通常 ≤5%）；沿东侧外墙顺延做 <b>12.6–14.0m（1:18–1:20）长缓坡</b>，既不占广场行车道，又确保重料省力防溜车！
+        </div>
+      </div>
+
+      <div id="tab-int" class="spec-section">
+        <table class="dim-table">
+          <tr><td>大厅净尺寸</td><td>21.6 m × 9.0 m × 5.6 m</td></tr>
+          <tr><td>监控/收发室</td><td>半封闭贴幕墙（深仅1.7m）</td></tr>
+          <tr><td>原接待台区域</td><td>改为科技生态绿色景观岛</td></tr>
+          <tr><td>中间 1m 软隔断</td><td>保45cm底·去围栏·白石/鹅卵石</td></tr>
+          <tr><td>右翼北墙内容</td><td>全球市场规划 + 合作品牌墙</td></tr>
+          <tr><td>东西端墙做法</td><td>莱姆石岩板+深枪灰格栅(无绿墙)</td></tr>
+          <tr><td>电梯前室升级</td><td>发光生产安全标识提示语</td></tr>
+        </table>
+        <div class="note-box">
+          <strong>右翼合作品牌矩阵：</strong>胖东来、山姆、松山棉店、东方甄选、棉小妹、七色纺、CHOUCHOU、VIVICYCLE 等众多战略合作品牌 + 全球市场销售版图。
+        </div>
+      </div>
+
+      <div id="tab-flow" class="spec-section">
+        <div class="lane-pill blue">
+          <div>
+            <div class="lp-name">① 员工/访客道（最左双层门）</div>
+            <div class="lp-desc">经半封闭监控/生态绿景 → 左前客梯</div>
+          </div>
+          <div class="lp-val">2.0 m</div>
+        </div>
+        <div class="lane-pill green">
+          <div>
+            <div class="lp-name">② 白石子/鹅卵石软隔断</div>
+            <div class="lp-desc">保45cm实心底·去高围栏·通透不突兀</div>
+          </div>
+          <div class="lp-val">1.0 m</div>
+        </div>
+        <div class="lane-pill teal">
+          <div>
+            <div class="lp-name">③ AGV 机器人专道（中右）</div>
+            <div class="lp-desc">双层互锁门直穿 → 后排双大梯(3.5×3.4)</div>
+          </div>
+          <div class="lp-val">1.9 m</div>
+        </div>
+        <div class="lane-pill orange">
+          <div>
+            <div class="lp-name">④ 人工拉货道（最右）</div>
+            <div class="lp-desc">接12.6m顺墙缓坡+A1区 → 右前货梯</div>
+          </div>
+          <div class="lp-val">2.1 m</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <aside class="legend-float">
+    <div class="legend-title">
+      <span>V3 终版动线 &amp; 视角</span>
+      <span id="live-mode-tag" style="color:#fbbf24;font-size:10.5px;">一层剖视</span>
+    </div>
+    <div class="legend-row"><span class="dot" style="background:#3b82f6;"></span> 员工道（左2m双层门 → 左前客梯）</div>
+    <div class="legend-row"><span class="dot" style="background:#cbd5e1;"></span> 鹅卵石软隔断（去高围栏·保45cm底）</div>
+    <div class="legend-row"><span class="dot" style="background:#14b8a6;"></span> 机器人专道（中右1.9m → 后双大梯）</div>
+    <div class="legend-row"><span class="dot" style="background:#f59e0b;"></span> 人工货道（12.6m缓坡 → 右前货梯）</div>
+    <div class="hint-keys">
+      🖱️ 左键拖动：360° 旋转视角<br>
+      🖱️ 右键拖动：平移 ｜ 滚轮：缩放<br>
+      ⌨️ W / A / S / D：自由漫游移动
+    </div>
+  </aside>
+
+  <nav class="camera-dock">
+    <button class="cam-btn active" data-cam="cutaway">📐 一层全景轴测</button>
+    <button class="cam-btn" data-cam="exterior">🏢 12层整楼外观</button>
+    <button class="cam-btn" data-cam="entrance">🚪 双层门斗+70cm缓坡</button>
+    <button class="cam-btn" data-cam="lobby_in">🧭 进门真实比例全景</button>
+    <button class="cam-btn" data-cam="left_welcome">🌿 左翼生态绿景+半封闭监控</button>
+    <button class="cam-btn" data-cam="right_cargo">🌍 右翼全球品牌墙+货区</button>
+    <button class="cam-btn" data-cam="elevators">🛡️ 电梯前室+安全标识</button>
+  </nav>
+
+  <div id="gallery-modal" class="gallery-modal">
+    <div class="gallery-top">
+      <h2>🖼️ 吉林辽源·东北袜业园区 F6 号楼｜V3 终版全套 7 张高清设计图</h2>
+      <button id="btn-close-gallery" class="btn">✕ 关闭画廊（返回 3D）</button>
+    </div>
+    <div class="gallery-stage">
+      <button id="btn-gal-prev" class="gallery-nav prev">‹</button>
+      <img id="gal-main-img" src="./assets/04_lobby_interior_v3.jpg" alt="效果图预览" />
+      <button id="btn-gal-next" class="gallery-nav next">›</button>
+      <div id="gal-caption" class="gallery-caption">一层大厅室内真实比例全景（V3 终版）</div>
+    </div>
+    <div id="gallery-thumbs" class="gallery-thumbs"></div>
+  </div>
+
+  <script src="./libs/three.min.js"></script>
+  <script src="./libs/OrbitControls.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>

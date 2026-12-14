@@ -1,0 +1,1170 @@
+/* ============================================================================
+ * 吉林辽源·东北袜业园区 F6 号楼（TTI 大厦）1:1 建筑与一层大厅改造 3D 交互引擎（V3 终版定稿）
+ * V3 全部 7 项定点升级：
+ * 1. 东北双层防寒门斗：左 2m 无框双道互锁门斗(深2.4m) + 右 4m 双道高速隔热货运门斗(深2.6m) + 双热风幕
+ * 2. 70cm 实测高差重载缓坡：沿东侧南墙横向顺延 13.0m（坡度 ~5.4% ≈ 1:18.5，净宽 2.8m，防滑槽+防撞路缘）
+ * 3. 半封闭式监控/收发室：与南面外墙玻璃幕墙一体化结合（进深压缩至 1.7m，不封顶），大幅释放厅内空间
+ * 4. 原接待台改「科技生态绿色景观岛」：白砾石+造型绿植+流线灯带底座+玻璃互动科技导览柱
+ * 5. 右翼北墙升级为「全球市场销售规划 + 合作品牌矩阵墙」（胖东来/山姆/松山棉店/东方甄选/棉小妹/七色纺/CHOUCHOU/VIVICYCLE）
+ * 6. 电梯前室加入高质感发光「生产安全标识提示语」
+ * 7. 中间软隔断保留 45cm 实心防撞底，取消突兀高金属围栏，槽内改铺白石子 + 大小不一鹅卵石 + 低矮精致绿植
+ * ============================================================================ */
+
+(function () {
+  "use strict";
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const isGuideMode = urlParams.get("guide") === "1";
+
+  if (isGuideMode) {
+    document.querySelectorAll(".top-bar, .spec-panel, .legend-float, .camera-dock, .gallery-modal").forEach((el) => {
+      el.style.display = "none";
+    });
+  }
+
+  const container = document.getElementById("canvas-container");
+
+  const scene = new THREE.Scene();
+  const bgHex = isGuideMode ? 0xe8edf3 : 0x131d2d;
+  scene.background = new THREE.Color(bgHex);
+  if (!isGuideMode) scene.fog = new THREE.FogExp2(0x131d2d, 0.0042);
+
+  const initFov = parseFloat(urlParams.get("fov")) || 46;
+  const camera = new THREE.PerspectiveCamera(initFov, window.innerWidth / window.innerHeight, 0.1, 450);
+  camera.position.set(2.2, 23.5, 25.8);
+
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = isGuideMode ? 1.15 : 1.08;
+  container.appendChild(renderer.domElement);
+
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.07;
+  controls.maxPolarAngle = Math.PI / 2 - 0.015;
+  controls.minDistance = 2.0;
+  controls.maxDistance = 145;
+  controls.target.set(1.6, 0.8, -8.0);
+  controls.update();
+
+  // Lighting
+  const hemiLight = new THREE.HemisphereLight(0xeef5ff, 0x525d6d, isGuideMode ? 1.05 : 0.80);
+  scene.add(hemiLight);
+  const sunLight = new THREE.DirectionalLight(0xfff7ea, isGuideMode ? 1.25 : 1.15);
+  sunLight.position.set(32, 58, 44);
+  sunLight.castShadow = true;
+  sunLight.shadow.mapSize.set(2048, 2048);
+  sunLight.shadow.camera.near = 5; sunLight.shadow.camera.far = 180;
+  const sDim = 56;
+  sunLight.shadow.camera.left = -sDim; sunLight.shadow.camera.right = sDim;
+  sunLight.shadow.camera.top = sDim; sunLight.shadow.camera.bottom = -sDim;
+  sunLight.shadow.bias = -0.0005;
+  scene.add(sunLight);
+  const fillLight = new THREE.DirectionalLight(0xb8dcff, isGuideMode ? 0.55 : 0.35);
+  fillLight.position.set(-30, 26, -22);
+  scene.add(fillLight);
+
+  const interiorLights = [];
+  function addInteriorLight(x, y, z, color, intensity, dist) {
+    const pt = new THREE.PointLight(color, intensity, dist, 1.5);
+    pt.position.set(x, y, z);
+    scene.add(pt);
+    interiorLights.push({ light: pt, baseIntensity: intensity });
+    return pt;
+  }
+  addInteriorLight(-7.2, 4.1, -4.5, 0xfff2dc, isGuideMode ? 1.35 : 0.95, 18);
+  addInteriorLight(0.0,  4.3, -4.5, 0xf4f8ff, isGuideMode ? 1.35 : 0.90, 18);
+  addInteriorLight(7.2,  4.1, -4.5, 0xf4f7fb, isGuideMode ? 1.30 : 0.90, 18);
+  addInteriorLight(0.0,  4.1, -13.5, 0xf2f7ff, isGuideMode ? 1.30 : 0.85, 18);
+
+  const exteriorWholeGroup = new THREE.Group();
+  const groundCoreGroup = new THREE.Group();
+  const ceilingGroup = new THREE.Group();
+  const dimsExteriorGroup = new THREE.Group();
+  const dimsInteriorGroup = new THREE.Group();
+  const winterGroup = new THREE.Group();
+  const animGroup = new THREE.Group();
+  scene.add(groundCoreGroup, exteriorWholeGroup, ceilingGroup, dimsExteriorGroup, dimsInteriorGroup, winterGroup, animGroup);
+
+  // Materials
+  const matBrushedSilver = new THREE.MeshStandardMaterial({ color: 0xc2cbd4, metalness: 0.76, roughness: 0.28 });
+  const matGunmetal = new THREE.MeshStandardMaterial({ color: 0x2b323d, metalness: 0.62, roughness: 0.36 });
+  const matDarkCharcoal = new THREE.MeshStandardMaterial({ color: 0x1e242c, metalness: 0.25, roughness: 0.82 });
+  const matWhiteWall = new THREE.MeshStandardMaterial({ color: 0xf1efe9, roughness: 0.62, metalness: 0.04 });
+  const matTravertine = new THREE.MeshStandardMaterial({ color: 0xd9d3c7, roughness: 0.52, metalness: 0.05 });
+  const matConcrete = new THREE.MeshStandardMaterial({ color: 0xc8ccd2, roughness: 0.82, metalness: 0.05 });
+  const matGlassClear = new THREE.MeshPhysicalMaterial({
+    color: 0xdcf0ff, transparent: true, opacity: 0.26, roughness: 0.06, metalness: 0.12, side: THREE.DoubleSide
+  });
+  const matGlassDark = new THREE.MeshPhysicalMaterial({
+    color: 0x1d344a, transparent: true, opacity: 0.52, roughness: 0.12, metalness: 0.35
+  });
+  const matLedWarm = new THREE.MeshBasicMaterial({ color: 0xfff2d4 });
+  const matLedCool = new THREE.MeshBasicMaterial({ color: 0xf0f8ff });
+  const matLedCyan = new THREE.MeshBasicMaterial({ color: 0x38e2eb });
+  const matCarton = new THREE.MeshStandardMaterial({ color: 0xb98a5b, roughness: 0.86 });
+  const matWoodPallet = new THREE.MeshStandardMaterial({ color: 0x9c7246, roughness: 0.9 });
+  const matPlantDark = new THREE.MeshStandardMaterial({ color: 0x275d32, roughness: 0.72 });
+  const matPlantLight = new THREE.MeshStandardMaterial({ color: 0x45884a, roughness: 0.68 });
+  const matPebbleWhite = new THREE.MeshStandardMaterial({ color: 0xf2f1ed, roughness: 0.92 });
+  const matStoneGrey = new THREE.MeshStandardMaterial({ color: 0x9fa5ad, roughness: 0.72 });
+  const matStoneLight = new THREE.MeshStandardMaterial({ color: 0xe6e4df, roughness: 0.65 });
+
+  function makeCanvasTex(w, h, drawFn) {
+    const c = document.createElement("canvas");
+    c.width = w; c.height = h;
+    const ctx = c.getContext("2d");
+    drawFn(ctx, w, h);
+    const tex = new THREE.CanvasTexture(c);
+    tex.anisotropy = 8;
+    tex.needsUpdate = true;
+    return { tex, canvas: c, ctx };
+  }
+
+  function makeTextSprite(text, bgColor, textColor, borderColor, fontSize) {
+    const { tex } = makeCanvasTex(512, 112, (ctx, w, h) => {
+      ctx.clearRect(0, 0, w, h);
+      ctx.fillStyle = bgColor || "rgba(12, 20, 34, 0.9)";
+      const r = 18;
+      ctx.beginPath();
+      ctx.moveTo(r, 8); ctx.lineTo(w - r, 8); ctx.quadraticCurveTo(w - 8, 8, w - 8, r);
+      ctx.lineTo(w - 8, h - r); ctx.quadraticCurveTo(w - 8, h - 8, w - r, h - 8);
+      ctx.lineTo(r, h - 8); ctx.quadraticCurveTo(8, h - 8, 8, h - r);
+      ctx.lineTo(8, r); ctx.quadraticCurveTo(8, 8, r, 8);
+      ctx.closePath(); ctx.fill();
+      if (borderColor) { ctx.strokeStyle = borderColor; ctx.lineWidth = 5; ctx.stroke(); }
+      ctx.fillStyle = textColor || "#ffffff";
+      ctx.font = `bold ${fontSize || 38}px "Microsoft YaHei", sans-serif`;
+      ctx.textAlign = "center"; ctx.textBaseline = "middle";
+      ctx.fillText(text, w / 2, h / 2 + 2);
+    });
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
+    sp.renderOrder = 999;
+    return sp;
+  }
+
+  function addBox(parent, w, h, d, x, y, z, mat, castShadow = true) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z); m.castShadow = castShadow; m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+
+  const travertineTex = makeCanvasTex(1024, 512, (ctx, w, h) => {
+    ctx.fillStyle = "#d9d2c6"; ctx.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 6) {
+      const a = 0.04 + (Math.sin(y * 0.13) + 1) * 0.045;
+      ctx.fillStyle = y % 12 === 0 ? `rgba(120,110,96,${a})` : `rgba(255,252,245,${a})`;
+      ctx.fillRect(0, y, w, 3);
+    }
+    ctx.strokeStyle = "rgba(95,88,78,0.18)"; ctx.lineWidth = 2;
+    for (let x = 0; x <= w; x += 256) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y <= h; y += 128) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  }).tex;
+  const matTravertineVeined = new THREE.MeshStandardMaterial({ map: travertineTex, roughness: 0.52, metalness: 0.05 });
+
+  // ---------- 1. EXTERIOR PLAZA AT REAL -0.70m HEIGHT DROP! ----------
+  const DROP_H = 0.70; // REAL 70cm elevation drop!
+  const plazaBase = new THREE.Mesh(
+    new THREE.PlaneGeometry(240, 210),
+    new THREE.MeshStandardMaterial({ color: isGuideMode ? 0xdce2ea : 0x202938, roughness: 0.94 })
+  );
+  plazaBase.rotation.x = -Math.PI / 2;
+  plazaBase.position.set(0, -DROP_H - 0.04, -8);
+  plazaBase.receiveShadow = true;
+  scene.add(plazaBase);
+
+  if (!isGuideMode) {
+    const gridHelper = new THREE.GridHelper(180, 36, 0x31435c, 0x243144);
+    gridHelper.position.set(0, -DROP_H - 0.02, -8);
+    scene.add(gridHelper);
+  }
+
+  const plazaTex = makeCanvasTex(1024, 512, (ctx, w, h) => {
+    ctx.fillStyle = "#c2c7ce"; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(70,80,95,0.20)"; ctx.lineWidth = 2;
+    for (let x = 0; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  }).tex;
+  plazaTex.wrapS = plazaTex.wrapT = THREE.RepeatWrapping;
+  plazaTex.repeat.set(3, 1.5);
+  addBox(groundCoreGroup, 96, 0.08, 22, 0, -DROP_H, 10.5,
+    new THREE.MeshStandardMaterial({ map: plazaTex, roughness: 0.78 }), false);
+
+  // ---------- 2. FRONT APRON (0.70m HIGH), 5 STEPS, LEFT ADA RAMP, AND ★ NEW 13.0m PARALLEL HEAVY-CARGO RAMP! ----------
+  addBox(groundCoreGroup, 21.6, DROP_H, 3.6, 0, -DROP_H / 2, 1.8, matConcrete, false);
+
+  // Left Existing Accessible Ramp along West side (X = -10.8..-3.6, parallel slope down toward West)
+  const leftRampLen = 7.2;
+  const leftRampMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(leftRampLen, 0.16, 2.4),
+    new THREE.MeshStandardMaterial({ color: 0xd0d6de, roughness: 0.84 })
+  );
+  leftRampMesh.position.set(-7.2, -DROP_H / 2, 4.8);
+  leftRampMesh.rotation.z = Math.atan2(DROP_H, leftRampLen); // rises from west(-10.8) up to -3.6!
+  leftRampMesh.receiveShadow = true;
+  groundCoreGroup.add(leftRampMesh);
+  // Retaining wall under left ramp
+  addBox(groundCoreGroup, leftRampLen, DROP_H * 0.48, 2.38, -7.2, -DROP_H * 0.76, 4.8, matConcrete, false);
+
+  // Front Center 5 Granite Steps (5 steps × 14cm = 70cm drop! X = -3.8..+1.0, Z = 3.6..5.35)
+  for (let s = 0; s < 5; s++) {
+    const sh = DROP_H - s * (DROP_H / 5);
+    const stepMat = new THREE.MeshStandardMaterial({ color: s % 2 === 0 ? 0xc0c7d0 : 0xcdd3db, roughness: 0.74 });
+    addBox(groundCoreGroup, 5.2, sh, 0.36, -1.2, -DROP_H + sh / 2, 3.78 + s * 0.36, stepMat, false);
+  }
+
+  // ★ V3 NEW 70cm HEIGHT HEAVY-CARGO ALONG-WALL RAMP (1:18.5 = 5.4%, LENGTH = 13.0m, WIDTH = 2.8m!)
+  // Starts at plaza ground (Y=-0.70) at X=+16.6, slopes smoothly westward up to Y=0.00 at X=+3.6!
+  // Connects seamlessly to the flush 3.6m top landing platform in front of right 4m cargo door!
+  const rampLen = 13.0;
+  const rampW = 2.8;
+  const rampCenterX = 3.6 + rampLen / 2; // 10.1
+  const rampZ = 5.0; // flush just south of the 3.6m canopy deck (Z=3.6..6.4)
+  // Top flush landing pad bridging ramp crest (X=+1.4..+4.0, Z=3.6..6.4) at Y=0.00
+  addBox(groundCoreGroup, 2.8, DROP_H, rampW, 2.5, -DROP_H / 2, rampZ, matConcrete, false);
+
+  // Sloped triangular wedge prism for accurate 70cm->0cm heavy ramp!
+  const rampShape = new THREE.Shape();
+  rampShape.moveTo(0, -DROP_H);
+  rampShape.lineTo(rampLen, -DROP_H);
+  rampShape.lineTo(0, 0);
+  rampShape.closePath();
+  const rampExtrude = new THREE.ExtrudeGeometry(rampShape, { depth: rampW, bevelEnabled: false });
+  const rampSurfaceTex = makeCanvasTex(1024, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#c4cad2"; ctx.fillRect(0, 0, w, h);
+    // Anti-slip transverse traction grooves
+    ctx.strokeStyle = "rgba(70,80,94,0.32)"; ctx.lineWidth = 3;
+    for (let x = 0; x < w; x += 18) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    // Subtle safety yellow curb stripe
+    ctx.fillStyle = "#eab308"; ctx.fillRect(0, 0, w, 12); ctx.fillRect(0, h - 12, w, 12);
+  }).tex;
+  const heavyRampMesh = new THREE.Mesh(rampExtrude, matConcrete);
+  heavyRampMesh.position.set(3.6, 0, rampZ - rampW / 2);
+  heavyRampMesh.receiveShadow = true;
+  heavyRampMesh.castShadow = true;
+  groundCoreGroup.add(heavyRampMesh);
+
+  // Protective low concrete safety curb + clean anti-slip textured top deck + sleek gunmetal guardrail
+  const slopeAngle = Math.atan2(DROP_H, rampLen);
+  const railLen = Math.hypot(rampLen, DROP_H);
+  const rampDeckMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(railLen, 0.03, rampW - 0.06),
+    new THREE.MeshStandardMaterial({ map: rampSurfaceTex, roughness: 0.85 })
+  );
+  rampDeckMesh.position.set(rampCenterX, -DROP_H / 2 + 0.015, rampZ);
+  rampDeckMesh.rotation.z = -slopeAngle;
+  rampDeckMesh.receiveShadow = true;
+  groundCoreGroup.add(rampDeckMesh);
+  const railBar = new THREE.Mesh(new THREE.BoxGeometry(railLen, 0.08, 0.08), matGunmetal);
+  railBar.position.set(rampCenterX, -DROP_H / 2 + 0.92, rampZ + rampW / 2 - 0.08);
+  railBar.rotation.z = -slopeAngle;
+  groundCoreGroup.add(railBar);
+  const railMid = new THREE.Mesh(new THREE.BoxGeometry(railLen, 0.05, 0.05), matBrushedSilver);
+  railMid.position.set(rampCenterX, -DROP_H / 2 + 0.48, rampZ + rampW / 2 - 0.08);
+  railMid.rotation.z = -slopeAngle;
+  groundCoreGroup.add(railMid);
+  for (let i = 0; i <= 6; i++) {
+    const t = i / 6;
+    const px = 3.6 + t * rampLen;
+    const py = -t * DROP_H;
+    addBox(groundCoreGroup, 0.07, 0.95, 0.07, px, py + 0.475, rampZ + rampW / 2 - 0.08, matGunmetal);
+  }
+
+  // Dark Charcoal F6 Entrance Mat outside Left 2m Staff Door
+  const matTex = makeCanvasTex(512, 320, (ctx, w, h) => {
+    ctx.fillStyle = "#323842"; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#485260"; ctx.lineWidth = 10; ctx.strokeRect(8, 8, w - 16, h - 16);
+    ctx.fillStyle = "#e4ebf5"; ctx.font = 'bold 84px "Microsoft YaHei", sans-serif'; ctx.textAlign = "center";
+    ctx.fillText("F6", w / 2, h / 2 - 12);
+    ctx.font = '600 28px "Microsoft YaHei", sans-serif'; ctx.fillStyle = "#aebdcb";
+    ctx.fillText("NORTHEAST HOSIERY · SMART HQ", w / 2, h / 2 + 56);
+  }).tex;
+  addBox(groundCoreGroup, 2.4, 0.03, 1.8, -2.52, 0.015, 1.25,
+    new THREE.MeshStandardMaterial({ map: matTex, roughness: 0.95 }), false);
+
+  // ---------- 3. LOBBY & ELEVATOR HALL FLOOR ----------
+  addBox(groundCoreGroup, 21.6, DROP_H, 9.0, 0, -DROP_H / 2, -4.5, matConcrete, false);
+  addBox(groundCoreGroup, 14.4, DROP_H, 18.0, 0, -DROP_H / 2, -18.0, matConcrete, false);
+
+  const lobbyFloorTex = makeCanvasTex(2160, 900, (ctx, w, h) => {
+    ctx.fillStyle = "#8d949e"; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(55,62,72,0.14)"; ctx.lineWidth = 2;
+    for (let x = 0; x <= w; x += 180) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y <= h; y += 180) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    const mx = (x) => (x + 10.8) * 100;
+    const mz = (z) => (z + 9.0) * 100;
+
+    ctx.fillStyle = "#bebbb4"; ctx.fillRect(mx(-10.8), 0, 720, h);
+    ctx.fillStyle = "#818993"; ctx.fillRect(mx(4.8), mz(-6.8), 570, 580);
+    ctx.strokeStyle = "#e6b43c"; ctx.lineWidth = 5; ctx.setLineDash([18, 12]);
+    ctx.strokeRect(mx(5.0), mz(-6.6), 530, 540); ctx.setLineDash([]);
+    ctx.fillStyle = "rgba(255,255,255,0.78)"; ctx.font = 'bold 42px "Microsoft YaHei", sans-serif';
+    ctx.fillText("A1 规范待转区", mx(6.0), mz(-5.8));
+
+    // Left Blue Staff Walkway
+    ctx.fillStyle = "#365474"; ctx.fillRect(mx(-3.55), 0, 205, h);
+    ctx.fillStyle = "#edf4fc"; ctx.fillRect(mx(-3.55), 0, 10, h); ctx.fillRect(mx(-1.58), 0, 10, h);
+    for (let i = 0; i < 6; i++) {
+      ctx.fillRect(mx(-3.38) + i * 30, mz(-1.45), 16, 90);
+      ctx.fillRect(mx(-3.38) + i * 30, mz(-8.55), 16, 75);
+    }
+    const px = mx(-2.52), py = mz(-3.5);
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(px, py - 32, 13, 0, Math.PI * 2); ctx.fill();
+    ctx.lineWidth = 11; ctx.strokeStyle = "#ffffff"; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(px, py - 15); ctx.lineTo(px, py + 14); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px - 22, py + 4); ctx.lineTo(px, py - 10); ctx.lineTo(px + 22, py + 6); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px - 18, py + 46); ctx.lineTo(px, py + 14); ctx.lineTo(px + 20, py + 46); ctx.stroke();
+
+    // Center-Right AGV Lane
+    ctx.fillStyle = "#949da8"; ctx.fillRect(mx(-0.50), 0, 186, h);
+    ctx.fillStyle = "#22c7d0"; ctx.fillRect(mx(-0.50), 0, 10, h); ctx.fillRect(mx(1.28), 0, 10, h);
+    ctx.strokeStyle = "#32dce4"; ctx.lineWidth = 10;
+    for (let z = -1.6; z >= -8.0; z -= 2.1) {
+      const cx = mx(0.43), cy = mz(z);
+      for (let off of [-14, 12]) {
+        ctx.beginPath(); ctx.moveTo(cx - 30, cy + off + 16); ctx.lineTo(cx, cy + off - 12); ctx.lineTo(cx + 30, cy + off + 16); ctx.stroke();
+      }
+    }
+
+    // Far-Right Manual Freight Lane
+    ctx.fillStyle = "#7c848e"; ctx.fillRect(mx(1.40), 0, 210, h);
+    ctx.fillStyle = "#eab308"; ctx.fillRect(mx(1.40), 0, 10, h); ctx.fillRect(mx(3.40), 0, 12, h);
+    ctx.fillStyle = "rgba(255,255,255,0.88)";
+    for (let z = -1.8; z >= -7.8; z -= 2.4) {
+      const cx = mx(2.45), cy = mz(z);
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - 48); ctx.lineTo(cx + 28, cy - 8); ctx.lineTo(cx + 11, cy - 8);
+      ctx.lineTo(cx + 11, cy + 44); ctx.lineTo(cx - 11, cy + 44); ctx.lineTo(cx - 11, cy - 8);
+      ctx.lineTo(cx - 28, cy - 8); ctx.closePath(); ctx.fill();
+    }
+  }).tex;
+
+  const lobbyFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(21.6, 9.0),
+    new THREE.MeshStandardMaterial({ map: lobbyFloorTex, roughness: 0.72, metalness: 0.06 })
+  );
+  lobbyFloor.rotation.x = -Math.PI / 2; lobbyFloor.position.set(0, 0.012, -4.5); lobbyFloor.receiveShadow = true;
+  groundCoreGroup.add(lobbyFloor);
+
+  // Elevator Hall Floor
+  const elevFloorTex = makeCanvasTex(720, 900, (ctx, w, h) => {
+    ctx.fillStyle = "#8d949e"; ctx.fillRect(0, 0, w, h);
+    const ex = (x) => (x + 3.6) * 100;
+    const ez = (z) => (z + 18.0) * 100;
+    ctx.fillStyle = "#365474";
+    ctx.beginPath(); ctx.moveTo(ex(-1.15), ez(-9.0)); ctx.lineTo(ex(-3.6), ez(-9.0));
+    ctx.lineTo(ex(-3.6), ez(-13.7)); ctx.lineTo(ex(-1.8), ez(-13.7));
+    ctx.quadraticCurveTo(ex(-1.15), ez(-13.7), ex(-1.15), ez(-12.7)); ctx.closePath(); ctx.fill();
+    ctx.strokeStyle = "#edf4fc"; ctx.lineWidth = 9; ctx.stroke();
+
+    ctx.fillStyle = "#9da7b3"; ctx.fillRect(ex(-0.85), ez(-16.9), 170, 790); ctx.fillRect(ex(-3.6), ez(-16.9), 720, 190);
+    ctx.strokeStyle = "#22c7d0"; ctx.lineWidth = 10; ctx.strokeRect(ex(-0.85), ez(-15.0), 170, 600);
+    ctx.beginPath(); ctx.moveTo(0, ez(-16.9)); ctx.lineTo(w, ez(-16.9)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, ez(-15.0)); ctx.lineTo(ex(-0.85), ez(-15.0)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(ex(0.85), ez(-15.0)); ctx.lineTo(w, ez(-15.0)); ctx.stroke();
+    ctx.strokeStyle = "#32dce4"; ctx.lineWidth = 9;
+    for (let z = -10.5; z >= -15.5; z -= 1.8) {
+      const cx = ex(0), cy = ez(z);
+      ctx.beginPath(); ctx.moveTo(cx - 24, cy + 12); ctx.lineTo(cx, cy - 10); ctx.lineTo(cx + 24, cy + 12); ctx.stroke();
+    }
+    ctx.strokeStyle = "#eab308"; ctx.lineWidth = 12;
+    ctx.beginPath(); ctx.moveTo(ex(1.7), ez(-9.0)); ctx.lineTo(ex(1.7), ez(-11.4));
+    ctx.quadraticCurveTo(ex(1.7), ez(-12.4), ex(2.7), ez(-12.4)); ctx.lineTo(ex(3.6), ez(-12.4)); ctx.stroke();
+  }).tex;
+  const elevFloor = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 9.0), new THREE.MeshStandardMaterial({ map: elevFloorTex, roughness: 0.72, metalness: 0.05 }));
+  elevFloor.rotation.x = -Math.PI / 2; elevFloor.position.set(0, 0.012, -13.5); elevFloor.receiveShadow = true;
+  groundCoreGroup.add(elevFloor);
+  addBox(groundCoreGroup, 14.4, 0.02, 9.0, 0, 0.01, -22.5, new THREE.MeshStandardMaterial({ color: 0xbac0c8, roughness: 0.8 }), false);
+
+  // ---------- 4. COLUMNS & ★ EXPLICIT DOUBLE-LAYER THERMAL AIRLOCK DOORS (NORTHEAST WINTER!) ----------
+  const colXs = [-10.8, -3.6, 3.6, 10.8];
+  const colH = 5.6;
+
+  function addCurvedSilverColumn(parent, x, z, h, radius) {
+    const g = new THREE.Group();
+    const core = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.4, h, radius * 1.4), matBrushedSilver);
+    core.position.y = h / 2; core.castShadow = true; core.receiveShadow = true; g.add(core);
+    const cylGeo = new THREE.CylinderGeometry(radius * 0.45, radius * 0.45, h, 16);
+    for (let sx of [-1, 1]) for (let sz of [-1, 1]) {
+      const c = new THREE.Mesh(cylGeo, matBrushedSilver);
+      c.position.set(sx * radius * 0.48, h / 2, sz * radius * 0.48); c.castShadow = true; g.add(c);
+    }
+    for (let y = 1.2; y < h - 0.5; y += 1.35) {
+      const ring = new THREE.Mesh(new THREE.BoxGeometry(radius * 1.92, 0.03, radius * 1.92), matGunmetal);
+      ring.position.y = y; g.add(ring);
+    }
+    g.position.set(x, 0, z); parent.add(g);
+    return g;
+  }
+
+  colXs.forEach((x) => {
+    addCurvedSilverColumn(groundCoreGroup, x, 0.0, colH, 0.42);
+    addBox(groundCoreGroup, 0.65, colH, 0.65, x, colH / 2, -9.0, matTravertine);
+  });
+
+  const f6ColTex = makeCanvasTex(256, 256, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h); ctx.fillStyle = "#e6eef7";
+    ctx.shadowColor = "rgba(80,220,235,0.75)"; ctx.shadowBlur = 18;
+    ctx.font = '800 140px "Microsoft YaHei", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("F6", w / 2, h / 2);
+  }).tex;
+  const f6ColSign = new THREE.Mesh(new THREE.PlaneGeometry(0.95, 0.95), new THREE.MeshBasicMaterial({ map: f6ColTex, transparent: true }));
+  f6ColSign.position.set(-3.6, 3.25, 0.66);
+  groundCoreGroup.add(f6ColSign);
+
+  // Outer Sculpted Silver Portal (Z = 0..+0.72) + ★ VISIBLE INNER SECOND DOOR FRAME AT Z = -2.35 (DOUBLE THERMAL VESTIBULE!)
+  const portalDepth = 0.75, portalH = 3.75;
+  addBox(groundCoreGroup, 0.24, portalH, portalDepth, -3.45, portalH / 2, portalDepth / 2 - 0.08, matBrushedSilver);
+  addBox(groundCoreGroup, 0.24, portalH, portalDepth,  3.45, portalH / 2, portalDepth / 2 - 0.08, matBrushedSilver);
+  addBox(groundCoreGroup, 0.86, portalH - 0.15, portalDepth * 0.8, -1.0, (portalH - 0.15) / 2, portalDepth * 0.3, matBrushedSilver);
+  addBox(groundCoreGroup, 7.14, 0.42, portalDepth + 0.14, 0, portalH - 0.1, portalDepth / 2 - 0.02, matBrushedSilver);
+  addBox(groundCoreGroup, 6.8, 0.04, 0.08, 0, portalH - 0.32, 0.34, matLedWarm, false);
+
+  // Airlock Glass Vestibule Ceiling & Side Walls (Z = 0..-2.35) clearly readable as a DOUBLE-LAYER THERMAL CHAMBER!
+  const airlockD = 2.35;
+  addBox(groundCoreGroup, 6.9, 0.12, airlockD, 0, 3.40, -airlockD / 2, matBrushedSilver); // vestibule soffit roof
+  addBox(groundCoreGroup, 0.08, 3.35, airlockD, -3.45, 1.675, -airlockD / 2, matGlassClear, false);
+  addBox(groundCoreGroup, 0.08, 3.35, airlockD, -1.48, 1.675, -airlockD / 2, matGlassClear, false); // divider inside vestibule
+  addBox(groundCoreGroup, 0.08, 3.35, airlockD, -0.52, 1.675, -airlockD / 2, matGlassClear, false);
+  addBox(groundCoreGroup, 0.08, 3.35, airlockD,  3.45, 1.675, -airlockD / 2, matGlassClear, false);
+  // Sleek slim metallic framing on BOTH Outer (Z=+0.05) AND Inner (Z=-2.35) double doors so both layers are unmistakably visible!
+  for (let dz of [0.05, -airlockD]) {
+    // Left 2m Staff Double Sliding Doors
+    addBox(groundCoreGroup, 1.95, 3.2, 0.05, -2.48, 1.6, dz, matGlassClear, false);
+    addBox(groundCoreGroup, 1.98, 0.16, 0.14, -2.48, 3.26, dz, matBrushedSilver); // header track
+    addBox(groundCoreGroup, 0.06, 3.2, 0.09, -2.48, 1.6, dz, matBrushedSilver, false); // center meeting stile
+    addBox(groundCoreGroup, 1.95, 0.06, 0.07, -2.48, 1.35, dz, new THREE.MeshBasicMaterial({ color: 0xf4f8fc }), false);
+    // Right 4m Cargo/AGV Double Rapid Insulated Sliding Doors
+    addBox(groundCoreGroup, 3.88, 3.2, 0.07, 1.45, 1.6, dz, matGlassClear, false);
+    addBox(groundCoreGroup, 3.92, 0.22, 0.18, 1.45, 3.28, dz, matGunmetal); // heavy thermal header + air curtain housing
+    addBox(groundCoreGroup, 3.88, 0.26, 0.10, 1.45, 0.13, dz, matBrushedSilver, false); // kickplate
+    addBox(groundCoreGroup, 0.08, 3.2, 0.10, 1.45, 1.6, dz, matBrushedSilver, false); // center parting seam
+    addBox(groundCoreGroup, 0.08, 3.2, 0.10, -0.46, 1.6, dz, matBrushedSilver, false);
+    addBox(groundCoreGroup, 0.08, 3.2, 0.10,  3.36, 1.6, dz, matBrushedSilver, false);
+    addBox(groundCoreGroup, 3.88, 0.07, 0.08, 1.45, 1.35, dz, new THREE.MeshBasicMaterial({ color: 0xe6eef5 }), false);
+  }
+  // Warm interior ceiling strip inside the double airlock chamber (visually illuminates the 2.35m thermal buffer!)
+  addBox(groundCoreGroup, 6.4, 0.04, 0.10, 0, 3.32, -airlockD / 2, matLedWarm, false);
+
+  // South Curtain Wall
+  addBox(groundCoreGroup, 7.2, colH - portalH, 0.08, 0, portalH + (colH - portalH) / 2, 0, matGlassClear, false);
+  addBox(groundCoreGroup, 7.2, colH, 0.08, -7.2, colH / 2, 0, matGlassClear, false);
+  addBox(groundCoreGroup, 7.2, colH, 0.08,  7.2, colH / 2, 0, matGlassClear, false);
+  for (let mx of [-9.0, -7.2, -5.4, -1.8, 0, 1.8, 5.4, 7.2, 9.0]) {
+    const startY = (mx > -3.5 && mx < 3.5) ? portalH : 0;
+    const mh = colH - startY;
+    addBox(groundCoreGroup, 0.07, mh, 0.12, mx, startY + mh / 2, 0, matGunmetal, false);
+  }
+  addBox(groundCoreGroup, 21.6, 0.14, 0.16, 0, colH - 0.07, 0, matGunmetal, false);
+
+  function addMinimalPotPlant(parent, x, z, scale = 1.0) {
+    const g = new THREE.Group();
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32 * scale, 0.26 * scale, 0.56 * scale, 20), matTravertine);
+    pot.position.y = 0.28 * scale; pot.castShadow = true; g.add(pot);
+    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * scale, 0.05 * scale, 0.95 * scale, 8), new THREE.MeshStandardMaterial({ color: 0x5c4938 }));
+    trunk.position.y = 0.95 * scale; g.add(trunk);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.24 * scale, 10, 8), i % 2 === 0 ? matPlantDark : matPlantLight);
+      leaf.scale.set(1.2, 0.45, 0.8);
+      leaf.position.set(Math.cos(a) * 0.24 * scale, (1.28 + (i % 3) * 0.16) * scale, Math.sin(a) * 0.24 * scale);
+      leaf.castShadow = true; g.add(leaf);
+    }
+    g.position.set(x, 0, z); parent.add(g);
+  }
+
+  function addLowClusterPlant(parent, x, y, z, scale = 0.72) {
+    const pg = new THREE.Group();
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const h = (0.48 + (i % 3) * 0.14) * scale;
+      const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.08 * scale, h, 5), i % 2 === 0 ? matPlantDark : matPlantLight);
+      leaf.position.set(Math.cos(a) * 0.08 * scale, h * 0.46, Math.sin(a) * 0.08 * scale);
+      leaf.rotation.z = Math.cos(a) * 0.18; leaf.rotation.x = Math.sin(a) * 0.18;
+      leaf.castShadow = true; pg.add(leaf);
+    }
+    pg.position.set(x, y, z); parent.add(pg);
+  }
+
+  // ---------- 5. LEFT WING: ★ SEMI-OPEN CURTAIN-WALL SECURITY + ★ TECH-ECO GREEN ISLAND + WAVE TV & F6 NORTH WALL ----------
+  // West End Wall (Travertine + Gunmetal Louvers + Linear Wash, NO messy plant wall!)
+  addBox(groundCoreGroup, 0.25, colH, 9.0, -10.8, colH / 2, -4.5, matTravertineVeined);
+  for (let lz = -5.0; lz >= -7.4; lz -= 0.18) {
+    addBox(groundCoreGroup, 0.14, 4.3, 0.06, -10.62, 2.15, lz, matGunmetal);
+  }
+  addBox(groundCoreGroup, 0.05, 4.2, 0.05, -10.64, 2.15, -4.82, matLedWarm, false);
+  addBox(groundCoreGroup, 0.05, 4.2, 0.05, -10.64, 2.15, -7.58, matLedWarm, false);
+
+  // North-Left Unified Feature Wall (Wave Culture + 98" TV + F6 Travertine Wall)
+  addBox(groundCoreGroup, 5.0, 4.4, 0.26, -8.25, 2.2, -8.85, matWhiteWall);
+  const waveMat = new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.42, metalness: 0.05 });
+  for (let i = 0; i < 18; i++) {
+    const t = i / 17;
+    const wx = -10.4 + t * 4.5;
+    const wh = 0.68 + 0.36 * Math.sin(t * Math.PI * 1.7 + 0.3);
+    const wd = 0.32 + 0.14 * Math.cos(t * Math.PI * 2.0);
+    addBox(groundCoreGroup, 0.28, wh, wd, wx, wh / 2, -8.64 + wd / 2, waveMat);
+  }
+  addBox(groundCoreGroup, 4.8, 0.06, 0.10, -8.2, 4.22, -8.66, matLedWarm, false);
+  addBox(groundCoreGroup, 4.6, 0.05, 0.08, -8.2, 1.00, -8.40, matLedWarm, false);
+
+  const tvCanvasObj = makeCanvasTex(768, 432, () => {});
+  function redrawTV(timeSec) {
+    const { ctx, canvas } = tvCanvasObj;
+    const w = canvas.width, h = canvas.height;
+    ctx.fillStyle = "#0b192c"; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 4; ctx.strokeRect(8, 8, w - 16, h - 16);
+    ctx.fillStyle = "#67e8f9"; ctx.font = 'bold 26px "Microsoft YaHei", sans-serif'; ctx.textAlign = "left";
+    ctx.fillText("F6 智慧工厂实时指挥中心 · 东北袜业园区", 28, 46);
+    ctx.fillStyle = "#94a3b8"; ctx.font = '18px "Microsoft YaHei", sans-serif'; ctx.textAlign = "right";
+    ctx.fillText("AGV 在线调度中 ● LIVE", w - 28, 46);
+    const kpis = [["在运行智能袜机", "4,028 台"], ["今日产出", "386,400 双"], ["AGV 搬运任务", "142 单/h"], ["电梯联控状态", "4/4 正常"]];
+    kpis.forEach((k, idx) => {
+      const bx = 28 + idx * 182;
+      ctx.fillStyle = "rgba(30, 58, 95, 0.72)"; ctx.fillRect(bx, 68, 168, 78);
+      ctx.fillStyle = "#93c5fd"; ctx.font = '16px "Microsoft YaHei", sans-serif'; ctx.textAlign = "left"; ctx.fillText(k[0], bx + 12, 95);
+      ctx.fillStyle = "#ffffff"; ctx.font = 'bold 24px "Microsoft YaHei", sans-serif'; ctx.fillText(k[1], bx + 12, 130);
+    });
+    ctx.fillStyle = "rgba(15, 32, 56, 0.85)"; ctx.fillRect(28, 162, 430, 236);
+    ctx.strokeStyle = "#38bdf8"; ctx.lineWidth = 4; ctx.beginPath();
+    for (let x = 0; x <= 400; x += 12) {
+      const y = 280 + Math.sin(x * 0.025 + timeSec * 1.8) * 38 + Math.cos(x * 0.05 - timeSec) * 18;
+      if (x === 0) ctx.moveTo(42 + x, y); else ctx.lineTo(42 + x, y);
+    }
+    ctx.stroke();
+    ctx.fillStyle = "rgba(15, 32, 56, 0.85)"; ctx.fillRect(474, 162, 266, 236);
+    for (let b = 0; b < 6; b++) {
+      const bh = 65 + 75 * (0.5 + 0.5 * Math.sin(timeSec * 1.3 + b * 0.9));
+      ctx.fillStyle = b % 2 === 0 ? "#22d3ee" : "#3b82f6";
+      ctx.fillRect(496 + b * 39, 378 - bh, 24, bh);
+    }
+    tvCanvasObj.tex.needsUpdate = true;
+  }
+  redrawTV(0);
+  addBox(groundCoreGroup, 2.68, 1.54, 0.10, -8.2, 2.55, -8.56, matGunmetal);
+  const tvScreen = new THREE.Mesh(new THREE.PlaneGeometry(2.56, 1.44), new THREE.MeshBasicMaterial({ map: tvCanvasObj.tex }));
+  tvScreen.position.set(-8.2, 2.55, -8.50); groundCoreGroup.add(tvScreen);
+
+  addBox(groundCoreGroup, 2.15, 4.4, 0.28, -4.75, 2.2, -8.82, matTravertineVeined);
+  for (let lx = -5.75; lx <= -5.25; lx += 0.14) addBox(groundCoreGroup, 0.05, 4.35, 0.16, lx, 2.18, -8.64, matGunmetal);
+  const logoWallTex = makeCanvasTex(512, 256, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h); ctx.shadowColor = "rgba(255, 224, 150, 0.95)"; ctx.shadowBlur = 20;
+    ctx.fillStyle = "#1f2937"; ctx.font = '800 116px "Microsoft YaHei", sans-serif'; ctx.textAlign = "center";
+    ctx.fillText("F6", w / 2, 126); ctx.strokeStyle = "#fff5d6"; ctx.lineWidth = 3; ctx.strokeText("F6", w / 2, 126);
+    ctx.shadowBlur = 6; ctx.font = '700 28px "Microsoft YaHei", sans-serif'; ctx.fillStyle = "#263244";
+    ctx.fillText("东北袜业 · 智慧制造总部", w / 2, 198);
+  }).tex;
+  const logoWallPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.05), new THREE.MeshBasicMaterial({ map: logoWallTex, transparent: true }));
+  logoWallPlane.position.set(-4.52, 2.75, -8.64); groundCoreGroup.add(logoWallPlane);
+
+  // ★ V3 ITEM 4: TECH-ECO GREEN LANDSCAPE ISLAND (REPLACING OLD RECEPTION DESK!)
+  // Sleek oval/pill floating travertine + brushed silver plinth with warm recessed bottom halo, white gravel & cobblestones, sculptural green trees & glowing slim glass smart kiosk!
+  const ecoX = -6.7, ecoZ = -6.4;
+  const ecoBase = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.65, 0.36, 32), matTravertineVeined);
+  ecoBase.scale.set(1.38, 1.0, 0.62); ecoBase.position.set(ecoX, 0.22, ecoZ); ecoBase.castShadow = true; groundCoreGroup.add(ecoBase);
+  const ecoTrim = new THREE.Mesh(new THREE.CylinderGeometry(1.78, 1.78, 0.06, 32), matBrushedSilver);
+  ecoTrim.scale.set(1.38, 1.0, 0.62); ecoTrim.position.set(ecoX, 0.40, ecoZ); groundCoreGroup.add(ecoTrim);
+  const ecoHalo = new THREE.Mesh(new THREE.CylinderGeometry(1.62, 1.62, 0.04, 32), matLedWarm);
+  ecoHalo.scale.set(1.38, 1.0, 0.62); ecoHalo.position.set(ecoX, 0.04, ecoZ); groundCoreGroup.add(ecoHalo);
+  const ecoPebble = new THREE.Mesh(new THREE.CylinderGeometry(1.68, 1.68, 0.05, 32), matPebbleWhite);
+  ecoPebble.scale.set(1.36, 1.0, 0.60); ecoPebble.position.set(ecoX, 0.42, ecoZ); groundCoreGroup.add(ecoPebble);
+  // Sculptural tech-eco architectural green trees + cobblestones inside the green island
+  addMinimalPotPlant(groundCoreGroup, ecoX - 1.25, ecoZ - 0.1, 1.15);
+  addMinimalPotPlant(groundCoreGroup, ecoX + 0.15, ecoZ - 0.25, 0.92);
+  addLowClusterPlant(groundCoreGroup, ecoX - 0.55, 0.42, ecoZ + 0.35, 0.95);
+  addLowClusterPlant(groundCoreGroup, ecoX + 0.85, 0.42, ecoZ + 0.25, 0.80);
+  for (let [rx, rz, rs] of [[-0.9, 0.35, 0.22], [-0.2, 0.45, 0.16], [0.55, 0.40, 0.24], [1.1, 0.10, 0.18]]) {
+    const st = new THREE.Mesh(new THREE.DodecahedronGeometry(rs, 1), rs > 0.2 ? matStoneGrey : matStoneLight);
+    st.scale.set(1.3, 0.58, 1.0); st.position.set(ecoX + rx, 0.48, ecoZ + rz); groundCoreGroup.add(st);
+  }
+  // Sleek slim glowing transparent tech-eco digital info totem integrated on right edge of island
+  addBox(groundCoreGroup, 0.56, 1.52, 0.10, ecoX + 1.48, 1.15, ecoZ + 0.08, matGunmetal);
+  addBox(groundCoreGroup, 0.46, 1.10, 0.12, ecoX + 1.48, 1.22, ecoZ + 0.08, new THREE.MeshBasicMaterial({ color: 0x164e63 }), false);
+  addBox(groundCoreGroup, 0.48, 0.03, 0.13, ecoX + 1.48, 1.78, ecoZ + 0.08, matLedCyan, false);
+
+  // ★ V3 ITEM 3: SLIM SEMI-OPEN SECURITY & MAILROOM INTEGRATED WITH SOUTH GLASS CURTAIN WALL! (Only 1.65m deep, NO closed dark box!)
+  const secX = -7.8, secZ = -0.95, secW = 4.2, secD = 1.65;
+  // Low sleek L-shaped half-height travertine + gunmetal service counter facing north into open lobby (H = 1.05m)
+  addBox(groundCoreGroup, secW, 1.04, 0.55, secX, 0.52, secZ - secD / 2 + 0.28, matTravertineVeined);
+  addBox(groundCoreGroup, secW - 0.1, 0.04, 0.50, secX, 0.04, secZ - secD / 2 + 0.28, matLedWarm, false);
+  addBox(groundCoreGroup, 0.55, 1.04, secD, secX + secW / 2 - 0.28, 0.52, secZ, matTravertineVeined);
+  // Light slim semi-open glass & thin gunmetal privacy partition rising only to 1.65m (OPEN TOP — saves massive visual & floor space!)
+  addBox(groundCoreGroup, secW * 0.65, 0.60, 0.05, secX - 0.55, 1.35, secZ - secD / 2 + 0.28, matGlassClear, false);
+  addBox(groundCoreGroup, secW * 0.65, 0.04, 0.06, secX - 0.55, 1.65, secZ - secD / 2 + 0.28, matGunmetal, false);
+  // Slim west-side architectural gunmetal back panel (flush against west wall/curtain wall corner) holding the multi-screen CCTV display!
+  addBox(groundCoreGroup, 0.22, 2.8, 1.65, secX - secW / 2 + 0.11, 1.4, secZ, matGunmetal);
+  const cctvTex = makeCanvasTex(512, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#081220"; ctx.fillRect(0, 0, w, h);
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? "#163554" : "#122b44";
+      ctx.fillRect(10 + c * 124, 12 + r * 118, 114, 106);
+      ctx.strokeStyle = "#38d2dc"; ctx.lineWidth = 2; ctx.strokeRect(10 + c * 124, 12 + r * 118, 114, 106);
+      ctx.fillStyle = "#67e8f9"; ctx.font = "bold 14px sans-serif"; ctx.fillText(`CAM-0${r * 4 + c + 1}`, 18 + c * 124, 32 + r * 118);
+    }
+  }).tex;
+  const cctvScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.72), new THREE.MeshBasicMaterial({ map: cctvTex }));
+  cctvScreen.position.set(secX - secW / 2 + 0.24, 1.65, secZ); cctvScreen.rotation.y = Math.PI / 2;
+  groundCoreGroup.add(cctvScreen);
+
+  // ---------- 6. ★ V3 ITEM 7: SOFT DIVIDER — KEEP 45cm SOLID BASE, REMOVE TALL FENCE, FILL WITH WHITE PEBBLES + VARIED COBBLESTONES! ----------
+  const divX = -1.0;
+  const divZCenter = -5.15, divLen = 4.9;
+  addBox(groundCoreGroup, 0.88, 0.45, divLen, divX, 0.225, divZCenter, matBrushedSilver);
+  addBox(groundCoreGroup, 0.94, 0.07, divLen + 0.06, divX, 0.48, divZCenter, matTravertine);
+  addBox(groundCoreGroup, 0.78, 0.05, divLen - 0.14, divX, 0.50, divZCenter, matPebbleWhite); // Crisp white small gravel bed!
+  addBox(groundCoreGroup, 0.96, 0.03, divLen, divX, 0.04, divZCenter, matLedWarm, false);
+  // Varied-size smooth white & natural grey cobblestones arranged artistically (ZERO tall dark fence posts!)
+  for (let i = 0; i < 22; i++) {
+    const pz = divZCenter - divLen / 2 + 0.35 + (i / 21) * (divLen - 0.7);
+    const px = divX + ((i % 3) - 1) * 0.18;
+    const rad = 0.07 + (i % 4) * 0.038;
+    const cob = new THREE.Mesh(new THREE.DodecahedronGeometry(rad, 1), i % 3 === 0 ? matStoneGrey : matStoneLight);
+    cob.scale.set(1.25, 0.55, 1.05);
+    cob.position.set(px, 0.52 + rad * 0.25, pz);
+    cob.castShadow = true; groundCoreGroup.add(cob);
+  }
+  // Just 3 restrained low sculptural hardy plant clusters spaced gently among the white pebbles
+  for (let pz of [-3.3, -5.1, -6.9]) {
+    addLowClusterPlant(groundCoreGroup, divX, 0.52, pz, 0.68);
+  }
+
+  // ---------- 7. RIGHT WING: ★ V3 ITEM 5 GLOBAL MARKET & BRAND PARTNER WALL + A1 STAGING + CLEAN EAST WALL ----------
+  // East Wall (Travertine + Gunmetal Louvers + 1.2m Stainless Bumper, ZERO messy green wall!)
+  addBox(groundCoreGroup, 0.25, colH, 9.0, 10.8, colH / 2, -4.5, matTravertineVeined);
+  for (let lz = -2.6; lz >= -6.8; lz -= 0.18) addBox(groundCoreGroup, 0.14, 3.1, 0.06, 10.62, 2.85, lz, matGunmetal);
+  addBox(groundCoreGroup, 0.08, 1.20, 8.8, 10.64, 0.60, -4.5, matBrushedSilver);
+  addBox(groundCoreGroup, 0.05, 3.1, 0.05, 10.64, 2.85, -2.45, matLedWarm, false);
+  addBox(groundCoreGroup, 0.05, 3.1, 0.05, 10.64, 2.85, -6.95, matLedWarm, false);
+
+  // ★ Right North Wall (X = +3.6..+10.8, Z = -8.85): GLOBAL MARKET SALES PLAN + BRAND PARTNERS WALL!
+  addBox(groundCoreGroup, 7.1, 4.4, 0.26, 7.2, 2.2, -8.85, matTravertineVeined);
+  addBox(groundCoreGroup, 7.0, 1.20, 0.08, 7.2, 0.60, -8.68, matBrushedSilver);
+  addBox(groundCoreGroup, 6.8, 0.06, 0.10, 7.2, 4.22, -8.66, matLedWarm, false);
+
+  const brandWallTex = makeCanvasTex(1440, 560, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    // Subtle dark architectural header strip
+    ctx.fillStyle = "rgba(26, 36, 52, 0.88)";
+    ctx.fillRect(36, 26, w - 72, 68);
+    ctx.fillStyle = "#e8f2fc";
+    ctx.font = '700 32px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.fillText("全球市场销售规划  GLOBAL MARKET STRATEGY", 62, 60);
+    ctx.fillStyle = "#5ee2e8"; ctx.textAlign = "right";
+    ctx.fillText("核心战略合作品牌  PARTNERS", w - 62, 60);
+
+    // Left half: Stylized minimalist World Map dot/route visualization
+    ctx.fillStyle = "rgba(32, 46, 66, 0.12)";
+    ctx.fillRect(36, 114, 650, 410);
+    ctx.strokeStyle = "rgba(32, 46, 66, 0.35)"; ctx.lineWidth = 2;
+    ctx.strokeRect(36, 114, 650, 410);
+    // Stylized continents
+    ctx.fillStyle = "rgba(42, 56, 76, 0.55)";
+    const blobs = [
+      [155, 225, 85, 52], [215, 365, 48, 72], // Americas
+      [365, 200, 62, 42], [380, 325, 58, 70], // Europe & Africa
+      [510, 235, 110, 68], [585, 395, 52, 36] // Asia & Australia
+    ];
+    blobs.forEach(([bx, by, rx, ry]) => {
+      ctx.beginPath(); ctx.ellipse(bx, by, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+    });
+    // Glowing radiating supply chain arcs from Liaoyuan China (540, 228)
+    const hub = [540, 228];
+    const targets = [[165, 215], [360, 195], [590, 235], [515, 275], [585, 390]];
+    ctx.strokeStyle = "#0e949c"; ctx.lineWidth = 3;
+    targets.forEach(([tx, ty]) => {
+      ctx.beginPath(); ctx.moveTo(hub[0], hub[1]);
+      ctx.quadraticCurveTo((hub[0] + tx) / 2, Math.min(hub[1], ty) - 45, tx, ty);
+      ctx.stroke();
+      ctx.fillStyle = "#0e949c"; ctx.beginPath(); ctx.arc(tx, ty, 6, 0, Math.PI * 2); ctx.fill();
+    });
+    ctx.fillStyle = "#eab308"; ctx.beginPath(); ctx.arc(hub[0], hub[1], 10, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#1c2a3e"; ctx.font = 'bold 20px "Microsoft YaHei", sans-serif'; ctx.textAlign = "center";
+    ctx.fillText("辽源智造总部 · 辐射全球核心零售与运动品牌供应链", 361, 492);
+
+    // Right half: 2x4 Premium Metallic Partner Brand Grid!
+    const brands = [
+      ["胖东来", "PANG DONGLAI"],
+      ["山姆会员商店", "Sam's Club"],
+      ["松山棉店", "SONGSHAN COTTON"],
+      ["东方甄选", "EAST BUY"],
+      ["棉小妹", "MIANXIAOMEI"],
+      ["七色纺", "7-COLOR SPIN"],
+      ["CHOUCHOU", "STRATEGIC PARTNER"],
+      ["VIVICYCLE", "ACTIVE & SPORT"],
+    ];
+    brands.forEach(([cn, sub], idx) => {
+      const col = idx % 2, row = Math.floor(idx / 2);
+      const bx = 716 + col * 348, by = 114 + row * 105;
+      ctx.fillStyle = "rgba(25, 35, 50, 0.84)";
+      ctx.fillRect(bx, by, 332, 90);
+      ctx.strokeStyle = "#94a3b8"; ctx.lineWidth = 2; ctx.strokeRect(bx, by, 332, 90);
+      ctx.fillStyle = "#f8fafc"; ctx.font = 'bold 30px "Microsoft YaHei", sans-serif'; ctx.textAlign = "center";
+      ctx.fillText(cn, bx + 166, by + 38);
+      ctx.fillStyle = "#7dd3fc"; ctx.font = '600 15px "Microsoft YaHei", sans-serif';
+      ctx.fillText(sub, bx + 166, by + 70);
+    });
+  }).tex;
+  const brandWallPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.5, 2.55),
+    new THREE.MeshBasicMaterial({ map: brandWallTex, transparent: true })
+  );
+  brandWallPlane.position.set(7.2, 2.75, -8.68);
+  groundCoreGroup.add(brandWallPlane);
+
+  // Far-Right Perforated Silver Louver Screen + Neat A1 Pallets
+  for (let lx = 4.6; lx <= 10.2; lx += 0.55) addBox(groundCoreGroup, 0.12, 4.8, 0.30, lx, 2.4, -0.42, matBrushedSilver);
+  for (let px of [6.3, 7.9, 9.4]) for (let pz of [-2.4, -4.6]) {
+    addBox(groundCoreGroup, 1.15, 0.14, 1.15, px, 0.07, pz, matWoodPallet);
+    addBox(groundCoreGroup, 1.08, 1.15, 1.08, px, 0.72, pz, matCarton);
+  }
+
+  // ---------- 8. ELEVATOR PORTAL & 4 FACING ELEVATORS + ★ V3 ITEM 6 PRODUCTION SAFETY SIGNAGE! ----------
+  addBox(groundCoreGroup, 1.8, colH, 0.35, -2.7, colH / 2, -9.0, matWhiteWall);
+  addBox(groundCoreGroup, 1.8, colH, 0.35,  2.7, colH / 2, -9.0, matWhiteWall);
+  addBox(groundCoreGroup, 4.1, 1.85, 0.65, 0, 4.65, -9.0, matGunmetal);
+  addBox(groundCoreGroup, 0.25, 3.8, 0.65, -1.85, 1.9, -9.0, matGunmetal);
+  addBox(groundCoreGroup, 0.25, 3.8, 0.65,  1.85, 1.9, -9.0, matGunmetal);
+  for (let bx of [-1.62, 1.62]) {
+    const bol = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.95, 16), matBrushedSilver);
+    bol.position.set(bx, 0.475, -8.68); groundCoreGroup.add(bol);
+  }
+
+  const portalSignTex = makeCanvasTex(1024, 160, (ctx, w, h) => {
+    ctx.fillStyle = "#161d26"; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#48586e"; ctx.lineWidth = 6; ctx.strokeRect(4, 4, w - 8, h - 8);
+    ctx.font = 'bold 40px "Microsoft YaHei", sans-serif'; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillStyle = "#60a5fa"; ctx.fillText("◀ 左前: 员工客梯", 190, h / 2);
+    ctx.fillStyle = "#38e2eb"; ctx.fillText("▲ 后排×2: 机器人专梯", 520, h / 2);
+    ctx.fillStyle = "#fbbf24"; ctx.fillText("右前: 人工货梯 ▶", 845, h / 2);
+  }).tex;
+  const portalSign = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 0.56), new THREE.MeshBasicMaterial({ map: portalSignTex }));
+  portalSign.position.set(0, 4.12, -8.65); groundCoreGroup.add(portalSign);
+
+  const elevatorDoors = {};
+  function buildElevatorShaft(key, side, zCenter, shaftW, labelText, badgeColor) {
+    const wallX = side * 3.6, shaftCenterX = side * (3.6 + 1.7);
+    const doorW = shaftW > 3.3 ? 1.8 : 1.5, doorH = 2.55;
+    addBox(groundCoreGroup, 3.4, 5.2, 0.22, shaftCenterX, 2.6, zCenter - shaftW / 2, matConcrete);
+    addBox(groundCoreGroup, 3.4, 5.2, 0.22, shaftCenterX, 2.6, zCenter + shaftW / 2, matConcrete);
+    addBox(groundCoreGroup, 0.22, 5.2, shaftW, side * 7.0, 2.6, zCenter, matConcrete);
+    addBox(groundCoreGroup, 3.0, 0.08, shaftW - 0.35, shaftCenterX, 0.04, zCenter,
+      new THREE.MeshStandardMaterial({ color: key === "emp" ? 0x6b5642 : 0x5c6470, roughness: 0.6 }));
+
+    const pierD = (shaftW - doorW) / 2;
+    addBox(groundCoreGroup, 0.28, 5.2, pierD, wallX, 2.6, zCenter - doorW / 2 - pierD / 2, matTravertineVeined);
+    addBox(groundCoreGroup, 0.28, 5.2, pierD, wallX, 2.6, zCenter + doorW / 2 + pierD / 2, matTravertineVeined);
+    addBox(groundCoreGroup, 0.30, 5.2 - doorH, doorW, wallX, doorH + (5.2 - doorH) / 2, zCenter, matGunmetal);
+
+    const doorMat = key === "emp"
+      ? new THREE.MeshStandardMaterial({ color: 0xb89c78, metalness: 0.72, roughness: 0.28 })
+      : matBrushedSilver;
+    const d1 = addBox(groundCoreGroup, 0.08, doorH, doorW / 2 - 0.02, wallX - side * 0.05, doorH / 2, zCenter - doorW / 4, doorMat);
+    const d2 = addBox(groundCoreGroup, 0.08, doorH, doorW / 2 - 0.02, wallX - side * 0.05, doorH / 2, zCenter + doorW / 4, doorMat);
+    elevatorDoors[key] = { d1, d2, zCenter, halfW: doorW / 4, openAmt: 0 };
+
+    const elTex = makeCanvasTex(512, 110, (ctx, w, h) => {
+      ctx.fillStyle = "#171f2a"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = badgeColor; ctx.fillRect(0, h - 10, w, 10);
+      ctx.fillStyle = "#ffffff"; ctx.font = 'bold 42px "Microsoft YaHei", sans-serif';
+      ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(labelText, w / 2, h / 2 - 4);
+    }).tex;
+    const sign = new THREE.Mesh(new THREE.PlaneGeometry(doorW + 0.35, 0.42), new THREE.MeshBasicMaterial({ map: elTex }));
+    sign.position.set(wallX - side * 0.18, doorH + 0.38, zCenter);
+    sign.rotation.y = side === -1 ? Math.PI / 2 : -Math.PI / 2;
+    groundCoreGroup.add(sign);
+  }
+
+  buildElevatorShaft("emp",     -1, -12.35, 3.1, "左前员工客梯 (3.1×3.4m)", "#3b82f6");
+  buildElevatorShaft("robot1",  -1, -15.85, 3.5, "AGV 机器人专梯 ① (3.5×3.4m)", "#14b8a6");
+  buildElevatorShaft("freight",  1, -12.35, 3.1, "右前人工货梯 (3.1×3.4m)", "#f59e0b");
+  buildElevatorShaft("robot2",   1, -15.85, 3.5, "AGV 机器人专梯 ② (3.5×3.4m)", "#14b8a6");
+
+  // ★ V3 ITEM 6: SLEEK ILLUMINATED PRODUCTION SAFETY SIGNAGE IN ELEVATOR HALL!
+  function addSafetyPlaque(x, y, z, rotY, title, line1, line2, accentHex) {
+    const tex = makeCanvasTex(512, 220, (ctx, w, h) => {
+      ctx.fillStyle = "#18212e"; ctx.fillRect(0, 0, w, h);
+      ctx.fillStyle = accentHex; ctx.fillRect(0, 0, 14, h);
+      ctx.strokeStyle = "#4b5b70"; ctx.lineWidth = 4; ctx.strokeRect(2, 2, w - 4, h - 4);
+      ctx.fillStyle = accentHex; ctx.font = 'bold 34px "Microsoft YaHei", sans-serif'; ctx.textAlign = "left";
+      ctx.fillText(title, 34, 56);
+      ctx.fillStyle = "#f1f5f9"; ctx.font = 'bold 28px "Microsoft YaHei", sans-serif';
+      ctx.fillText(line1, 34, 122);
+      ctx.fillStyle = "#cbd5e1"; ctx.font = '24px "Microsoft YaHei", sans-serif';
+      ctx.fillText(line2, 34, 174);
+    }).tex;
+    const pl = new THREE.Mesh(new THREE.PlaneGeometry(1.15, 0.50), new THREE.MeshBasicMaterial({ map: tex }));
+    pl.position.set(x, y, z); pl.rotation.y = rotY;
+    groundCoreGroup.add(pl);
+  }
+  // Left pier (between Left-Front Passenger & Rear-Left AGV)
+  addSafetyPlaque(-3.42, 1.72, -13.95, Math.PI / 2,  "安全生产 · 文明乘梯", "客梯严禁载货", "注意礼让 AGV 通道", "#60a5fa");
+  // Right pier (between Right-Front Freight & Rear-Right AGV)
+  addSafetyPlaque( 3.42, 1.72, -13.95, -Math.PI / 2, "安全生产 · 货运规范", "货梯限载 · 严禁乘人", "推车减速 · 防夹防撞", "#fbbf24");
+  // Rear transom overhead safety banner above glass fire doors
+  const rearSafetyTex = makeCanvasTex(1024, 140, (ctx, w, h) => {
+    ctx.fillStyle = "#161f2c"; ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = "#eab308"; ctx.fillRect(0, h - 8, w, 8);
+    ctx.fillStyle = "#f8fafc"; ctx.font = 'bold 38px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("安全生产 · 规范通行 ｜ 人货分流 · 礼让 AGV · 严禁超载", w / 2, h / 2 - 4);
+  }).tex;
+  const rearSafetyBanner = new THREE.Mesh(new THREE.PlaneGeometry(3.45, 0.48), new THREE.MeshBasicMaterial({ map: rearSafetyTex }));
+  rearSafetyBanner.position.set(0, 3.25, -17.82);
+  groundCoreGroup.add(rearSafetyBanner);
+
+  addBox(groundCoreGroup, 0.28, 5.2, 1.8, -3.6, 2.6, -9.9, matTravertineVeined);
+  addBox(groundCoreGroup, 0.28, 5.2, 1.8,  3.6, 2.6, -9.9, matTravertineVeined);
+  addBox(groundCoreGroup, 1.8, 5.2, 0.30, -2.7, 2.6, -18.0, matTravertineVeined);
+  addBox(groundCoreGroup, 1.8, 5.2, 0.30,  2.7, 2.6, -18.0, matTravertineVeined);
+  addBox(groundCoreGroup, 3.6, 1.5, 0.30,  0,   4.45, -18.0, matGunmetal);
+  addBox(groundCoreGroup, 1.7, 2.8, 0.08, -0.88, 1.4, -18.0, matGlassClear, false);
+  addBox(groundCoreGroup, 1.7, 2.8, 0.08,  0.88, 1.4, -18.0, matGlassClear, false);
+  addBox(groundCoreGroup, 0.12, 2.9, 0.14, 0, 1.45, -18.0, matGunmetal);
+  addBox(groundCoreGroup, 14.4, 5.2, 0.30, 0, 2.6, -27.0, matConcrete);
+  addBox(groundCoreGroup, 0.25, 5.2, 9.0, -7.2, 2.6, -22.5, matConcrete);
+  addBox(groundCoreGroup, 0.25, 5.2, 9.0,  7.2, 2.6, -22.5, matConcrete);
+  addBox(groundCoreGroup, 0.22, 4.2, 7.0,  0,   2.1, -23.4, matWhiteWall);
+  for (let side of [-1, 1]) for (let st = 0; st < 8; st++) {
+    addBox(groundCoreGroup, 2.2, 0.22, 0.38, side * 5.4, 0.2 + st * 0.26, -21.5 - st * 0.42, matConcrete);
+  }
+
+  // ---------- 9. 5.6m HIGH CEILING ("免满吊") ----------
+  addBox(ceilingGroup, 21.6, 0.22, 9.0, 0, 5.6, -4.5, matDarkCharcoal, false);
+  addBox(ceilingGroup, 7.2, 0.22, 9.0, 0, 5.4, -13.5, matDarkCharcoal, false);
+  const pipeMat = new THREE.MeshStandardMaterial({ color: 0x2d3540, metalness: 0.45, roughness: 0.6 });
+  for (let pz of [-1.8, -3.6, -5.8, -7.6]) {
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 21.2, 10), pipeMat);
+    pipe.rotation.z = Math.PI / 2; pipe.position.set(0, 5.25, pz); ceilingGroup.add(pipe);
+  }
+  addBox(ceilingGroup, 7.0, 0.22, 8.6, -7.2, 4.35, -4.5, matWhiteWall, false);
+  addBox(ceilingGroup, 7.0, 0.22, 8.6,  7.2, 4.35, -4.5, matWhiteWall, false);
+  for (let lx = -3.4; lx <= 3.4; lx += 0.28) {
+    addBox(ceilingGroup, 0.05, 0.22, 2.4, lx, 4.25, -7.6, matGunmetal, false);
+    addBox(ceilingGroup, 0.05, 0.22, 8.6, lx, 4.20, -13.5, matGunmetal, false);
+  }
+  for (let lx of [-2.50, 0.45, 2.45]) addBox(ceilingGroup, 0.09, 0.07, 7.8, lx, 4.32, -4.4, matLedCool, false);
+  for (let lx of [-1.4, 1.4]) addBox(ceilingGroup, 0.09, 0.07, 8.2, lx, 4.08, -13.5, matLedCool, false);
+  addBox(ceilingGroup, 0.08, 0.05, 7.2, -7.2, 4.23, -4.5, matLedWarm, false);
+  addBox(ceilingGroup, 0.08, 0.05, 7.2,  7.2, 4.23, -4.5, matLedWarm, false);
+  ceilingGroup.visible = false;
+
+  // ---------- 10. FULL 12-STORY EXTERIOR BUILDING ----------
+  const wingFacadeTex = makeCanvasTex(512, 1024, (ctx, w, h) => {
+    ctx.fillStyle = "#dfe1e3"; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(130,138,148,0.22)"; ctx.lineWidth = 1;
+    for (let y = 0; y < h; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    const rows = 11, cols = 6, rh = h / rows, cw = w / cols;
+    for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+      ctx.fillStyle = "#314252"; ctx.fillRect(c * cw + 14, r * rh + 18, cw - 28, rh * 0.56);
+      ctx.strokeStyle = "#8d96a2"; ctx.lineWidth = 3; ctx.strokeRect(c * cw + 14, r * rh + 18, cw - 28, rh * 0.56);
+      ctx.beginPath(); ctx.moveTo(c * cw + cw / 2, r * rh + 18); ctx.lineTo(c * cw + cw / 2, r * rh + 18 + rh * 0.56); ctx.stroke();
+    }
+  }).tex;
+  const curtainTex = makeCanvasTex(512, 1024, (ctx, w, h) => {
+    ctx.fillStyle = "#3c5e78"; ctx.fillRect(0, 0, w, h);
+    const rows = 11, rh = h / rows;
+    for (let r = 0; r < rows; r++) {
+      ctx.fillStyle = "#914146"; ctx.fillRect(0, r * rh + rh * 0.72, w, rh * 0.24);
+      const grad = ctx.createLinearGradient(0, r * rh, 0, r * rh + rh * 0.72);
+      grad.addColorStop(0, "#5e86a4"); grad.addColorStop(1, "#35556e");
+      ctx.fillStyle = grad; ctx.fillRect(0, r * rh, w, rh * 0.72);
+    }
+    ctx.strokeStyle = "#9aa6b4"; ctx.lineWidth = 3;
+    for (let c = 0; c <= 12; c++) { ctx.beginPath(); ctx.moveTo((c / 12) * w, 0); ctx.lineTo((c / 12) * w, h); ctx.stroke(); }
+    for (let r = 0; r <= rows; r++) { ctx.beginPath(); ctx.moveTo(0, r * rh); ctx.lineTo(w, r * rh); ctx.stroke(); }
+  }).tex;
+  const matWingFacade = new THREE.MeshStandardMaterial({ map: wingFacadeTex, roughness: 0.72 });
+  const matCenterCurtain = new THREE.MeshStandardMaterial({ map: curtainTex, roughness: 0.22, metalness: 0.55 });
+  const matWallPlain = new THREE.MeshStandardMaterial({ color: 0xd9dce0, roughness: 0.8 });
+
+  const wingW = (80.43 - 21.6) / 2;
+  addBox(exteriorWholeGroup, wingW, 5.6 + DROP_H, 27.0, -10.8 - wingW / 2, (5.6 - DROP_H) / 2, -13.5, matWallPlain);
+  addBox(exteriorWholeGroup, wingW, 5.6 + DROP_H, 27.0,  10.8 + wingW / 2, (5.6 - DROP_H) / 2, -13.5, matWallPlain);
+  const upperH = 46.2, upperY = 5.6 + upperH / 2;
+  addBox(exteriorWholeGroup, wingW, upperH, 27.0, -10.8 - wingW / 2, upperY, -13.5, [matWallPlain, matWallPlain, matWallPlain, matWallPlain, matWingFacade, matWingFacade]);
+  addBox(exteriorWholeGroup, wingW, upperH, 27.0,  10.8 + wingW / 2, upperY, -13.5, [matWallPlain, matWallPlain, matWallPlain, matWallPlain, matWingFacade, matWingFacade]);
+  addBox(exteriorWholeGroup, 21.6,  upperH, 27.0, 0, upperY, -13.5, [matWallPlain, matWallPlain, matWallPlain, matWallPlain, matCenterCurtain, matCenterCurtain]);
+  addBox(exteriorWholeGroup, 3.8, 51.8, 0.25, -37.2, 25.9, 0.08, matCenterCurtain);
+  addBox(exteriorWholeGroup, 3.8, 51.8, 0.25,  37.2, 25.9, 0.08, matCenterCurtain);
+  addBox(exteriorWholeGroup, 80.8, 1.4, 27.4, 0, 52.5, -13.5, matWallPlain);
+  addBox(exteriorWholeGroup, 22.0, 0.85, 3.9, 0, 9.8, 1.85, matWallPlain);
+  colXs.forEach((x) => {
+    addCurvedSilverColumn(exteriorWholeGroup, x, 3.55, 5.6, 0.44);
+    addBox(exteriorWholeGroup, 0.82, 4.1, 0.82, x, 7.65, 3.55, matWallPlain);
+  });
+  for (let rx of [-7.2, -3.6, 0, 3.6, 7.2]) addBox(exteriorWholeGroup, 0.35, 0.45, 3.6, rx, 9.2, 1.8, matConcrete);
+  exteriorWholeGroup.visible = false;
+
+  // ---------- 11. DOUBLE THERMAL AIRLOCK WINTER OVERLAY ----------
+  const curtainSheetMat = new THREE.MeshBasicMaterial({ color: 0xff8c24, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false });
+  for (let zOff of [-0.15, -2.25]) {
+    const c1 = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 3.2), curtainSheetMat);
+    c1.position.set(1.45, 1.6, zOff); winterGroup.add(c1);
+    const c2 = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 3.2), curtainSheetMat);
+    c2.position.set(-2.48, 1.6, zOff); winterGroup.add(c2);
+  }
+  const winterBadgeLock = makeTextSprite("🔥 东北双层互锁保温门斗 (外道+2.4m缓冲+内道)", "rgba(154, 52, 18, 0.94)", "#fef08a", "#fb923c", 26);
+  winterBadgeLock.scale.set(6.4, 1.3, 1); winterBadgeLock.position.set(0.0, 4.3, -1.2); winterGroup.add(winterBadgeLock);
+  winterGroup.visible = false;
+
+  // ---------- 12. 3D DIMENSIONS ----------
+  function addDimensionLine(parent, p1, p2, label, colorHex, labelOffsetY = 0.65, spriteW = 3.8) {
+    const pts = [new THREE.Vector3(...p1), new THREE.Vector3(...p2)];
+    parent.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: colorHex })));
+    const tickGeo = new THREE.SphereGeometry(0.11, 8, 8);
+    const tickMat = new THREE.MeshBasicMaterial({ color: colorHex });
+    for (let pt of pts) { const m = new THREE.Mesh(tickGeo, tickMat); m.position.copy(pt); parent.add(m); }
+    const mid = new THREE.Vector3().addVectors(pts[0], pts[1]).multiplyScalar(0.5);
+    const sp = makeTextSprite(label, "rgba(10, 18, 30, 0.9)", "#ffffff", "#" + colorHex.toString(16).padStart(6, "0"), 34);
+    sp.scale.set(spriteW, spriteW * 0.22, 1); sp.position.set(mid.x, mid.y + labelOffsetY, mid.z); parent.add(sp);
+  }
+  addDimensionLine(dimsInteriorGroup, [-10.8, 0.2, 3.8], [10.8, 0.2, 3.8], "大厅总面宽 21.6m (3×7.2m)", 0x38d2dc, 0.65, 5.4);
+  addDimensionLine(dimsInteriorGroup, [3.6, 0.2, 6.7], [16.6, -0.5, 6.7], "70cm重载顺墙缓坡 长13m (1:18.5)", 0xf59e0b, 0.85, 6.4);
+  addDimensionLine(dimsInteriorGroup, [-11.6, 0.2, 0.0], [-11.6, 0.2, -9.0], "大厅净深 9.0m", 0x38d2dc, 0.65, 3.6);
+  addDimensionLine(dimsInteriorGroup, [-3.4, 3.9, 0.5], [-1.5, 3.9, 0.5], "左双层员工门 2.0m", 0x60a5fa, 0.55, 3.6);
+  addDimensionLine(dimsInteriorGroup, [-0.5, 3.9, 0.5], [3.4, 3.9, 0.5], "右双层货门 4.0m", 0xf59e0b, 0.55, 3.8);
+  addDimensionLine(dimsInteriorGroup, [-1.8, 4.9, -9.0], [1.8, 4.9, -9.0], "电梯口 3.6m (安全导视)", 0x38d2dc, 0.55, 4.4);
+  dimsExteriorGroup.visible = false;
+
+  // ---------- 13. TRAFFIC AGENTS ----------
+  function createAGVRobot() {
+    const g = new THREE.Group();
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.28, 1.08), new THREE.MeshStandardMaterial({ color: 0xeef3f8, roughness: 0.25, metalness: 0.35 }));
+    body.position.y = 0.18; body.castShadow = true; g.add(body);
+    addBox(g, 0.85, 0.08, 1.11, 0, 0.09, 0, matGunmetal);
+    addBox(g, 0.86, 0.04, 1.12, 0, 0.18, 0, matLedCyan, false);
+    addBox(g, 0.78, 0.05, 0.96, 0, 0.36, 0, matGunmetal);
+    addBox(g, 0.72, 0.68, 0.86, 0, 0.73, 0, matCarton);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.68, 0.78, 32), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
+    ring.rotation.x = -Math.PI / 2; ring.position.y = 0.025; g.add(ring);
+    return g;
+  }
+  function createPerson(pantsColor, topColor) {
+    const g = new THREE.Group();
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), new THREE.MeshStandardMaterial({ color: 0xf1c7a5, roughness: 0.7 }));
+    head.position.y = 1.62; g.add(head);
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.62, 10), new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.75 }));
+    torso.position.y = 1.18; torso.castShadow = true; g.add(torso);
+    const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.11, 0.86, 10), new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.8 }));
+    legs.position.y = 0.44; legs.castShadow = true; g.add(legs);
+    return g;
+  }
+  function createManualPalletCart() {
+    const g = new THREE.Group();
+    addBox(g, 0.95, 0.12, 1.15, 0, 0.12, 0, matWoodPallet);
+    addBox(g, 0.90, 0.95, 1.05, 0, 0.66, 0, matCarton);
+    addBox(g, 0.55, 0.14, 0.28, 0, 0.14, 0.68, new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 }));
+    const worker = createPerson(0x1f2937, 0x3b82f6); worker.position.set(0, 0, 1.25); g.add(worker);
+    return g;
+  }
+  function samplePath(pts, t) {
+    let total = 0; const segs = [];
+    for (let i = 0; i < pts.length - 1; i++) { const len = pts[i].distanceTo(pts[i + 1]); segs.push(len); total += len; }
+    let target = (t % 1) * total;
+    for (let i = 0; i < segs.length; i++) {
+      if (target <= segs[i] || i === segs.length - 1) {
+        const f = segs[i] > 0 ? target / segs[i] : 0;
+        const pos = new THREE.Vector3().lerpVectors(pts[i], pts[i + 1], f);
+        const dir = new THREE.Vector3().subVectors(pts[i + 1], pts[i]).normalize();
+        return { pos, angle: Math.atan2(dir.x, dir.z) };
+      }
+      target -= segs[i];
+    }
+    return { pos: pts[0].clone(), angle: 0 };
+  }
+
+  const agv1 = createAGVRobot(), agv2 = createAGVRobot(), manualCart = createManualPalletCart();
+  const emp1 = createPerson(0x1e293b, 0x2563eb), emp2 = createPerson(0x334155, 0x0f766e);
+  animGroup.add(agv1, agv2, manualCart, emp1, emp2);
+
+  const pathRobot1 = [new THREE.Vector3(0.45, 0, 2.5), new THREE.Vector3(0.45, 0, -7.8), new THREE.Vector3(0.0, 0, -9.2), new THREE.Vector3(0.0, 0, -15.85), new THREE.Vector3(-4.2, 0, -15.85)];
+  const pathRobot2 = [new THREE.Vector3(0.45, 0, 2.5), new THREE.Vector3(0.45, 0, -7.8), new THREE.Vector3(0.0, 0, -9.2), new THREE.Vector3(0.0, 0, -15.85), new THREE.Vector3(4.2, 0, -15.85)];
+  const pathEmp    = [new THREE.Vector3(-2.50, 0, 2.5), new THREE.Vector3(-2.50, 0, -8.2), new THREE.Vector3(-1.55, 0, -9.5), new THREE.Vector3(-1.55, 0, -12.35), new THREE.Vector3(-4.1, 0, -12.35)];
+  const pathManual = [new THREE.Vector3(15.2, -0.62, 5.0), new THREE.Vector3(3.6, 0, 5.0), new THREE.Vector3(2.45, 0, 2.2), new THREE.Vector3(2.45, 0, -8.2), new THREE.Vector3(1.55, 0, -9.5), new THREE.Vector3(1.55, 0, -12.35), new THREE.Vector3(4.1, 0, -12.35)];
+
+  // ---------- 14. CAMERA PRESETS ----------
+  const CAM_PRESETS = {
+    cutaway:      { pos: [2.2, 23.5, 25.8],   target: [1.6, 0.8, -8.0],  building: false, ceiling: false, fov: 46 },
+    exterior:     { pos: [56.0, 36.0, 92.0],  target: [0, 23.0, -10.0],  building: true,  ceiling: true,  fov: 44 },
+    entrance:     { pos: [1.8, 2.9, 15.8],    target: [2.8, 1.8, 0.2],   building: true,  ceiling: true,  fov: 52 },
+    lobby_in:     { pos: [0.0, 2.25, -2.55],  target: [0.0, 1.95, -9.5], building: false, ceiling: true,  fov: 96 },
+    left_welcome: { pos: [0.3, 2.05, -3.25],  target: [-7.4, 1.75, -4.6], building: false, ceiling: true,  fov: 76 },
+    right_cargo:  { pos: [0.0, 2.1, -3.15],   target: [7.6, 2.1, -7.8],   building: false, ceiling: true,  fov: 72 },
+    elevators:    { pos: [0.0, 2.1, -7.6],    target: [0.0, 1.8, -15.5], building: false, ceiling: true,  fov: 60 },
+  };
+
+  let camLerp = null, isBuildingMode = false, isCeilingVisible = false;
+  let isDimsVisible = !isGuideMode, isAnimPlaying = !isGuideMode, isNightMode = false, isWinterMode = false;
+
+  const btnCutaway = document.getElementById("btn-mode-cutaway"), btnBuilding = document.getElementById("btn-mode-building");
+  const btnCeiling = document.getElementById("btn-toggle-ceiling"), btnDims = document.getElementById("btn-toggle-dims");
+  const btnAnim = document.getElementById("btn-toggle-anim"), btnWinter = document.getElementById("btn-toggle-winter");
+  const btnNight = document.getElementById("btn-toggle-night"), liveModeTag = document.getElementById("live-mode-tag");
+
+  function syncSceneVisibility() {
+    exteriorWholeGroup.visible = isBuildingMode;
+    ceilingGroup.visible = isCeilingVisible || isBuildingMode;
+    dimsExteriorGroup.visible = isDimsVisible && isBuildingMode;
+    dimsInteriorGroup.visible = isDimsVisible && !isBuildingMode;
+    winterGroup.visible = isWinterMode;
+    if (!isGuideMode) {
+      btnCutaway.classList.toggle("active", !isBuildingMode);
+      btnBuilding.classList.toggle("active", isBuildingMode);
+      btnCeiling.classList.toggle("active", ceilingGroup.visible);
+      btnDims.classList.toggle("active", isDimsVisible);
+      btnAnim.classList.toggle("active", isAnimPlaying);
+      btnWinter.classList.toggle("active", isWinterMode);
+      btnNight.classList.toggle("active", isNightMode);
+      liveModeTag.textContent = isBuildingMode ? "12层整楼" : (isCeilingVisible ? "室内含顶棚" : "一层剖视");
+    }
+  }
+
+  function flyTo(presetKey) {
+    const p = CAM_PRESETS[presetKey]; if (!p) return;
+    isBuildingMode = p.building; isCeilingVisible = p.ceiling;
+    if (p.fov) { camera.fov = p.fov; camera.updateProjectionMatrix(); }
+    syncSceneVisibility();
+    camLerp = { startPos: camera.position.clone(), endPos: new THREE.Vector3(...p.pos), startTarget: controls.target.clone(), endTarget: new THREE.Vector3(...p.target), progress: 0 };
+    document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("active", b.dataset.cam === presetKey));
+  }
+
+  function applyLightingTheme() {
+    if (isGuideMode) return;
+    if (isNightMode) {
+      scene.background.setHex(0x090f1a); if (scene.fog) scene.fog.color.setHex(0x090f1a);
+      hemiLight.intensity = 0.25; sunLight.intensity = 0.16; sunLight.color.setHex(0x8bb8ff); fillLight.intensity = 0.18;
+      interiorLights.forEach((o) => (o.light.intensity = o.baseIntensity * 1.95)); renderer.toneMappingExposure = 1.24;
+    } else {
+      scene.background.setHex(0x162235); if (scene.fog) scene.fog.color.setHex(0x162235);
+      hemiLight.intensity = 0.80; sunLight.intensity = 1.15; sunLight.color.setHex(0xfff6e8); fillLight.intensity = 0.35;
+      interiorLights.forEach((o) => (o.light.intensity = o.baseIntensity)); renderer.toneMappingExposure = 1.08;
+    }
+  }
+
+  btnCutaway.addEventListener("click", () => flyTo("cutaway"));
+  btnBuilding.addEventListener("click", () => flyTo("exterior"));
+  btnCeiling.addEventListener("click", () => { isCeilingVisible = !isCeilingVisible; syncSceneVisibility(); });
+  btnDims.addEventListener("click", () => { isDimsVisible = !isDimsVisible; syncSceneVisibility(); });
+  btnAnim.addEventListener("click", () => { isAnimPlaying = !isAnimPlaying; syncSceneVisibility(); });
+  btnWinter.addEventListener("click", () => { isWinterMode = !isWinterMode; syncSceneVisibility(); if (isWinterMode) flyTo("entrance"); });
+  btnNight.addEventListener("click", () => { isNightMode = !isNightMode; applyLightingTheme(); syncSceneVisibility(); });
+  document.querySelectorAll(".cam-btn").forEach((btn) => btn.addEventListener("click", () => flyTo(btn.dataset.cam)));
+
+  const specPanel = document.getElementById("spec-panel"), btnToggleSpecs = document.getElementById("btn-toggle-specs");
+  document.getElementById("btn-close-specs").addEventListener("click", () => { specPanel.classList.add("collapsed"); btnToggleSpecs.classList.remove("active"); });
+  btnToggleSpecs.addEventListener("click", () => { const c = specPanel.classList.toggle("collapsed"); btnToggleSpecs.classList.toggle("active", !c); });
+  document.querySelectorAll(".spec-tab").forEach((tab) => {
+    tab.addEventListener("click", () => {
+      document.querySelectorAll(".spec-tab").forEach((t) => t.classList.remove("active"));
+      document.querySelectorAll(".spec-section").forEach((s) => s.classList.remove("active"));
+      tab.classList.add("active"); document.getElementById("tab-" + tab.dataset.tab).classList.add("active");
+    });
+  });
+
+  const GALLERY = [
+    { src: "./assets/01_floorplan_v3.png",          title: "01｜V3 终版 CAD 平面布局图（双层门斗 + 70cm重载缓坡 + 全部7项升级）" },
+    { src: "./assets/02_aerial_cutaway_v3.jpg",     title: "02｜V3 45° 鸟瞰剖视全览（双层门斗 · 13m顺墙缓坡 · 半封闭监控 · 科技生态岛 · 品牌墙）" },
+    { src: "./assets/03_entrance_exterior_v3.jpg",  title: "03｜V3 主入口双层防寒门斗 + 70cm高差顺墙长缓坡外观图" },
+    { src: "./assets/04_lobby_interior_v3.jpg",     title: "04｜V3 真实比例 21.6m×9.0m 全景（白石子/鹅卵石软隔断 · 生态绿景 · 全球品牌墙）" },
+    { src: "./assets/05_left_welcome_culture_v3.jpg", title: "05｜V3 左翼近景：半封闭贴幕墙监控收发室 + 科技生态绿色景观岛 + 文化大屏" },
+    { src: "./assets/06_right_cargo_zone_v3.jpg",   title: "06｜V3 右翼近景：全球市场销售规划 + 胖东来/山姆/东方甄选等合作品牌矩阵墙" },
+    { src: "./assets/07_elevator_hall_v3.jpg",      title: "07｜V3 电梯前室 4 梯镜像实景 + 生产安全标识提示语" },
+  ];
+  let galIdx = 0;
+  const galModal = document.getElementById("gallery-modal"), galMainImg = document.getElementById("gal-main-img");
+  const galCaption = document.getElementById("gal-caption"), galThumbs = document.getElementById("gallery-thumbs");
+  GALLERY.forEach((item, i) => {
+    const el = document.createElement("div");
+    el.className = "g-thumb" + (i === 0 ? " active" : "");
+    el.innerHTML = `<img src="${item.src}" alt="${item.title}"><span>${item.title.split("｜")[0]} ${item.title.split("｜")[1].slice(0, 8)}</span>`;
+    el.addEventListener("click", () => showGallery(i));
+    galThumbs.appendChild(el);
+  });
+  function showGallery(idx) {
+    galIdx = (idx + GALLERY.length) % GALLERY.length;
+    galMainImg.src = GALLERY[galIdx].src; galCaption.textContent = GALLERY[galIdx].title;
+    galThumbs.querySelectorAll(".g-thumb").forEach((t, i) => t.classList.toggle("active", i === galIdx));
+  }
+  document.getElementById("btn-open-gallery").addEventListener("click", () => { showGallery(galIdx); galModal.classList.add("open"); });
+  document.getElementById("btn-close-gallery").addEventListener("click", () => galModal.classList.remove("open"));
+  document.getElementById("btn-gal-prev").addEventListener("click", () => showGallery(galIdx - 1));
+  document.getElementById("btn-gal-next").addEventListener("click", () => showGallery(galIdx + 1));
+
+  const keys = {};
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") galModal.classList.remove("open");
+    if (galModal.classList.contains("open")) { if (e.key === "ArrowLeft") showGallery(galIdx - 1); if (e.key === "ArrowRight") showGallery(galIdx + 1); return; }
+    keys[e.key.toLowerCase()] = true;
+  });
+  window.addEventListener("keyup", (e) => { keys[e.key.toLowerCase()] = false; });
+
+  const clock = new THREE.Clock();
+  let simTime = isGuideMode ? 4.8 : 0, lastTvUpdate = -1;
+  function updateSlidingDoor(key, shouldOpen, dt) {
+    const ed = elevatorDoors[key]; if (!ed) return;
+    ed.openAmt += ((shouldOpen ? 1 : 0) - ed.openAmt) * Math.min(1, dt * 4.5);
+    const shift = ed.openAmt * (ed.halfW * 1.45);
+    ed.d1.position.z = ed.zCenter - ed.halfW - shift; ed.d2.position.z = ed.zCenter + ed.halfW + shift;
+  }
+  function updateAgents(t, dt) {
+    const t1 = (t * 0.085) % 1; const s1 = samplePath(pathRobot1, t1); agv1.position.copy(s1.pos); agv1.rotation.y = s1.angle;
+    const t2 = (t * 0.085 + 0.44) % 1; const s2 = samplePath(pathRobot2, t2); agv2.position.copy(s2.pos); agv2.rotation.y = s2.angle;
+    const tm = (t * 0.062 + 0.36) % 1; const sm = samplePath(pathManual, tm); manualCart.position.copy(sm.pos); manualCart.rotation.y = sm.angle;
+    const te1 = (t * 0.095 + 0.14) % 1; const se1 = samplePath(pathEmp, te1); emp1.position.copy(se1.pos); emp1.rotation.y = se1.angle;
+    const te2 = (t * 0.095 + 0.60) % 1; const se2 = samplePath(pathEmp, te2); emp2.position.copy(se2.pos); emp2.rotation.y = se2.angle;
+    updateSlidingDoor("robot1", t1 > 0.72, dt); updateSlidingDoor("robot2", t2 > 0.72, dt);
+    updateSlidingDoor("freight", tm > 0.74, dt); updateSlidingDoor("emp", te1 > 0.72 || te2 > 0.72, dt);
+  }
+  updateAgents(simTime, 1.0);
+
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    if (camLerp) {
+      camLerp.progress = Math.min(1, camLerp.progress + dt * 1.35);
+      const ease = 1 - Math.pow(1 - camLerp.progress, 3);
+      camera.position.lerpVectors(camLerp.startPos, camLerp.endPos, ease);
+      controls.target.lerpVectors(camLerp.startTarget, camLerp.endTarget, ease);
+      if (camLerp.progress >= 1) camLerp = null;
+    }
+    const moveSpeed = 10 * dt;
+    if (keys["w"] || keys["s"] || keys["a"] || keys["d"]) {
+      camLerp = null;
+      const fwd = new THREE.Vector3(); camera.getWorldDirection(fwd); fwd.y = 0; fwd.normalize();
+      const right = new THREE.Vector3().crossVectors(fwd, new THREE.Vector3(0, 1, 0)).normalize();
+      const delta = new THREE.Vector3();
+      if (keys["w"]) delta.addScaledVector(fwd, moveSpeed); if (keys["s"]) delta.addScaledVector(fwd, -moveSpeed);
+      if (keys["d"]) delta.addScaledVector(right, moveSpeed); if (keys["a"]) delta.addScaledVector(right, -moveSpeed);
+      camera.position.add(delta); controls.target.add(delta);
+    }
+    if (isAnimPlaying) {
+      simTime += dt; updateAgents(simTime, dt);
+      if (isWinterMode) curtainSheetMat.opacity = 0.24 + 0.14 * Math.sin(simTime * 4.5);
+      if (simTime - lastTvUpdate > 0.12) { redrawTV(simTime); lastTvUpdate = simTime; }
+    }
+    controls.update(); renderer.render(scene, camera);
+  }
+
+  window.addEventListener("resize", () => {
+    camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+  if (!isGuideMode && window.innerWidth < 820) { specPanel.classList.add("collapsed"); btnToggleSpecs.classList.remove("active"); }
+
+  const initCam = urlParams.get("cam");
+  if (initCam && CAM_PRESETS[initCam]) {
+    const p = CAM_PRESETS[initCam];
+    isBuildingMode = p.building; isCeilingVisible = p.ceiling;
+    if (p.fov) { camera.fov = p.fov; camera.updateProjectionMatrix(); }
+    camera.position.set(...p.pos); controls.target.set(...p.target);
+    document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("active", b.dataset.cam === initCam));
+  }
+  syncSceneVisibility(); applyLightingTheme(); animate();
+})();
