@@ -42,6 +42,23 @@
   renderer.toneMappingExposure = isGuideMode ? 1.15 : 1.08;
   container.appendChild(renderer.domElement);
 
+  // Studio Architectural PMREM Environment Map so real PBR 304 brushed stainless & gunmetal reflect bright architectural light (never black!)
+  (function setupStudioEnv() {
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    const envScene = new THREE.Scene();
+    envScene.background = new THREE.Color(0xc8d4e3);
+    const skyLight = new THREE.Mesh(new THREE.BoxGeometry(40, 1, 40), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    skyLight.position.set(0, 14, 0); envScene.add(skyLight);
+    const warmPanel = new THREE.Mesh(new THREE.BoxGeometry(28, 12, 1), new THREE.MeshBasicMaterial({ color: 0xfff3de }));
+    warmPanel.position.set(0, 4, 16); envScene.add(warmPanel);
+    const coolPanel = new THREE.Mesh(new THREE.BoxGeometry(28, 12, 1), new THREE.MeshBasicMaterial({ color: 0xdbeafe }));
+    coolPanel.position.set(0, 4, -16); envScene.add(coolPanel);
+    const floorPanel = new THREE.Mesh(new THREE.BoxGeometry(40, 1, 40), new THREE.MeshBasicMaterial({ color: 0x8a95a5 }));
+    floorPanel.position.set(0, -10, 0); envScene.add(floorPanel);
+    scene.environment = pmrem.fromScene(envScene, 0.04).texture;
+    pmrem.dispose();
+  })();
+
   const controls = new THREE.OrbitControls(camera, renderer.domElement);
   controls.enableDamping = true;
   controls.dampingFactor = 0.07;
@@ -90,13 +107,36 @@
   const animGroup = new THREE.Group();
   scene.add(groundCoreGroup, exteriorWholeGroup, ceilingGroup, dimsExteriorGroup, dimsInteriorGroup, winterGroup, animGroup);
 
-  // Materials
-  const matBrushedSilver = new THREE.MeshStandardMaterial({ color: 0xc2cbd4, metalness: 0.76, roughness: 0.28 });
-  const matGunmetal = new THREE.MeshStandardMaterial({ color: 0x2b323d, metalness: 0.62, roughness: 0.36 });
+  // Real Purchasable PBR Textures Loader (scraped from Dongpeng IW, Fujian G654, Lienchy/Foshan 304 & Gunmetal, Nanjing Yuhuashi, Sika PurCem)
+  const texLoader = new THREE.TextureLoader();
+  function loadTileTex(path, repX, repY, isColor = true) {
+    const t = texLoader.load(path);
+    t.wrapS = t.wrapT = THREE.RepeatWrapping;
+    t.repeat.set(repX, repY);
+    t.anisotropy = 8;
+    if (isColor && THREE.sRGBEncoding) t.encoding = THREE.sRGBEncoding;
+    return t;
+  }
+  const realSilverMap    = loadTileTex("./materials/tex_304_brushed_silver.jpg", 2, 2);
+  const realSilverBump   = loadTileTex("./materials/tex_304_brushed_bump.jpg", 2, 2, false);
+  const realGunmetalMap  = loadTileTex("./materials/tex_gunmetal_louver.jpg", 1, 2);
+  const realTravMap      = loadTileTex("./materials/tex_dongpeng_travertine.jpg", 2, 1.5);
+  const realTravBump     = loadTileTex("./materials/tex_dongpeng_travertine_bump.jpg", 2, 1.5, false);
+  const realG654Map      = loadTileTex("./materials/tex_g654_granite.jpg", 4, 2);
+  const realG654Bump     = loadTileTex("./materials/tex_g654_granite_bump.jpg", 4, 2, false);
+  const realRampMap      = loadTileTex("./materials/tex_g654_ramp.jpg", 2, 1);
+  const realPebbleMap    = loadTileTex("./materials/tex_yuhuashi_pebbles.jpg", 2, 6);
+  const realPebbleBump   = loadTileTex("./materials/tex_yuhuashi_pebbles_bump.jpg", 2, 6, false);
+  const realSikaBump     = loadTileTex("./materials/tex_sika_purcem_bump.jpg", 8, 4, false);
+
+  // Materials (Upgraded to REAL Purchasable PBR Swatches with Studio Environment Reflections!)
+  const matBrushedSilver = new THREE.MeshStandardMaterial({ color: 0xf4f7fb, map: realSilverMap, bumpMap: realSilverBump, bumpScale: 0.008, metalness: 0.62, roughness: 0.28, envMapIntensity: 1.25 });
+  const matGunmetal = new THREE.MeshStandardMaterial({ color: 0x5c6674, map: realGunmetalMap, metalness: 0.48, roughness: 0.38, envMapIntensity: 0.95 });
   const matDarkCharcoal = new THREE.MeshStandardMaterial({ color: 0x1e242c, metalness: 0.25, roughness: 0.82 });
   const matWhiteWall = new THREE.MeshStandardMaterial({ color: 0xf1efe9, roughness: 0.62, metalness: 0.04 });
-  const matTravertine = new THREE.MeshStandardMaterial({ color: 0xd9d3c7, roughness: 0.52, metalness: 0.05 });
+  const matTravertine = new THREE.MeshStandardMaterial({ color: 0xeee9e0, map: realTravMap, bumpMap: realTravBump, bumpScale: 0.018, roughness: 0.56, metalness: 0.04 });
   const matConcrete = new THREE.MeshStandardMaterial({ color: 0xc8ccd2, roughness: 0.82, metalness: 0.05 });
+  const matG654Granite = new THREE.MeshStandardMaterial({ color: 0xd8dce2, map: realG654Map, bumpMap: realG654Bump, bumpScale: 0.022, roughness: 0.86, metalness: 0.04 });
   const matGlassClear = new THREE.MeshPhysicalMaterial({
     color: 0xdcf0ff, transparent: true, opacity: 0.26, roughness: 0.06, metalness: 0.12, side: THREE.DoubleSide
   });
@@ -110,8 +150,8 @@
   const matWoodPallet = new THREE.MeshStandardMaterial({ color: 0x9c7246, roughness: 0.9 });
   const matPlantDark = new THREE.MeshStandardMaterial({ color: 0x275d32, roughness: 0.72 });
   const matPlantLight = new THREE.MeshStandardMaterial({ color: 0x45884a, roughness: 0.68 });
-  const matPebbleWhite = new THREE.MeshStandardMaterial({ color: 0xf2f1ed, roughness: 0.92 });
-  const matStoneGrey = new THREE.MeshStandardMaterial({ color: 0x9fa5ad, roughness: 0.72 });
+  const matPebbleWhite = new THREE.MeshStandardMaterial({ color: 0xffffff, map: realPebbleMap, bumpMap: realPebbleBump, bumpScale: 0.035, roughness: 0.88 });
+  const matStoneGrey = new THREE.MeshStandardMaterial({ color: 0x9fa5ad, map: realG654Map, roughness: 0.72 });
   const matStoneLight = new THREE.MeshStandardMaterial({ color: 0xe6e4df, roughness: 0.65 });
 
   function makeCanvasTex(w, h, drawFn) {
@@ -154,18 +194,9 @@
     return m;
   }
 
-  const travertineTex = makeCanvasTex(1024, 512, (ctx, w, h) => {
-    ctx.fillStyle = "#d9d2c6"; ctx.fillRect(0, 0, w, h);
-    for (let y = 0; y < h; y += 6) {
-      const a = 0.04 + (Math.sin(y * 0.13) + 1) * 0.045;
-      ctx.fillStyle = y % 12 === 0 ? `rgba(120,110,96,${a})` : `rgba(255,252,245,${a})`;
-      ctx.fillRect(0, y, w, 3);
-    }
-    ctx.strokeStyle = "rgba(95,88,78,0.18)"; ctx.lineWidth = 2;
-    for (let x = 0; x <= w; x += 256) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    for (let y = 0; y <= h; y += 128) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-  }).tex;
-  const matTravertineVeined = new THREE.MeshStandardMaterial({ map: travertineTex, roughness: 0.52, metalness: 0.05 });
+  const matTravertineVeined = new THREE.MeshStandardMaterial({
+    color: 0xf6f1e8, map: realTravMap, bumpMap: realTravBump, bumpScale: 0.022, roughness: 0.54, metalness: 0.04
+  });
 
   // ---------- 1. EXTERIOR PLAZA AT REAL -0.70m HEIGHT DROP! ----------
   const DROP_H = 0.70; // REAL 70cm elevation drop!
@@ -195,55 +226,42 @@
   addBox(groundCoreGroup, 96, 0.08, 22, 0, -DROP_H, 10.5,
     new THREE.MeshStandardMaterial({ map: plazaTex, roughness: 0.78 }), false);
 
-  // ---------- 2. FRONT APRON (0.70m HIGH), 5 STEPS, LEFT ADA RAMP, AND ★ NEW 13.0m PARALLEL HEAVY-CARGO RAMP! ----------
-  addBox(groundCoreGroup, 21.6, DROP_H, 3.6, 0, -DROP_H / 2, 1.8, matConcrete, false);
+  // ---------- 2. FRONT APRON (0.70m HIGH, REAL G654 FLAMED GRANITE), 5 STEPS, LEFT ADA RAMP, AND ★ NEW 13.0m PARALLEL HEAVY-CARGO RAMP! ----------
+  addBox(groundCoreGroup, 21.6, DROP_H, 3.6, 0, -DROP_H / 2, 1.8, matG654Granite, false);
 
   // Left Existing Accessible Ramp along West side (X = -10.8..-3.6, parallel slope down toward West)
   const leftRampLen = 7.2;
   const leftRampMesh = new THREE.Mesh(
     new THREE.BoxGeometry(leftRampLen, 0.16, 2.4),
-    new THREE.MeshStandardMaterial({ color: 0xd0d6de, roughness: 0.84 })
+    matG654Granite
   );
   leftRampMesh.position.set(-7.2, -DROP_H / 2, 4.8);
   leftRampMesh.rotation.z = Math.atan2(DROP_H, leftRampLen); // rises from west(-10.8) up to -3.6!
   leftRampMesh.receiveShadow = true;
   groundCoreGroup.add(leftRampMesh);
   // Retaining wall under left ramp
-  addBox(groundCoreGroup, leftRampLen, DROP_H * 0.48, 2.38, -7.2, -DROP_H * 0.76, 4.8, matConcrete, false);
+  addBox(groundCoreGroup, leftRampLen, DROP_H * 0.48, 2.38, -7.2, -DROP_H * 0.76, 4.8, matG654Granite, false);
 
-  // Front Center 5 Granite Steps (5 steps × 14cm = 70cm drop! X = -3.8..+1.0, Z = 3.6..5.35)
+  // Front Center 5 Granite Steps (5 steps × 14cm = 70cm drop! Real G654 flamed granite)
   for (let s = 0; s < 5; s++) {
     const sh = DROP_H - s * (DROP_H / 5);
-    const stepMat = new THREE.MeshStandardMaterial({ color: s % 2 === 0 ? 0xc0c7d0 : 0xcdd3db, roughness: 0.74 });
-    addBox(groundCoreGroup, 5.2, sh, 0.36, -1.2, -DROP_H + sh / 2, 3.78 + s * 0.36, stepMat, false);
+    addBox(groundCoreGroup, 5.2, sh, 0.36, -1.2, -DROP_H + sh / 2, 3.78 + s * 0.36, matG654Granite, false);
   }
 
   // ★ V3 NEW 70cm HEIGHT HEAVY-CARGO ALONG-WALL RAMP (1:18.5 = 5.4%, LENGTH = 13.0m, WIDTH = 2.8m!)
-  // Starts at plaza ground (Y=-0.70) at X=+16.6, slopes smoothly westward up to Y=0.00 at X=+3.6!
-  // Connects seamlessly to the flush 3.6m top landing platform in front of right 4m cargo door!
   const rampLen = 13.0;
   const rampW = 2.8;
   const rampCenterX = 3.6 + rampLen / 2; // 10.1
-  const rampZ = 5.0; // flush just south of the 3.6m canopy deck (Z=3.6..6.4)
-  // Top flush landing pad bridging ramp crest (X=+1.4..+4.0, Z=3.6..6.4) at Y=0.00
-  addBox(groundCoreGroup, 2.8, DROP_H, rampW, 2.5, -DROP_H / 2, rampZ, matConcrete, false);
+  const rampZ = 5.0;
+  addBox(groundCoreGroup, 2.8, DROP_H, rampW, 2.5, -DROP_H / 2, rampZ, matG654Granite, false);
 
-  // Sloped triangular wedge prism for accurate 70cm->0cm heavy ramp!
   const rampShape = new THREE.Shape();
   rampShape.moveTo(0, -DROP_H);
   rampShape.lineTo(rampLen, -DROP_H);
   rampShape.lineTo(0, 0);
   rampShape.closePath();
   const rampExtrude = new THREE.ExtrudeGeometry(rampShape, { depth: rampW, bevelEnabled: false });
-  const rampSurfaceTex = makeCanvasTex(1024, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#c4cad2"; ctx.fillRect(0, 0, w, h);
-    // Anti-slip transverse traction grooves
-    ctx.strokeStyle = "rgba(70,80,94,0.32)"; ctx.lineWidth = 3;
-    for (let x = 0; x < w; x += 18) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    // Subtle safety yellow curb stripe
-    ctx.fillStyle = "#eab308"; ctx.fillRect(0, 0, w, 12); ctx.fillRect(0, h - 12, w, 12);
-  }).tex;
-  const heavyRampMesh = new THREE.Mesh(rampExtrude, matConcrete);
+  const heavyRampMesh = new THREE.Mesh(rampExtrude, matG654Granite);
   heavyRampMesh.position.set(3.6, 0, rampZ - rampW / 2);
   heavyRampMesh.receiveShadow = true;
   heavyRampMesh.castShadow = true;
@@ -254,7 +272,7 @@
   const railLen = Math.hypot(rampLen, DROP_H);
   const rampDeckMesh = new THREE.Mesh(
     new THREE.BoxGeometry(railLen, 0.03, rampW - 0.06),
-    new THREE.MeshStandardMaterial({ map: rampSurfaceTex, roughness: 0.85 })
+    new THREE.MeshStandardMaterial({ map: realRampMap, bumpMap: realG654Bump, bumpScale: 0.028, roughness: 0.88 })
   );
   rampDeckMesh.position.set(rampCenterX, -DROP_H / 2 + 0.015, rampZ);
   rampDeckMesh.rotation.z = -slopeAngle;
@@ -380,7 +398,7 @@
 
   const lobbyFloor = new THREE.Mesh(
     new THREE.PlaneGeometry(21.6, 9.0),
-    new THREE.MeshStandardMaterial({ map: lobbyFloorTex, roughness: 0.72, metalness: 0.06 })
+    new THREE.MeshStandardMaterial({ map: lobbyFloorTex, bumpMap: realSikaBump, bumpScale: 0.015, roughness: 0.78, metalness: 0.04 })
   );
   lobbyFloor.rotation.x = -Math.PI / 2; lobbyFloor.position.set(0, 0.012, -4.5); lobbyFloor.receiveShadow = true;
   groundCoreGroup.add(lobbyFloor);
@@ -419,7 +437,7 @@
     ctx.beginPath(); ctx.moveTo(ex(1.18), ez(-9.0)); ctx.lineTo(ex(1.18), ez(-11.2));
     ctx.quadraticCurveTo(ex(1.18), ez(-12.35), ex(2.4), ez(-12.35)); ctx.lineTo(ex(3.6), ez(-12.35)); ctx.stroke();
   }).tex;
-  const elevFloor = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 9.0), new THREE.MeshStandardMaterial({ map: elevFloorTex, roughness: 0.72, metalness: 0.05 }));
+  const elevFloor = new THREE.Mesh(new THREE.PlaneGeometry(7.2, 9.0), new THREE.MeshStandardMaterial({ map: elevFloorTex, bumpMap: realSikaBump, bumpScale: 0.015, roughness: 0.78, metalness: 0.04 }));
   elevFloor.rotation.x = -Math.PI / 2; elevFloor.position.set(0, 0.012, -13.5); elevFloor.receiveShadow = true;
   groundCoreGroup.add(elevFloor);
   addBox(groundCoreGroup, 14.4, 0.02, 9.0, 0, 0.01, -22.5, new THREE.MeshStandardMaterial({ color: 0xbac0c8, roughness: 0.8 }), false);
@@ -1159,7 +1177,94 @@
     });
   });
 
+  // Real Purchasable Materials Spec Cards & Live Slab Tone Switcher
+  const REAL_MATERIALS = [
+    {
+      img: "./materials/sw_dongpeng.jpg",
+      title: "东鹏 IW 罗马洞石·自然系列岩板",
+      sku: "1200×2400×9mm 时光釉哑光 · 东西端墙/F6墙/电梯柱",
+      price: "约 ¥220–420 / ㎡（备选：诺贝尔 NRM180900005Y）",
+      cam: "left_welcome"
+    },
+    {
+      img: "./materials/sw_sika.jpg",
+      title: "西卡 Sikafloor-21N PurCem 地坪",
+      sku: "4.5–6mm 哑光聚氨酯砂浆 · RAL7038/7015/7037/1006",
+      price: "约 ¥180–300 / ㎡ 包工包料（备选：秀珀 SPC-MF）",
+      cam: "lobby_in"
+    },
+    {
+      img: "./materials/sw_g654.jpg",
+      title: "福建长泰 G654 芝麻灰火烧拉槽板",
+      sku: "30mm 重载防滑花岗岩+锯齿槽 · 13m 顺墙长坡/台阶",
+      price: "约 ¥70–120 / ㎡（含防滑拉槽加工）",
+      cam: "entrance"
+    },
+    {
+      img: "./materials/sw_steel304.jpg",
+      title: "304 纳米抗指纹(AFP)拉丝银灰不锈钢",
+      sku: "1.5mm 佛山/太钢 1219×3048 · 门套/包柱/1.2m 防撞",
+      price: "约 ¥140–180 / ㎡（深加工折弯另计）",
+      cam: "right_cargo"
+    },
+    {
+      img: "./materials/sw_gunmetal.jpg",
+      title: "佛山 6063-T5 枪灰氟碳铝方通格栅",
+      sku: "40×100mm 壁厚1.5mm PVDF · 端墙装饰+电梯口吊顶",
+      price: "约 ¥55–90 / ㎡（含枪灰氟碳喷涂）",
+      cam: "elevators"
+    },
+    {
+      img: "./materials/sw_pebbles.jpg",
+      title: "南京六合汉白玉小白石子+抛光鹅卵石",
+      sku: "9–12mm 雪花白底石 + 6–15cm 灰白鹅卵石 · 软隔断/绿景",
+      price: "约 ¥800–1,500 / 吨（或 ¥15–40 / 50斤）",
+      cam: "lobby_in"
+    },
+    {
+      img: "./materials/sw_seppes.jpg",
+      title: "西朗 SEPPES 涡轮硬质快速保温门",
+      sku: "40mm 铝合金发泡断桥·抗11级风 · 右4m双层货门(×2)",
+      price: "约 ¥2.5–4.5 万 / 樘（备选：霍曼 HS 高速螺旋门）",
+      cam: "entrance"
+    },
+    {
+      img: "./materials/sw_dormakaba.jpg",
+      title: "多玛凯拔 ES200 逃生自动门 + 绿岛风热风幕",
+      sku: "左 2m 双道 Break-out 紧急推开 + 380V 2m 工业电热风幕",
+      price: "自动门 ¥1.5–3.0万/套 · 电热风幕 ¥1,200–2,500/台",
+      cam: "entrance"
+    }
+  ];
+  const matListEl = document.getElementById("real-mat-list");
+  if (matListEl) {
+    REAL_MATERIALS.forEach((m) => {
+      const card = document.createElement("div");
+      card.className = "mat-card";
+      card.title = "点击飞至 3D 对应安装位置查看实材效果";
+      card.innerHTML = `<img src="${m.img}" alt="${m.title}"><div class="mat-meta"><div class="mat-title">${m.title}</div><div class="mat-sku">${m.sku}</div><div class="mat-price">${m.price}</div></div>`;
+      card.addEventListener("click", () => flyTo(m.cam));
+      matListEl.appendChild(card);
+    });
+  }
+  const btnMatWarm = document.getElementById("btn-mat-warm");
+  const btnMatCool = document.getElementById("btn-mat-cool");
+  if (btnMatWarm && btnMatCool) {
+    btnMatWarm.addEventListener("click", () => {
+      matTravertineVeined.color.setHex(0xf6f1e8);
+      matTravertine.color.setHex(0xeee9e0);
+      btnMatWarm.classList.add("active"); btnMatCool.classList.remove("active");
+    });
+    btnMatCool.addEventListener("click", () => {
+      matTravertineVeined.color.setHex(0xd4dce2);
+      matTravertine.color.setHex(0xcbd4dc);
+      btnMatCool.classList.add("active"); btnMatWarm.classList.remove("active");
+    });
+  }
+
   const GALLERY = [
+    { src: "./assets/08_real_materials_interior_v3.jpg", title: "★ 实材渲染①｜室内全景（东鹏IW罗马洞石 · 西卡PurCem地坪 · 304抗指纹 · 南京汉白玉石子）" },
+    { src: "./assets/09_real_materials_exterior_v3.jpg", title: "★ 实材渲染②｜主入口与13m长坡（长泰G654火烧拉槽 · 西朗40mm保温门 · 304包柱 · 绿岛风风幕）" },
     { src: "./assets/01_floorplan_v3.png",          title: "01｜V3 终版 CAD 平面布局图（双层门斗 + 70cm重载缓坡 + 全部7项升级）" },
     { src: "./assets/02_aerial_cutaway_v3.jpg",     title: "02｜V3 45° 鸟瞰剖视全览（双层门斗 · 13m顺墙缓坡 · 半封闭监控 · 科技生态岛 · 品牌墙）" },
     { src: "./assets/03_entrance_exterior_v3.jpg",  title: "03｜V3 主入口双层防寒门斗 + 70cm高差顺墙长缓坡外观图" },

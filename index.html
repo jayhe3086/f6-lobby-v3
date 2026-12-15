@@ -14,8 +14,8 @@
     <div class="brand-card">
       <div class="brand-badge">F6</div>
       <div>
-        <div class="brand-title">东北袜业园区 F6 号楼 3D 数字孪生 · V3 终版</div>
-        <div class="brand-sub">双层门斗｜70cm顺墙长坡｜贴墙监控｜生态绿景｜品牌墙｜鹅卵石隔断</div>
+        <div class="brand-title">东北袜业园区 F6 号楼 3D 数字孪生 · V3 实材版</div>
+        <div class="brand-sub">真实可购 PBR 贴图｜东鹏洞石｜西卡地坪｜G654 缓坡｜304 抗指纹｜西朗门</div>
       </div>
     </div>
 
@@ -39,13 +39,25 @@
       <h2>📐 V3 终版尺寸与 7 项升级档案</h2>
       <button id="btn-close-specs" class="btn" style="padding:3px 7px;font-size:11px;">收起</button>
     </div>
-    <div class="spec-tabs">
-      <button class="spec-tab active" data-tab="ext">坡道/防寒</button>
-      <button class="spec-tab" data-tab="int">V3室内升级</button>
-      <button class="spec-tab" data-tab="flow">三动线/4梯</button>
+    <div class="spec-tabs spec-tabs-4">
+      <button class="spec-tab active" data-tab="mats">🧱 实材</button>
+      <button class="spec-tab" data-tab="ext">坡道/防寒</button>
+      <button class="spec-tab" data-tab="int">V3升级</button>
+      <button class="spec-tab" data-tab="flow">三动线</button>
     </div>
     <div class="spec-body">
-      <div id="tab-ext" class="spec-section active">
+      <div id="tab-mats" class="spec-section active">
+        <div class="mat-switch-bar">
+          <span>墙面岩板实材实时切换：</span>
+          <div class="mat-switch-btns">
+            <button id="btn-mat-warm" class="mini-btn active">东鹏罗马洞石(暖)</button>
+            <button id="btn-mat-cool" class="mini-btn">诺贝尔莱姆石(冷灰)</button>
+          </div>
+        </div>
+        <div id="real-mat-list" class="mat-list"></div>
+      </div>
+
+      <div id="tab-ext" class="spec-section">
         <table class="dim-table">
           <tr><td>正门实测高差 H</td><td>70 cm（0.70 m）</td></tr>
           <tr><td>重载最优坡度</td><td>1:18（5.5%）~ 1:20（5%）</td></tr>
