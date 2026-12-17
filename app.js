@@ -543,49 +543,262 @@
   }
   addBox(groundCoreGroup, 21.6, 0.14, 0.16, 0, colH - 0.07, 0, matGunmetal, false);
 
+  // ---------- REALISTIC PROCEDURAL PBR TEXTURES & REAL 3D MODEL BUILDERS (ZERO PLAIN BOXES!) ----------
+  const langdiCartonTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = "#c29463"; ctx.fillRect(0, 0, w, h);
+    // Subtle corrugated kraft fibers
+    ctx.fillStyle = "rgba(110,72,34,0.08)";
+    for (let y = 0; y < h; y += 6) ctx.fillRect(0, y, w, 2);
+    // Center brown packing tape
+    ctx.fillStyle = "#a67543"; ctx.fillRect(0, h * 0.45, w, h * 0.10);
+    ctx.fillRect(w * 0.46, 0, w * 0.08, h);
+    ctx.strokeStyle = "rgba(62,40,18,0.35)"; ctx.lineWidth = 4; ctx.strokeRect(4, 4, w - 8, h - 8);
+    // White shipping barcode label
+    ctx.fillStyle = "#f8fafc"; ctx.fillRect(36, 36, 175, 118);
+    ctx.strokeStyle = "#334155"; ctx.lineWidth = 2; ctx.strokeRect(36, 36, 175, 118);
+    ctx.fillStyle = "#0f172a"; ctx.font = 'bold 20px "Microsoft YaHei", sans-serif'; ctx.fillText("LANGDI · F6", 48, 66);
+    for (let bx = 48; bx < 196; bx += 6) ctx.fillRect(bx, 82, (bx % 12 === 0 ? 4 : 2), 54);
+    // Bold Langdi Hosiery Sock Logo
+    ctx.fillStyle = "#3e2712"; ctx.font = 'bold 42px "Microsoft YaHei", sans-serif'; ctx.textAlign = "center";
+    ctx.fillText("浪迪袜业", w * 0.64, 340);
+    ctx.font = 'bold 22px "Microsoft YaHei", sans-serif';
+    ctx.fillText("PREMIUM COTTON SOCKS", w * 0.64, 382);
+  }).tex;
+  const matLangdiCarton = new THREE.MeshStandardMaterial({ map: langdiCartonTex, roughness: 0.84 });
+  const matPalletWood = new THREE.MeshStandardMaterial({ color: 0xb68b58, roughness: 0.90 });
+  const matRackBlue = new THREE.MeshStandardMaterial({ color: 0x1e40af, roughness: 0.42, metalness: 0.55 });
+  const matRackOrange = new THREE.MeshStandardMaterial({ color: 0xea580c, roughness: 0.40, metalness: 0.35 });
+  const matStainless316 = new THREE.MeshStandardMaterial({ color: 0xe4ebf2, map: realSilverMap, metalness: 0.78, roughness: 0.22, envMapIntensity: 1.35 });
+  const matPipeRed = new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.38, metalness: 0.25 });
+  const matPipeBlue = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.38, metalness: 0.25 });
+  const matYellowSafety = new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.42, metalness: 0.22 });
+  const matSockColors = [
+    new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.88 }),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.88 }),
+    new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.88 }),
+    new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.88 }),
+    new THREE.MeshStandardMaterial({ color: 0xbe123c, roughness: 0.88 }),
+    new THREE.MeshStandardMaterial({ color: 0x0f766e, roughness: 0.88 }),
+  ];
+
+  // Real 3D L-Shaped Crew Sock Silhouette Geometry (ExtrudeGeometry — unmistakably a real SOCK!)
+  function createSockGeometry(scale = 1.0) {
+    const s = new THREE.Shape();
+    s.moveTo(-0.045 * scale, 0.30 * scale); // top back cuff
+    s.lineTo( 0.045 * scale, 0.30 * scale); // top front cuff
+    s.lineTo( 0.048 * scale, 0.09 * scale); // front ankle
+    s.quadraticCurveTo(0.055 * scale, 0.055 * scale, 0.155 * scale, 0.048 * scale); // top of foot
+    s.quadraticCurveTo(0.205 * scale, 0.042 * scale, 0.195 * scale, 0.008 * scale); // toe curve
+    s.quadraticCurveTo(0.185 * scale, -0.012 * scale, 0.015 * scale, -0.010 * scale); // sole
+    s.quadraticCurveTo(-0.052 * scale, -0.010 * scale, -0.052 * scale, 0.055 * scale); // heel curve
+    s.closePath();
+    const g = new THREE.ExtrudeGeometry(s, {
+      depth: 0.042 * scale, bevelEnabled: true, bevelThickness: 0.012 * scale, bevelSize: 0.010 * scale, bevelSegments: 2
+    });
+    g.center();
+    return g;
+  }
+  const geoSockDisplay = createSockGeometry(1.0);
+  const geoSockBoardForm = createSockGeometry(1.35);
+
+  // Real Slatted Wooden Euro-Pallet (3 runners + 9 blocks + 5 spaced deck planks)
+  function createRealSlattedPallet(w = 1.12, d = 1.12) {
+    const g = new THREE.Group();
+    for (let sx of [-w * 0.42, 0, w * 0.42]) {
+      addBox(g, 0.10, 0.025, d, sx, 0.0125, 0, matPalletWood, false);
+      for (let sz of [-d * 0.40, 0, d * 0.40]) addBox(g, 0.10, 0.085, 0.12, sx, 0.068, sz, matPalletWood, false);
+    }
+    for (let i = 0; i < 5; i++) {
+      const sz = -d * 0.42 + (i / 4) * (d * 0.84);
+      addBox(g, w, 0.024, 0.14, 0, 0.122, sz, matPalletWood, true);
+    }
+    return g;
+  }
+
+  // Real Pallet Loaded with Individual Taped Langdi Sock Shipping Cartons (NOT one giant tan block!)
+  function createRealCartonPallet(cols = 2, rows = 2, tiers = 2, boxW = 0.48, boxH = 0.44, boxD = 0.48) {
+    const g = new THREE.Group();
+    const pw = cols * boxW + 0.14, pd = rows * boxD + 0.14;
+    g.add(createRealSlattedPallet(pw, pd));
+    const gap = 0.025;
+    for (let t = 0; t < tiers; t++) {
+      for (let c = 0; c < cols; c++) {
+        for (let r = 0; r < rows; r++) {
+          const bx = (c - (cols - 1) / 2) * (boxW + gap);
+          const bz = (r - (rows - 1) / 2) * (boxD + gap);
+          const by = 0.135 + t * (boxH + 0.012) + boxH / 2;
+          const m = addBox(g, boxW, boxH, boxD, bx, by, bz, matLangdiCarton, true);
+          m.rotation.y = ((c + r + t) % 2) * 0.018 - 0.009;
+        }
+      }
+    }
+    return g;
+  }
+
+  // Real Open Ribbed Royal-Blue Plastic Sock Turnover Crate Filled with Rolled Colorful Cotton Socks!
+  function createRealSockTote(w = 0.62, h = 0.34, d = 0.46) {
+    const g = new THREE.Group();
+    const wall = 0.026;
+    addBox(g, w, 0.025, d, 0, 0.0125, 0, matBlueTote, false);
+    addBox(g, w, h, wall, 0, h / 2, -d / 2 + wall / 2, matBlueTote, true);
+    addBox(g, w, h, wall, 0, h / 2,  d / 2 - wall / 2, matBlueTote, true);
+    addBox(g, wall, h, d - wall * 2, -w / 2 + wall / 2, h / 2, 0, matBlueTote, true);
+    addBox(g, wall, h, d - wall * 2,  w / 2 - wall / 2, h / 2, 0, matBlueTote, true);
+    // Top rim lip
+    addBox(g, w + 0.025, 0.03, 0.04, 0, h, -d / 2, matBlueTote, false);
+    addBox(g, w + 0.025, 0.03, 0.04, 0, h,  d / 2, matBlueTote, false);
+    // Inside: Neat bundles of rolled colorful cotton socks visibly peeking over rim!
+    const sockCyl = new THREE.CylinderGeometry(0.052, 0.052, 0.16, 10);
+    let idx = 0;
+    for (let sx = -w * 0.32; sx <= w * 0.33; sx += 0.135) {
+      for (let sz = -d * 0.22; sz <= d * 0.23; sz += 0.17) {
+        const roll = new THREE.Mesh(sockCyl, matSockColors[(idx++) % matSockColors.length]);
+        roll.rotation.z = Math.PI / 2;
+        roll.position.set(sx, h - 0.055, sz);
+        g.add(roll);
+      }
+    }
+    return g;
+  }
+
+  // Real Sculpted Organic Bonsai Tree (Curved Gnarled Tube Trunk + Layered Foliage Clouds — ZERO blocky cones!)
   function addMinimalPotPlant(parent, x, z, scale = 1.0) {
     const g = new THREE.Group();
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32 * scale, 0.26 * scale, 0.56 * scale, 20), matTravertine);
-    pot.position.y = 0.28 * scale; pot.castShadow = true; g.add(pot);
-    const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.03 * scale, 0.05 * scale, 0.95 * scale, 8), new THREE.MeshStandardMaterial({ color: 0x5c4938 }));
-    trunk.position.y = 0.95 * scale; g.add(trunk);
-    for (let i = 0; i < 6; i++) {
-      const a = (i / 6) * Math.PI * 2;
-      const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.24 * scale, 10, 8), i % 2 === 0 ? matPlantDark : matPlantLight);
-      leaf.scale.set(1.2, 0.45, 0.8);
-      leaf.position.set(Math.cos(a) * 0.24 * scale, (1.28 + (i % 3) * 0.16) * scale, Math.sin(a) * 0.24 * scale);
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32 * scale, 0.24 * scale, 0.50 * scale, 22), matTravertineVeined);
+    pot.position.y = 0.25 * scale; pot.castShadow = true; g.add(pot);
+    const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.29 * scale, 0.29 * scale, 0.04 * scale, 18), matPebbleWhite);
+    soil.position.y = 0.49 * scale; g.add(soil);
+    const matBark = new THREE.MeshStandardMaterial({ color: 0x523c2a, roughness: 0.9 });
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(0, 0.48 * scale, 0),
+      new THREE.Vector3(0.08 * scale, 0.82 * scale, 0.04 * scale),
+      new THREE.Vector3(-0.06 * scale, 1.15 * scale, -0.05 * scale),
+      new THREE.Vector3(0.04 * scale, 1.48 * scale, 0.02 * scale),
+    ]);
+    const trunk = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.036 * scale, 8, false), matBark);
+    trunk.castShadow = true; g.add(trunk);
+    const pads = [
+      [0.24, 1.12, 0.12, 0.26], [-0.22, 1.28, -0.10, 0.28], [0.16, 1.44, -0.14, 0.24],
+      [-0.08, 1.56, 0.12, 0.30], [0.05, 1.66, 0.0, 0.26]
+    ];
+    pads.forEach(([lx, ly, lz, lr], i) => {
+      const leaf = new THREE.Mesh(new THREE.SphereGeometry(lr * scale, 12, 10), i % 2 === 0 ? matPlantDark : matPlantLight);
+      leaf.scale.set(1.35, 0.48, 1.15);
+      leaf.position.set(lx * scale, ly * scale, lz * scale);
       leaf.castShadow = true; g.add(leaf);
-    }
+    });
     g.position.set(x, 0, z); parent.add(g);
+    return g;
   }
 
   function addLowClusterPlant(parent, x, y, z, scale = 0.72) {
     const pg = new THREE.Group();
-    for (let i = 0; i < 5; i++) {
-      const a = (i / 5) * Math.PI * 2;
-      const h = (0.48 + (i % 3) * 0.14) * scale;
-      const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.08 * scale, h, 5), i % 2 === 0 ? matPlantDark : matPlantLight);
-      leaf.position.set(Math.cos(a) * 0.08 * scale, h * 0.46, Math.sin(a) * 0.08 * scale);
-      leaf.rotation.z = Math.cos(a) * 0.18; leaf.rotation.x = Math.sin(a) * 0.18;
-      leaf.castShadow = true; pg.add(leaf);
+    for (let i = 0; i < 9; i++) {
+      const a = (i / 9) * Math.PI * 2;
+      const h = (0.36 + (i % 3) * 0.11) * scale;
+      const blade = new THREE.Mesh(new THREE.CylinderGeometry(0.008 * scale, 0.038 * scale, h, 5), i % 2 === 0 ? matPlantDark : matPlantLight);
+      blade.position.set(Math.cos(a) * 0.08 * scale, h * 0.46, Math.sin(a) * 0.08 * scale);
+      blade.rotation.z = Math.cos(a) * 0.32; blade.rotation.x = Math.sin(a) * 0.32;
+      blade.castShadow = true; pg.add(blade);
     }
     pg.position.set(x, y, z); parent.add(pg);
+  }
+
+  // Real Ergonomic Swivel Office Chair (5-star wheeled base + gas column + contoured cushion + curved backrest & armrests!)
+  function createRealOfficeChair() {
+    const g = new THREE.Group();
+    const matChairMesh = new THREE.MeshStandardMaterial({ color: 0x1f2937, roughness: 0.78 });
+    // 5-star caster base
+    for (let i = 0; i < 5; i++) {
+      const a = (i / 5) * Math.PI * 2;
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 0.30, 6), matBrushedSilver);
+      leg.rotation.z = Math.PI / 2; leg.rotation.y = a;
+      leg.position.set(Math.cos(a) * 0.14, 0.06, -Math.sin(a) * 0.14); g.add(leg);
+      const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.025, 8), matDarkCharcoal);
+      wheel.rotation.x = Math.PI / 2; wheel.position.set(Math.cos(a) * 0.27, 0.025, -Math.sin(a) * 0.27); g.add(wheel);
+    }
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.032, 0.38, 10), matDarkCharcoal);
+    stem.position.y = 0.25; g.add(stem);
+    // Contoured seat cushion
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.23, 0.07, 16), matChairMesh);
+    seat.scale.set(1.05, 1.0, 1.0); seat.position.y = 0.46; g.add(seat);
+    // Curved backrest
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.48, 16, 1, true, Math.PI * 0.72, Math.PI * 0.56), matChairMesh);
+    back.position.set(0, 0.72, -0.02); g.add(back);
+    addBox(g, 0.04, 0.24, 0.04, -0.24, 0.58, 0.0, matDarkCharcoal, false);
+    addBox(g, 0.04, 0.24, 0.04,  0.24, 0.58, 0.0, matDarkCharcoal, false);
+    addBox(g, 0.05, 0.03, 0.26, -0.24, 0.69, 0.02, matDarkCharcoal, false);
+    addBox(g, 0.05, 0.03, 0.26,  0.24, 0.69, 0.02, matDarkCharcoal, false);
+    return g;
+  }
+
+  // Real Modern Office Workstation (Tubular Steel Desk + Drawer Pedestal + Dual Thin Monitors + Keyboard + Swivel Chair!)
+  function createRealOfficeWorkstation(parent, dx, dz) {
+    const g = new THREE.Group();
+    // Slim top & 4 tubular legs
+    addBox(g, 1.65, 0.045, 0.78, 0, 0.74, 0, matWhiteWall, true);
+    addBox(g, 1.50, 0.36, 0.025, 0, 0.52, -0.34, matConcrete, false);
+    for (let lx of [-0.76, 0.76]) for (let lz of [-0.33, 0.33]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.72, 8), matGunmetal);
+      leg.position.set(lx, 0.36, lz); g.add(leg);
+    }
+    // 3-drawer rolling pedestal
+    addBox(g, 0.40, 0.60, 0.54, 0.54, 0.32, 0.05, matConcrete, true);
+    for (let hy of [0.16, 0.34, 0.52]) addBox(g, 0.14, 0.015, 0.02, 0.54, hy, 0.33, matGunmetal, false);
+    // Dual thin monitors on stands + keyboard
+    for (let mx of [-0.30, 0.28]) {
+      const mon = new THREE.Group();
+      addBox(mon, 0.52, 0.31, 0.022, 0, 0.27, 0, matDarkCharcoal, true);
+      addBox(mon, 0.49, 0.28, 0.025, 0, 0.27, 0.004, new THREE.MeshBasicMaterial({ color: 0x1e3a5f }), false);
+      const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.018, 0.14, 8), matBrushedSilver);
+      neck.position.set(0, 0.08, -0.02); mon.add(neck);
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.10, 0.012, 12), matBrushedSilver);
+      base.position.set(0, 0.008, -0.01); mon.add(base);
+      mon.position.set(mx, 0.76, -0.20); mon.rotation.y = mx < 0 ? 0.14 : -0.14;
+      g.add(mon);
+    }
+    addBox(g, 0.42, 0.014, 0.14, -0.05, 0.77, 0.12, matDarkCharcoal, false); // keyboard
+    const chair = createRealOfficeChair();
+    chair.position.set(-0.05, 0, 0.58); chair.rotation.y = Math.PI;
+    g.add(chair);
+    g.position.set(dx, 0, dz); parent.add(g);
+  }
+
+  // Real Express Parcel with Packing Tape & White Shipping Label
+  function createRealParcel(w, h, d) {
+    const g = new THREE.Group();
+    addBox(g, w, h, d, 0, h / 2, 0, matLangdiCarton, true);
+    return g;
   }
 
   // ---------- 5. V4 LEFT WING: TRANSLUCENT BRONZE-GLASS SLATTED TV PARTITION + LANGDI 2009–2026 VIP LOUNGE + MICRO WATER FEATURE + LOW RADIATOR ----------
   // West End Wall (Symmetric position X=-10.8: Roman Travertine + Recessed Backlit Sock Product Display Showcase!)
   addBox(groundCoreGroup, 0.25, colH, 9.0, -10.8, colH / 2, -4.5, matTravertineVeined);
-  // Recessed illuminated product display cabinet on West Wall (Z=-3.2..-6.4)
+  // Recessed illuminated SOCK PRODUCT SHOWCASE on West Wall (REAL 3D L-Shaped Sock Mannequins + Yarn Cones — ZERO plain boxes!)
   addBox(groundCoreGroup, 0.24, 2.55, 3.0, -10.60, 2.15, -4.8, new THREE.MeshStandardMaterial({ color: 0x2c2620, roughness: 0.55 }));
   addBox(groundCoreGroup, 0.06, 2.38, 2.84, -10.64, 2.15, -4.8, new THREE.MeshBasicMaterial({ color: 0xffe8c2 }), false);
-  for (let sy of [1.42, 2.05, 2.68]) {
-    addBox(groundCoreGroup, 0.28, 0.05, 2.86, -10.56, sy, -4.8, matTravertineVeined);
-    for (let sz = -3.75; sz >= -5.85; sz -= 0.70) {
-      // Stylized Langdi athletic sock display stand
-      addBox(groundCoreGroup, 0.14, 0.34, 0.10, -10.52, sy + 0.19, sz, (Math.abs(sz) > 4.6 ? matDarkCharcoal : matWhiteWall));
-      addBox(groundCoreGroup, 0.16, 0.08, 0.22, -10.52, sy + 0.07, sz + 0.04, matGunmetal);
+  const shelfYs = [1.38, 2.04, 2.70];
+  shelfYs.forEach((sy, rowIdx) => {
+    addBox(groundCoreGroup, 0.28, 0.045, 2.86, -10.56, sy, -4.8, matTravertineVeined);
+    for (let i = 0; i < 4; i++) {
+      const sz = -3.72 - i * 0.72;
+      if (rowIdx === 0) {
+        // Bottom shelf: Colorful combed-cotton textile yarn cones (精梳棉筒子纱!)
+        const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.082, 0.26, 16), matSockColors[(i + 1) % matSockColors.length]);
+        cone.position.set(-10.50, sy + 0.15, sz); groundCoreGroup.add(cone);
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.30, 12), matWhiteWall);
+        core.position.set(-10.50, sy + 0.16, sz); groundCoreGroup.add(core);
+      } else {
+        // Upper 2 shelves: REAL 3D Sculpted Foot-Form Athletic Crew Sock Mannequins on chrome stands!
+        const stand = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.065, 0.025, 14), matBrushedSilver);
+        stand.position.set(-10.50, sy + 0.035, sz); groundCoreGroup.add(stand);
+        const sockMesh = new THREE.Mesh(geoSockDisplay, matSockColors[(rowIdx * 3 + i) % matSockColors.length]);
+        sockMesh.position.set(-10.48, sy + 0.22, sz);
+        sockMesh.rotation.y = Math.PI / 2;
+        groundCoreGroup.add(sockMesh);
+      }
     }
-  }
+  });
   addBox(groundCoreGroup, 0.05, 4.2, 0.05, -10.64, 2.15, -3.12, matLedWarm, false);
   addBox(groundCoreGroup, 0.05, 4.2, 0.05, -10.64, 2.15, -6.48, matLedWarm, false);
 
@@ -683,19 +896,53 @@
   tvScreen.position.set(partX + 0.14, 2.15, partZMid); tvScreen.rotation.y = Math.PI / 2;
   groundCoreGroup.add(tvScreen);
 
-  // ★ V4 SEMI-PRIVATE VIP LOUNGE SEATING (Curved Light-Grey Sofa + Travertine Coffee Table + Soft Rug)
-  const matSofa = new THREE.MeshStandardMaterial({ color: 0xd8dadf, roughness: 0.85 });
-  const matRug  = new THREE.MeshStandardMaterial({ color: 0xc8c3ba, roughness: 0.95 });
+  // ★ V4 SEMI-PRIVATE VIP LOUNGE SEATING (Sculpted Tufted Curved Sofa with Cushions/Pillows + Pedestal Travertine Tea Table!)
+  const matSofa = new THREE.MeshStandardMaterial({ color: 0xdadce0, roughness: 0.86 });
+  const matPillowWarm = new THREE.MeshStandardMaterial({ color: 0xb88652, roughness: 0.84 });
+  const matRug  = new THREE.MeshStandardMaterial({ color: 0xc8c3ba, roughness: 0.96 });
   addBox(groundCoreGroup, 3.6, 0.02, 2.8, -7.8, 0.022, -6.35, matRug, false);
-  // L-shaped luxury sofa facing east/south
-  addBox(groundCoreGroup, 2.75, 0.42, 0.92, -7.75, 0.22, -7.25, matSofa);
-  addBox(groundCoreGroup, 2.75, 0.42, 0.22, -7.75, 0.62, -7.60, matSofa);
-  addBox(groundCoreGroup, 0.92, 0.42, 1.65, -8.85, 0.22, -6.25, matSofa);
-  addBox(groundCoreGroup, 0.22, 0.42, 1.65, -9.20, 0.62, -6.25, matSofa);
-  // Low travertine coffee table
-  addBox(groundCoreGroup, 1.28, 0.34, 0.88, -7.45, 0.19, -5.85, matTravertineVeined);
+  // Sculpted modular sofa segments with rounded cushions, bolsters, throw pillows & tapered dark legs
+  function addSofaCushion(cx, cz, w, d, rotY = 0) {
+    const sg = new THREE.Group();
+    // Base frame + 4 tapered bronze legs
+    addBox(sg, w, 0.14, d, 0, 0.15, 0, matSofa);
+    for (let lx of [-w * 0.42, w * 0.42]) for (let lz of [-d * 0.40, d * 0.40]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.016, 0.09, 8), matDarkCharcoal);
+      leg.position.set(lx, 0.045, lz); sg.add(leg);
+    }
+    // Soft rounded seat pillow
+    const seat = new THREE.Mesh(new THREE.CylinderGeometry(d * 0.48, d * 0.48, w * 0.96, 16), matSofa);
+    seat.rotation.z = Math.PI / 2; seat.scale.set(1.0, 1.0, 0.36); seat.position.set(0, 0.33, 0.04); sg.add(seat);
+    // Soft curved backrest cushion
+    const back = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.20, w * 0.96, 14), matSofa);
+    back.rotation.z = Math.PI / 2; back.position.set(0, 0.62, -d * 0.36); sg.add(back);
+    sg.position.set(cx, 0, cz); sg.rotation.y = rotY;
+    groundCoreGroup.add(sg);
+  }
+  addSofaCushion(-8.35, -7.28, 1.35, 0.90, 0);
+  addSofaCushion(-6.95, -7.28, 1.35, 0.90, 0);
+  addSofaCushion(-8.92, -6.12, 1.42, 0.90, Math.PI / 2);
+  // Rounded curved corner drum junction + 3 warm throw pillows
+  const cornerSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.46, 0.38, 18), matSofa);
+  cornerSeat.position.set(-8.92, 0.24, -7.28); groundCoreGroup.add(cornerSeat);
+  for (let [px, pz, ry] of [[-8.65, -7.08, 0.4], [-6.55, -7.12, -0.3], [-8.72, -5.75, 1.2]]) {
+    const pil = new THREE.Mesh(new THREE.SphereGeometry(0.19, 12, 10), matPillowWarm);
+    pil.scale.set(1.0, 0.92, 0.42); pil.position.set(px, 0.56, pz); pil.rotation.y = ry;
+    groundCoreGroup.add(pil);
+  }
+  // Sculpted Travertine Coffee Table (oval slab on twin fluted cylindrical drum pedestals + ceramic tea tray!)
+  const tblTop = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.06, 28), matTravertineVeined);
+  tblTop.scale.set(1.25, 1.0, 0.78); tblTop.position.set(-7.45, 0.36, -5.85); tblTop.castShadow = true; groundCoreGroup.add(tblTop);
+  for (let px of [-7.78, -7.12]) {
+    const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.18, 0.32, 18), matTravertineVeined);
+    ped.position.set(px, 0.17, -5.85); ped.castShadow = true; groundCoreGroup.add(ped);
+  }
+  const teaTray = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.02, 20), matDarkCharcoal);
+  teaTray.position.set(-7.45, 0.40, -5.85); groundCoreGroup.add(teaTray);
+  const teapot = new THREE.Mesh(new THREE.SphereGeometry(0.065, 12, 10), matWhiteWall);
+  teapot.scale.set(1, 0.78, 1); teapot.position.set(-7.48, 0.45, -5.84); groundCoreGroup.add(teapot);
 
-  // ★ V4 INDOOR MICRO WATER FEATURE + BONSAI & WHITE PEBBLES (Next to Left South Curtain Wall!)
+  // ★ V4 INDOOR MICRO WATER FEATURE + ORGANIC BONSAI & SMOOTH RIVER STONES
   const wfX = -8.35, wfZ = -1.75;
   addBox(groundCoreGroup, 3.5, 0.06, 1.95, wfX, 0.04, wfZ, matPebbleWhite, false);
   addBox(groundCoreGroup, 2.65, 0.28, 1.25, wfX + 0.12, 0.16, wfZ, matDarkCharcoal);
@@ -703,12 +950,17 @@
   const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.45, 1.05), waterMat);
   waterMesh.rotation.x = -Math.PI / 2; waterMesh.position.set(wfX + 0.12, 0.31, wfZ);
   groundCoreGroup.add(waterMesh);
-  // Dark slate cascade stones & sculptural greenery
-  addBox(groundCoreGroup, 0.68, 0.26, 0.46, wfX - 0.65, 0.28, wfZ - 0.12, matGunmetal);
-  addBox(groundCoreGroup, 0.42, 0.18, 0.34, wfX - 0.55, 0.44, wfZ - 0.14, matDarkCharcoal);
+  // Sculpted natural river boulders & stepped cascade rock inside micro water feature
+  for (let [rx, ry, rz, rad, scx, scy] of [
+    [-0.65, 0.28, -0.10, 0.34, 1.3, 0.65], [-0.45, 0.42, -0.16, 0.22, 1.1, 0.62],
+    [ 0.45, 0.24,  0.15, 0.20, 1.4, 0.50], [ 0.85, 0.20, -0.18, 0.16, 1.2, 0.55]
+  ]) {
+    const rock = new THREE.Mesh(new THREE.DodecahedronGeometry(rad, 1), matDarkCharcoal);
+    rock.scale.set(scx, scy, 0.95); rock.position.set(wfX + rx, ry, wfZ + rz); groundCoreGroup.add(rock);
+  }
   addMinimalPotPlant(groundCoreGroup, -9.85, -1.85, 1.12);
   addLowClusterPlant(groundCoreGroup, -6.85, 0.06, -1.75, 0.82);
-  addMinimalPotPlant(groundCoreGroup, -5.75, -0.85, 0.82); // Open sunlit corner greenery keeping full glass transparency!
+  addMinimalPotPlant(groundCoreGroup, -5.75, -0.85, 0.82);
 
   // ★ V4 ZERO-FLOOR-SPACE CONTINUOUS LOW LOUVERED CONVECTOR RADIATORS ALONG BOTH SOUTH CURTAIN WALLS! (20 sections per side)
   function addLowConvectorRadiator(xStart, xEnd, zPos) {
@@ -866,9 +1118,20 @@
     matLedWarm
   );
   podLedArc.position.set(podCx, 0.06, podCz); groundCoreGroup.add(podLedArc);
-  // Small express parcels on curved counter + 8-screen CCTV display flush on East wall inside pod
-  addBox(groundCoreGroup, 0.36, 0.24, 0.28, 8.65, 1.15, -1.75, matCarton);
-  addBox(groundCoreGroup, 0.28, 0.18, 0.24, 9.20, 1.12, -2.35, matCarton);
+  // Real Taped Express Parcels on Curved Counter + Swivel Office Chair + Dual Monitors + Seated Guard inside Curved Glass Pod!
+  const p1 = createRealParcel(0.36, 0.22, 0.28); p1.position.set(8.62, 1.03, -1.72); p1.rotation.y = 0.35; groundCoreGroup.add(p1);
+  const p2 = createRealParcel(0.28, 0.18, 0.24); p2.position.set(9.18, 1.03, -2.35); p2.rotation.y = -0.25; groundCoreGroup.add(p2);
+  const guardChair = createRealOfficeChair();
+  guardChair.position.set(9.65, 0, -1.15); guardChair.rotation.y = -Math.PI * 0.72; groundCoreGroup.add(guardChair);
+  // Seated uniformed security officer inside pod
+  const podGuard = new THREE.Group();
+  const gHead = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 12), new THREE.MeshStandardMaterial({ color: 0xf1c7a5, roughness: 0.7 }));
+  gHead.position.y = 1.24; podGuard.add(gHead);
+  const gCap = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.06, 12), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+  gCap.position.y = 1.32; podGuard.add(gCap);
+  const gTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.14, 0.52, 12), new THREE.MeshStandardMaterial({ color: 0x1e293b }));
+  gTorso.position.y = 0.86; podGuard.add(gTorso);
+  podGuard.position.set(9.62, 0, -1.18); groundCoreGroup.add(podGuard);
   const cctvTex = makeCanvasTex(512, 256, (ctx, w, h) => {
     ctx.fillStyle = "#081220"; ctx.fillRect(0, 0, w, h);
     for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
@@ -883,16 +1146,25 @@
   cctvScreen.position.set(10.54, 1.95, -1.60); cctvScreen.rotation.y = -Math.PI / 2;
   groundCoreGroup.add(cctvScreen);
 
-  // ★ V4 1.8m ULTRA-SLIM 18-FIN DARK GUNMETAL VERTICAL ARCHITECTURAL RADIATOR FLUSH ON EAST WALL (X=+10.62, Z=-4.35)!
-  addBox(groundCoreGroup, 0.07, 1.82, 1.15, 10.62, 1.15, -4.35, matDarkCharcoal);
-  for (let fz = -3.84; fz >= -4.86; fz -= 0.06) {
-    addBox(groundCoreGroup, 0.085, 1.78, 0.025, 10.61, 1.15, fz, matGunmetal);
+  // ★ V4 1.8m ULTRA-SLIM 18-COLUMN TUBULAR STEEL VERTICAL RADIATOR (Cylindrical Columns + Manifolds + Thermostatic Valve!)
+  const radTop = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.14, 12), matGunmetal);
+  radTop.rotation.x = Math.PI / 2; radTop.position.set(10.60, 2.02, -4.35); groundCoreGroup.add(radTop);
+  const radBot = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 1.14, 12), matGunmetal);
+  radBot.rotation.x = Math.PI / 2; radBot.position.set(10.60, 0.28, -4.35); groundCoreGroup.add(radBot);
+  const colCyl = new THREE.CylinderGeometry(0.018, 0.018, 1.76, 10);
+  for (let i = 0; i < 18; i++) {
+    const fz = -3.82 - i * 0.062;
+    const fin = new THREE.Mesh(colCyl, matDarkCharcoal);
+    fin.position.set(10.60, 1.15, fz); groundCoreGroup.add(fin);
   }
+  const radValve = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.08, 10), matBrushedSilver);
+  radValve.rotation.z = Math.PI / 2; radValve.position.set(10.54, 0.28, -3.74); groundCoreGroup.add(radValve);
 
-  // Neat A1 Staging Pallets (clear of the curved security pod!)
+  // Neat A1 Staging Real Slatted Euro-Pallets + Individual Taped Langdi Sock Cartons!
   for (let px of [5.35, 6.85, 8.35]) {
-    addBox(groundCoreGroup, 1.12, 0.14, 1.12, px, 0.07, -5.85, matWoodPallet);
-    addBox(groundCoreGroup, 1.05, 1.12, 1.05, px, 0.70, -5.85, matCarton);
+    const st = createRealCartonPallet(2, 2, 2, 0.48, 0.46, 0.48);
+    st.position.set(px, 0, -5.85);
+    groundCoreGroup.add(st);
   }
 
   // ---------- 8. ELEVATOR PORTAL & 4 FACING ELEVATORS + ★ V3 ITEM 6 PRODUCTION SAFETY SIGNAGE! ----------
@@ -1166,32 +1438,62 @@
       addBox(wingInteriorsGroup, 0.74, 0.16, 0.74, cx, 1.22, cz, new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.45 }));
     }
   }
-  // 8 Multi-Tier Automated Warehouse Shelving Racks (A1-A8) with Cartons & Blue Logistics Totes!
+  // 8 REAL INDUSTRIAL SELECTIVE PALLET RACKS (Blue Uprights + Diagonal Bracing + Safety-Orange Step Beams + Real Slatted Pallets & Open Blue Sock Totes!)
   const whRackRows = [-18.1, -14.5, -10.9, -7.55];
   const whRackCols = [20.95, 31.75];
   whRackRows.forEach((rz, ri) => {
     whRackCols.forEach((rx, ci) => {
-      const rw = 7.2, rd = 2.0, rh = 3.2;
-      // Vertical steel rack uprights
-      for (let ux of [-rw/2, 0, rw/2]) for (let uz of [-rd/2, rd/2]) {
-        addBox(wingInteriorsGroup, 0.08, rh, 0.08, rx + ux, rh / 2, rz + uz, matRackSteel);
+      const rw = 7.2, rd = 2.0, rh = 3.25;
+      // Blue steel uprights + diagonal X-bracing + yellow column base guards
+      for (let ux of [-rw / 2, 0, rw / 2]) {
+        for (let uz of [-rd / 2, rd / 2]) {
+          addBox(wingInteriorsGroup, 0.09, rh, 0.09, rx + ux, rh / 2, rz + uz, matRackBlue);
+          addBox(wingInteriorsGroup, 0.16, 0.24, 0.16, rx + ux, 0.12, rz + uz, matYellowSafety, false);
+        }
+        // Horizontal & diagonal steel truss bars between front & back uprights
+        for (let ty of [0.6, 1.6, 2.6]) {
+          addBox(wingInteriorsGroup, 0.04, 0.04, rd, rx + ux, ty, rz, matRackBlue, false);
+          const diag = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, Math.hypot(rd, 0.9), 6), matRackBlue);
+          diag.position.set(rx + ux, ty + 0.45, rz); diag.rotation.x = 0.62; wingInteriorsGroup.add(diag);
+        }
       }
-      // 3 stocked levels
-      for (let ly of [0.85, 1.75, 2.65]) {
-        addBox(wingInteriorsGroup, rw, 0.06, rd, rx, ly, rz, matRackSteel);
-        for (let bx = -rw/2 + 0.65; bx <= rw/2 - 0.65; bx += 1.35) {
-          addBox(wingInteriorsGroup, 1.05, 0.66, 0.85, rx + bx, ly + 0.36, rz - 0.48, (ly === 0.85 ? matBlueTote : matCarton));
-          addBox(wingInteriorsGroup, 1.05, 0.66, 0.85, rx + bx, ly + 0.36, rz + 0.48, (ly === 1.75 && ci === 1 ? matBlueTote : matCarton));
+      // Safety-orange horizontal beams + real sock turnover totes (Tier 1) & real slatted pallets with taped Langdi sock cartons (Tiers 2 & 3)!
+      for (let ly of [0.10, 1.15, 2.22]) {
+        if (ly > 0.2) {
+          addBox(wingInteriorsGroup, rw + 0.06, 0.09, 0.06, rx, ly, rz - rd / 2, matRackOrange);
+          addBox(wingInteriorsGroup, rw + 0.06, 0.09, 0.06, rx, ly, rz + rd / 2, matRackOrange);
+          for (let sx = -rw / 2 + 0.4; sx <= rw / 2 - 0.4; sx += 0.8) {
+            addBox(wingInteriorsGroup, 0.04, 0.03, rd - 0.08, rx + sx, ly, rz, matGunmetal, false);
+          }
+        }
+        for (let bx = -rw / 2 + 0.85; bx <= rw / 2 - 0.85; bx += 1.82) {
+          for (let bz of [-0.48, 0.48]) {
+            if (ly < 0.2) {
+              // Tier 1: Paired open blue ventilated plastic sock turnover crates filled with colorful rolled socks!
+              for (let off of [-0.34, 0.34]) {
+                const tote = createRealSockTote(0.60, 0.34, 0.48);
+                tote.position.set(rx + bx + off, 0.02, rz + bz);
+                wingInteriorsGroup.add(tote);
+                const tote2 = createRealSockTote(0.60, 0.34, 0.48);
+                tote2.position.set(rx + bx + off, 0.36, rz + bz);
+                wingInteriorsGroup.add(tote2);
+              }
+            } else {
+              // Tiers 2 & 3: Real slatted wooden Euro-pallets loaded with individual taped Langdi sock shipping cartons!
+              const pal = createRealCartonPallet(2, 1, 2, 0.56, 0.36, 0.68);
+              pal.position.set(rx + bx, ly + 0.04, rz + bz);
+              wingInteriorsGroup.add(pal);
+            }
+          }
         }
       }
       const tag = makeTextSprite(`A${ri * 2 + ci + 1}`, "rgba(15, 23, 42, 0.90)", "#f8fafc", "#38bdf8", 44, true, 256);
-      tag.scale.set(1.35, 0.56, 1); tag.position.set(rx, 3.65, rz); wingInteriorsGroup.add(tag);
+      tag.scale.set(1.35, 0.56, 1); tag.position.set(rx, 3.68, rz); wingInteriorsGroup.add(tag);
     });
   });
-  // South Sunlit Warehouse Office/Tally Desks
+  // South Sunlit Warehouse Office/Tally Real Workstations (Tubular Steel Desks + Dual Monitors + Swivel Chairs!)
   for (let dx of [14.5, 18.5, 22.5, 26.5, 30.0]) {
-    addBox(wingInteriorsGroup, 1.65, 0.74, 0.78, dx, 0.37, -1.65, matWhiteWall);
-    addBox(wingInteriorsGroup, 0.56, 0.36, 0.05, dx, 0.96, -1.85, matDarkCharcoal);
+    createRealOfficeWorkstation(wingInteriorsGroup, dx, -1.65);
   }
   const whHeaderBadge = makeTextSprite("东侧智能仓 (~770㎡) · 哑光水泥灰 RAL7037 6S目视化", "rgba(15, 23, 42, 0.92)", "#67e8f9", "#14b8a6", 30, true, 960);
   whHeaderBadge.scale.set(10.8, 1.35, 1); whHeaderBadge.position.set(25.5, 5.4, -13.5); wingInteriorsGroup.add(whHeaderBadge);
@@ -1226,7 +1528,7 @@
   addBox(wingInteriorsGroup, 0.12, 1.0, 0.12, -39.75, 0.5, -5.3, new THREE.MeshStandardMaterial({ color: 0xeab308 }));
   addBox(wingInteriorsGroup, 0.12, 1.0, 0.12, -39.75, 0.5, -8.2, new THREE.MeshStandardMaterial({ color: 0xeab308 }));
   const westDoorBadge = makeTextSprite("西上货门(已确认: 改保温快速卷帘门)", "rgba(20, 83, 45, 0.94)", "#bbf7d0", "#22c55e", 28, true, 760);
-  westDoorBadge.scale.set(6.8, 1.05, 1); westDoorBadge.position.set(-38.8, 4.3, -6.75); wingInteriorsGroup.add(westDoorBadge);
+  westDoorBadge.scale.set(6.8, 1.05, 1); westDoorBadge.position.set(-36.4, 4.1, -6.75); wingInteriorsGroup.add(westDoorBadge);
   addBox(wingInteriorsGroup, 29.4, 5.2, 0.10, -25.5, 2.6, 0.0, matGlassClear, false);
   for (let cx of [-18.0, -25.2, -32.4, -39.6]) {
     addBox(wingInteriorsGroup, 0.72, 5.4, 0.72, cx, 2.7, 0.0, matRedCol);
@@ -1235,18 +1537,186 @@
       addBox(wingInteriorsGroup, 0.72, 1.15, 0.72, cx, 0.58, cz, matGunmetal);
     }
   }
-  // 3 Dyeing/Shaping Machine Lines with Stainless Overhead Exhaust Hoods!
-  for (let mx of [-33.5, -26.5, -19.5]) {
-    addBox(wingInteriorsGroup, 4.2, 1.45, 7.6, mx, 0.725, -14.5, matRackSteel);
-    addBox(wingInteriorsGroup, 4.6, 0.65, 8.2, mx, 3.65, -14.5, matHoodSteel); // Overhead exhaust hood
+  // ★ REAL 3D HOSIERY DYEING & ROTARY SOCK BOARDING MACHINERY IN WEST WORKSHOP (ZERO GREY BOXES!)
+  const boardingCarousels = [];
+
+  // 1) Real 316L Stainless Rotary Drum Sock Dyeing Machine (滚筒染袜机 BL-200 系列)
+  function createRealSockDyeingMachine(parent, x, z) {
+    const g = new THREE.Group();
+    // Welded stainless frame cradle
+    addBox(g, 1.85, 0.24, 1.65, 0, 0.12, 0, matGunmetal, true);
+    // Horizontal cylindrical 316L stainless dyeing drum
+    const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.76, 0.76, 1.55, 28), matStainless316);
+    drum.rotation.x = Math.PI / 2; drum.position.set(0, 1.08, 0); drum.castShadow = true; g.add(drum);
+    // Front bolted circular glass porthole door + colorful tumbling socks visible inside!
+    const flange = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.045, 10, 24), matGunmetal);
+    flange.position.set(0, 1.08, 0.79); g.add(flange);
+    const glassDoor = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.04, 22), matGlassClear);
+    glassDoor.rotation.x = Math.PI / 2; glassDoor.position.set(0, 1.08, 0.79); g.add(glassDoor);
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2;
+      const sk = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), matSockColors[i % matSockColors.length]);
+      sk.position.set(Math.cos(a) * 0.20, 1.02 + Math.sin(a) * 0.16, 0.68); g.add(sk);
+    }
+    const handleWheel = new THREE.Mesh(new THREE.TorusGeometry(0.14, 0.02, 8, 16), matBrushedSilver);
+    handleWheel.position.set(0, 1.08, 0.85); g.add(handleWheel);
+    // Side cylindrical dye dosing tank + stainless steam pipe + PLC control pedestal
+    const tank = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 1.05, 18), matStainless316);
+    tank.position.set(1.18, 0.72, -0.15); tank.castShadow = true; g.add(tank);
+    const pipe = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.1, 10), matStainless316);
+    pipe.position.set(-0.85, 1.75, -0.45); g.add(pipe);
+    addBox(g, 0.42, 1.35, 0.32, -1.15, 0.68, 0.35, matWhiteWall, true);
+    addBox(g, 0.32, 0.24, 0.04, -1.15, 1.18, 0.52, new THREE.MeshBasicMaterial({ color: 0x0ea5e9 }), false);
+    g.position.set(x, 0, z); parent.add(g);
   }
-  // South-West Dryers + Whole-Building Heating Plant Manifolds (~10m West of Lobby!)
-  for (let dx of [-33.0, -29.5, -26.0]) addBox(wingInteriorsGroup, 2.4, 2.2, 2.2, dx, 1.1, -2.6, matHoodSteel);
-  addBox(wingInteriorsGroup, 4.6, 2.4, 3.6, -21.0, 1.2, -2.6, new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.48, metalness: 0.35 }));
+
+  // 2) Real Tapered Trapezoidal Stainless Exhaust Hood + Overhead Cylindrical Spiral Duct
+  function createRealExhaustHood(parent, x, z) {
+    const g = new THREE.Group();
+    const canopy = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 2.45, 0.88, 4), matStainless316);
+    canopy.rotation.y = Math.PI / 4; canopy.scale.set(1.15, 1.0, 1.75);
+    canopy.position.set(0, 3.65, 0); canopy.castShadow = true; g.add(canopy);
+    addBox(g, 3.95, 0.12, 6.0, 0, 3.18, 0, matGunmetal, false);
+    const riser = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 1.35, 16), matHoodSteel);
+    riser.position.set(0, 4.55, 0); g.add(riser);
+    g.position.set(x, 0, z); parent.add(g);
+  }
+
+  // 3) Real Automatic Rotary Carousel Hosiery Steam Boarding Machine (星雅 XY-180/240 全自动转盘袜子蒸汽定型机 + 铝袜板!)
+  function createRealRotarySockBoardingMachine(parent, x, z) {
+    const g = new THREE.Group();
+    // Base pedestal & curved rear stainless steam/drying chamber hood
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(1.15, 1.25, 0.72, 24), matWhiteWall);
+    base.position.y = 0.36; base.castShadow = true; g.add(base);
+    const steamChamber = new THREE.Mesh(
+      new THREE.CylinderGeometry(1.42, 1.42, 1.25, 24, 1, false, Math.PI * 0.95, Math.PI * 1.1),
+      matStainless316
+    );
+    steamChamber.position.y = 1.35; steamChamber.castShadow = true; g.add(steamChamber);
+    const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 1.2, 12), matHoodSteel);
+    chimney.position.set(0, 2.45, -0.75); g.add(chimney);
+    // Rotating carousel deck bristling with 14 REAL 3D foot-shaped aluminum sock boarding forms (袜板)!
+    const carousel = new THREE.Group();
+    const ringDeck = new THREE.Mesh(new THREE.CylinderGeometry(1.32, 1.32, 0.08, 28), matGunmetal);
+    ringDeck.position.y = 0.76; carousel.add(ringDeck);
+    for (let i = 0; i < 14; i++) {
+      const a = (i / 14) * Math.PI * 2;
+      // Half bare gleaming aluminum sock forms, half dressed in crisp white/black/navy athletic crew socks!
+      const isDressed = (i % 3 !== 0);
+      const sockMat = isDressed ? matSockColors[i % 4] : matStainless316;
+      const form = new THREE.Mesh(geoSockBoardForm, sockMat);
+      form.position.set(Math.cos(a) * 1.12, 1.06, Math.sin(a) * 1.12);
+      form.rotation.y = -a + Math.PI / 2;
+      form.castShadow = true;
+      carousel.add(form);
+    }
+    g.add(carousel);
+    boardingCarousels.push(carousel);
+    // PLC touchscreen control pillar + rolling blue sock turnover tote cart right beside operator station!
+    addBox(g, 0.34, 1.45, 0.28, 1.55, 0.725, 0.65, matWhiteWall, true);
+    addBox(g, 0.26, 0.20, 0.04, 1.55, 1.28, 0.80, new THREE.MeshBasicMaterial({ color: 0x38bdf8 }), false);
+    const tote = createRealSockTote(0.62, 0.34, 0.46);
+    tote.position.set(-1.35, 0.12, 1.15); g.add(tote);
+    g.position.set(x, 0, z); parent.add(g);
+  }
+
+  // 4) Real Industrial Stainless Drum Sock Tumble Dryer (大型滚筒袜子烘干机)
+  function createRealSockDryer(parent, x, z) {
+    const g = new THREE.Group();
+    addBox(g, 1.68, 2.05, 1.75, 0, 1.025, 0, matStainless316, true);
+    addBox(g, 1.62, 0.28, 0.06, 0, 1.88, 0.88, matDarkCharcoal, false);
+    addBox(g, 0.42, 0.10, 0.08, 0.45, 1.88, 0.89, new THREE.MeshBasicMaterial({ color: 0x22d3ee }), false);
+    // Large recessed circular chrome-rimmed front glass porthole door with tumbling socks inside!
+    const rim = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.055, 12, 24), matBrushedSilver);
+    rim.position.set(0, 1.08, 0.89); g.add(rim);
+    const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.50, 0.08, 22), matDarkCharcoal);
+    inner.rotation.x = Math.PI / 2; inner.position.set(0, 1.08, 0.84); g.add(inner);
+    const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.50, 0.50, 0.03, 22), matGlassClear);
+    glass.rotation.x = Math.PI / 2; glass.position.set(0, 1.08, 0.90); g.add(glass);
+    for (let i = 0; i < 5; i++) {
+      const sk = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), matSockColors[i % matSockColors.length]);
+      sk.position.set((i - 2) * 0.12, 0.86 + (i % 2) * 0.10, 0.85); g.add(sk);
+    }
+    const vent = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.85, 12), matHoodSteel);
+    vent.position.set(0, 2.45, -0.35); g.add(vent);
+    g.position.set(x, 0, z); parent.add(g);
+  }
+
+  // 5) Real White-Aluminum & Glass Whole-Building Heating Plant Room (整栋楼供热机房 — NO MORE ORANGE BLOCK!)
+  function createRealHeatingPlantRoom(parent, cx, cz) {
+    const g = new THREE.Group();
+    const rw = 4.8, rd = 3.6, rh = 3.0;
+    // Lower white solid aluminum panels (1.1m high) + upper clear multi-pane glass windows + white mullions!
+    addBox(g, rw, 1.10, 0.08, 0, 0.55, -rd / 2, matWhiteWall, true);
+    addBox(g, rw, 1.10, 0.08, 0, 0.55,  rd / 2, matWhiteWall, true);
+    addBox(g, 0.08, 1.10, rd, -rw / 2, 0.55, 0, matWhiteWall, true);
+    addBox(g, 0.08, 1.10, rd,  rw / 2, 0.55, 0, matWhiteWall, true);
+    addBox(g, rw, 1.85, 0.04, 0, 2.02, -rd / 2, matGlassClear, false);
+    addBox(g, rw, 1.85, 0.04, 0, 2.02,  rd / 2, matGlassClear, false);
+    addBox(g, 0.04, 1.85, rd, -rw / 2, 2.02, 0, matGlassClear, false);
+    addBox(g, 0.04, 1.85, rd,  rw / 2, 2.02, 0, matGlassClear, false);
+    for (let mx = -rw / 2; mx <= rw / 2 + 0.01; mx += rw / 4) {
+      addBox(g, 0.07, rh, 0.07, mx, rh / 2, -rd / 2, matWhiteWall, false);
+      addBox(g, 0.07, rh, 0.07, mx, rh / 2,  rd / 2, matWhiteWall, false);
+    }
+    addBox(g, rw + 0.1, 0.10, 0.10, 0, rh, -rd / 2, matWhiteWall, false);
+    addBox(g, rw + 0.1, 0.10, 0.10, 0, rh,  rd / 2, matWhiteWall, false);
+    addBox(g, 0.10, 0.10, rd + 0.1, -rw / 2, rh, 0, matWhiteWall, false);
+    addBox(g, 0.10, 0.10, rd + 0.1,  rw / 2, rh, 0, matWhiteWall, false);
+    // INSIDE: Horizontal cylindrical red supply & blue return main header manifolds + 5 risers + red valve handwheels!
+    const supHdr = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 3.6, 16), matPipeRed);
+    supHdr.rotation.z = Math.PI / 2; supHdr.position.set(0, 1.95, -0.65); g.add(supHdr);
+    const retHdr = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 3.6, 16), matPipeBlue);
+    retHdr.rotation.z = Math.PI / 2; retHdr.position.set(0, 1.35, -0.65); g.add(retHdr);
+    for (let vx = -1.4; vx <= 1.41; vx += 0.70) {
+      const rPipe = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.45, 10), matPipeRed);
+      rPipe.position.set(vx, 1.25, -0.65); g.add(rPipe);
+      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.022, 8, 16), matPipeRed);
+      wheel.position.set(vx, 1.65, -0.48); g.add(wheel);
+    }
+    // 2 Blue Circulation Pumps + Vertical Cylindrical Pressure Expansion Tank
+    for (let px of [-0.95, 0.25]) {
+      const pump = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.20, 0.56, 14), matPipeBlue);
+      pump.rotation.z = Math.PI / 2; pump.position.set(px, 0.45, 0.55); g.add(pump);
+    }
+    const expTank = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 1.65, 18), matPipeRed);
+    expTank.position.set(1.55, 0.95, 0.55); g.add(expTank);
+    const expDome = new THREE.Mesh(new THREE.SphereGeometry(0.36, 16, 12), matPipeRed);
+    expDome.position.set(1.55, 1.78, 0.55); g.add(expDome);
+    // Overhead silver aluminum-jacketed DN32 independent pipes with red/blue ID rings exiting EAST toward Lobby!
+    const dn32Sup = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 12.2, 12), matStainless316);
+    dn32Sup.rotation.z = Math.PI / 2; dn32Sup.position.set(5.2, 3.45, 0.6); g.add(dn32Sup);
+    const dn32Ret = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 12.2, 12), matStainless316);
+    dn32Ret.rotation.z = Math.PI / 2; dn32Ret.position.set(5.2, 3.25, 0.6); g.add(dn32Ret);
+    const redRing = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.45, 12), matPipeRed);
+    redRing.rotation.z = Math.PI / 2; redRing.position.set(2.5, 3.45, 0.6); g.add(redRing);
+    const blueRing = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.068, 0.45, 12), matPipeBlue);
+    blueRing.rotation.z = Math.PI / 2; blueRing.position.set(2.5, 3.25, 0.6); g.add(blueRing);
+    g.position.set(cx, 0, cz); parent.add(g);
+  }
+
+  // Place 3 Stainless Drum Sock Dyeing Machines under 3 Tapered Overhead Exhaust Hoods + Continuous Overhead Spiral Duct!
+  const mainDuct = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 21.0, 16), matHoodSteel);
+  mainDuct.rotation.z = Math.PI / 2; mainDuct.position.set(-26.5, 4.95, -18.2); wingInteriorsGroup.add(mainDuct);
+  for (let mx of [-33.5, -26.5, -19.5]) {
+    createRealSockDyeingMachine(wingInteriorsGroup, mx, -18.2);
+    createRealExhaustHood(wingInteriorsGroup, mx, -18.2);
+  }
+  // Place 6 Real Rotary Carousel Hosiery Steam Boarding Machines (星雅 XY-240 旋转铝袜板定型机!) in the West Boarding Zone!
+  for (let bx of [-33.2, -26.8, -20.4]) {
+    createRealRotarySockBoardingMachine(wingInteriorsGroup, bx, -12.6);
+    createRealRotarySockBoardingMachine(wingInteriorsGroup, bx, -9.8);
+  }
+  // Place 4 Real Industrial Stainless Drum Sock Tumble Dryers (烘干机) + Real Glass Whole-Building Heating Plant Room!
+  for (let dx of [-35.2, -32.4, -29.6, -26.8]) {
+    createRealSockDryer(wingInteriorsGroup, dx, -2.5);
+  }
+  createRealHeatingPlantRoom(wingInteriorsGroup, -21.0, -2.5);
+
   const heatPlantBadge = makeTextSprite("整栋楼供热机房 (距大厅仅10m · DN32独立并联源)", "rgba(154, 52, 18, 0.94)", "#fef08a", "#fb923c", 30, true, 920);
   heatPlantBadge.scale.set(9.8, 1.28, 1); heatPlantBadge.position.set(-21.0, 4.2, -2.6); wingInteriorsGroup.add(heatPlantBadge);
-  const westBadge = makeTextSprite("西侧定型/染房车间 · 哑光水泥灰目视化通道", "rgba(15, 23, 42, 0.90)", "#e2e8f0", "#f59e0b", 30, true, 880);
-  westBadge.scale.set(9.2, 1.28, 1); westBadge.position.set(-28.0, 5.4, -14.5); wingInteriorsGroup.add(westBadge);
+  const westBadge = makeTextSprite("西侧染袜/转盘定型车间 (BL滚筒染袜机+星雅XY转盘袜板定型机)", "rgba(15, 23, 42, 0.90)", "#e2e8f0", "#f59e0b", 28, true, 1024);
+  westBadge.scale.set(11.2, 1.28, 1); westBadge.position.set(-27.0, 5.4, -14.0); wingInteriorsGroup.add(westBadge);
 
   // ---------- 11. DOUBLE THERMAL AIRLOCK + V4 15–20 SECTION INDEPENDENT HEATING LOOP OVERLAY ----------
   const curtainSheetMat = new THREE.MeshBasicMaterial({ color: 0xff8c24, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false });
@@ -1289,35 +1759,91 @@
   addDimensionLine(dimsInteriorGroup, [-1.8, 4.9, -9.0], [1.8, 4.9, -9.0], "电梯口 3.6m (安全导视)", 0x38d2dc, 0.55, 4.4);
   dimsExteriorGroup.visible = false;
 
-  // ---------- 13. TRAFFIC AGENTS ----------
+  // ---------- 13. REALISTIC TRAFFIC AGENTS (REAL LIDAR AGV + REAL ARTICULATED HUMANS + REAL ELECTRIC PALLET JACK!) ----------
   function createAGVRobot() {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.28, 1.08), new THREE.MeshStandardMaterial({ color: 0xeef3f8, roughness: 0.25, metalness: 0.35 }));
-    body.position.y = 0.18; body.castShadow = true; g.add(body);
-    addBox(g, 0.85, 0.08, 1.11, 0, 0.09, 0, matGunmetal);
-    addBox(g, 0.86, 0.04, 1.12, 0, 0.18, 0, matLedCyan, false);
-    addBox(g, 0.78, 0.05, 0.96, 0, 0.36, 0, matGunmetal);
-    addBox(g, 0.72, 0.68, 0.86, 0, 0.73, 0, matCarton);
+    const matAgvWhite = new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.24, metalness: 0.32 });
+    // Sleek rounded-edge low-profile AGV chassis (main deck + 4 rounded corner bumpers + 4 drive wheels)
+    addBox(g, 0.80, 0.22, 1.00, 0, 0.16, 0, matAgvWhite, true);
+    for (let cx of [-0.39, 0.39]) for (let cz of [-0.48, 0.48]) {
+      const cor = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.22, 10), matAgvWhite);
+      cor.position.set(cx, 0.16, cz); g.add(cor);
+    }
+    for (let wx of [-0.36, 0.36]) for (let wz of [-0.32, 0.32]) {
+      const wh = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.06, 12), matDarkCharcoal);
+      wh.rotation.z = Math.PI / 2; wh.position.set(wx, 0.075, wz); g.add(wh);
+    }
+    // Recessed front 360-degree LiDAR scanner turret + glowing cyan LED light band!
+    const lidar = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.08, 0.12, 14), matDarkCharcoal);
+    lidar.position.set(0, 0.22, 0.52); g.add(lidar);
+    addBox(g, 0.86, 0.035, 1.06, 0, 0.17, 0, matLedCyan, false);
+    // Hydraulic scissor-lift turntable + REAL slatted Euro-pallet + 4 individual taped Langdi sock cartons!
+    const liftDisc = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.38, 0.06, 20), matGunmetal);
+    liftDisc.position.y = 0.30; g.add(liftDisc);
+    const load = createRealCartonPallet(2, 2, 1, 0.36, 0.48, 0.40);
+    load.position.set(0, 0.33, 0); g.add(load);
     const ring = new THREE.Mesh(new THREE.RingGeometry(0.68, 0.78, 32), new THREE.MeshBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.55, side: THREE.DoubleSide }));
     ring.rotation.x = -Math.PI / 2; ring.position.y = 0.025; g.add(ring);
     return g;
   }
+
   function createPerson(pantsColor, topColor) {
     const g = new THREE.Group();
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.13, 12, 12), new THREE.MeshStandardMaterial({ color: 0xf1c7a5, roughness: 0.7 }));
-    head.position.y = 1.62; g.add(head);
-    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.14, 0.62, 10), new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.75 }));
-    torso.position.y = 1.18; torso.castShadow = true; g.add(torso);
-    const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.11, 0.86, 10), new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.8 }));
-    legs.position.y = 0.44; legs.castShadow = true; g.add(legs);
+    const matSkin = new THREE.MeshStandardMaterial({ color: 0xf1c7a5, roughness: 0.72 });
+    const matHair = new THREE.MeshStandardMaterial({ color: 0x1e1b18, roughness: 0.85 });
+    const matTop  = new THREE.MeshStandardMaterial({ color: topColor, roughness: 0.75 });
+    const matPant = new THREE.MeshStandardMaterial({ color: pantsColor, roughness: 0.82 });
+    const matShoe = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.7 });
+    // Sculpted head + hair cap + neck
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 12), matSkin);
+    head.position.y = 1.62; head.castShadow = true; g.add(head);
+    const hair = new THREE.Mesh(new THREE.SphereGeometry(0.118, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.56), matHair);
+    hair.position.set(0, 1.64, -0.01); g.add(hair);
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 0.09, 8), matSkin);
+    neck.position.y = 1.49; g.add(neck);
+    // Rounded shoulders & tailored workwear jacket + two separate arms
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.135, 0.58, 12), matTop);
+    torso.scale.set(1.18, 1.0, 0.72); torso.position.y = 1.18; torso.castShadow = true; g.add(torso);
+    for (let sx of [-0.21, 0.21]) {
+      const sh = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), matTop);
+      sh.position.set(sx, 1.41, 0); g.add(sh);
+      const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.04, 0.54, 8), matTop);
+      arm.position.set(sx * 1.06, 1.15, 0.03); arm.rotation.x = -0.14; arm.castShadow = true; g.add(arm);
+      const hand = new THREE.Mesh(new THREE.SphereGeometry(0.042, 8, 8), matSkin);
+      hand.position.set(sx * 1.06, 0.86, 0.08); g.add(hand);
+    }
+    // Two separate legs + shoes (NOT one cylinder!)
+    for (let lx of [-0.095, 0.095]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.052, 0.82, 10), matPant);
+      leg.position.set(lx, 0.45, 0); leg.castShadow = true; g.add(leg);
+      const shoe = new THREE.Mesh(new THREE.SphereGeometry(0.068, 10, 8), matShoe);
+      shoe.scale.set(0.85, 0.55, 1.65); shoe.position.set(lx, 0.04, 0.04); g.add(shoe);
+    }
     return g;
   }
+
   function createManualPalletCart() {
     const g = new THREE.Group();
-    addBox(g, 0.95, 0.12, 1.15, 0, 0.12, 0, matWoodPallet);
-    addBox(g, 0.90, 0.95, 1.05, 0, 0.66, 0, matCarton);
-    addBox(g, 0.55, 0.14, 0.28, 0, 0.14, 0.68, new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.4 }));
-    const worker = createPerson(0x1f2937, 0x3b82f6); worker.position.set(0, 0, 1.25); g.add(worker);
+    // REAL Electric Pallet Jack (twin steel forks + front load rollers + yellow battery powerhead + angled steering tiller handle!)
+    for (let fx of [-0.28, 0.28]) {
+      addBox(g, 0.15, 0.055, 1.18, fx, 0.055, 0, matYellowSafety, true);
+      const rol = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 0.10, 10), matDarkCharcoal);
+      rol.rotation.z = Math.PI / 2; rol.position.set(fx, 0.04, -0.52); g.add(rol);
+    }
+    // Battery powerhead unit + drive wheel
+    addBox(g, 0.72, 0.62, 0.36, 0, 0.38, 0.72, matYellowSafety, true);
+    addBox(g, 0.68, 0.22, 0.34, 0, 0.74, 0.72, matDarkCharcoal, true);
+    const driveWh = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.08, 12), matDarkCharcoal);
+    driveWh.rotation.z = Math.PI / 2; driveWh.position.set(0, 0.11, 0.74); g.add(driveWh);
+    // Angled ergonomic steering tiller arm + loop grip
+    const tiller = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.028, 0.92, 8), matDarkCharcoal);
+    tiller.position.set(0, 0.96, 1.02); tiller.rotation.x = 0.52; g.add(tiller);
+    const grip = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.02, 8, 14), matDarkCharcoal);
+    grip.position.set(0, 1.32, 1.24); grip.rotation.x = 0.4; g.add(grip);
+    // REAL Slatted Euro-Pallet + 2x2x2 Individual Taped Langdi Sock Shipping Cartons!
+    const load = createRealCartonPallet(2, 2, 2, 0.44, 0.42, 0.48);
+    load.position.set(0, 0.08, 0); g.add(load);
+    const worker = createPerson(0x1f2937, 0x2563eb); worker.position.set(0, 0, 1.52); g.add(worker);
     return g;
   }
   function samplePath(pts, t) {
@@ -1563,16 +2089,18 @@
     { src: "./assets/v4_03_smart_warehouse_epoxy_render.jpg",  title: "★ V4-02｜东侧智能仓视角①：水泥灰 6S 主干道、AGV 动线与南侧办公区实景" },
     { src: "./assets/v4_07_smart_warehouse_west_docking.jpg",  title: "★ V4-03｜东侧智能仓视角②：西连廊入口 B1–B3 青色 AGV 接驳位与中轴纵深" },
     { src: "./assets/v4_08_smart_warehouse_south_office.jpg",  title: "★ V4-04｜东侧智能仓视角③：南侧 72.7㎡ 采光理货办公与深蓝灰安全人行道全景" },
-    { src: "./assets/v4_09_west_dyeing_workshop_6s.jpg",       title: "★ V4-05｜西侧染房/定型车间视角①：水泥灰 6S 地坪 + 3组排风罩机组 + 2.5m黄线货道" },
-    { src: "./assets/v4_10_west_heating_plant_door.jpg",       title: "★ V4-06｜西侧供热机房与上货门视角②：DN32独立供暖引出管 + 已确认保温快卷上货门" },
-    { src: "./assets/v4_02_full_1f_v4_masterplan.jpg",         title: "★ V4-07｜一层全层 2,079.6㎡ 对称大厅 × 染房供热机房 × 智能仓总平面规划图" },
-    { src: "./assets/v4_11_lobby_v4_aerial_cutaway.jpg",       title: "★ V4-08｜V4 对称大厅 45° 鸟瞰剖视全览（对称三跨 + 双层门斗 + 13m顺墙缓坡）" },
-    { src: "./assets/v4_04_lobby_v4_hero_interior.jpg",        title: "★ V4-09｜V4 对称大厅正视全景（左茶色屏+浪迪会客 · 鹅卵石软隔断 · 右角半弧监控）" },
-    { src: "./assets/v4_12_lobby_v4_reverse_curtainwall.jpg",  title: "★ V4-10｜V4 对称大厅逆向回望南幕墙（双层防寒门斗 + 两侧20柱贴窗暗藏暖气全景）" },
-    { src: "./assets/v4_05_lobby_v4_left_langdi_lounge.jpg",   title: "★ V4-11｜V4 左翼大样：茶色玻璃98寸屏 + 浪迪2009创业历程 + 会客沙发 + 室内微水景" },
-    { src: "./assets/v4_06_lobby_v4_right_curved_security.jpg",title: "★ V4-12｜V4 右翼大样：半弧形透明玻璃监控收发室 + 18柱立式暖气 + 8大品牌墙" },
-    { src: "./assets/09_real_materials_exterior_v3.jpg",       title: "★ V4-13｜主入口实材外观：双层防寒门斗 + 13m 长泰G654火烧拉槽缓坡 + 304包柱" },
-    { src: "./assets/07_elevator_hall_v3.jpg",                 title: "★ V4-14｜电梯前室 4 梯镜像实景 + 发光生产安全标识提示语" },
+    { src: "./assets/v4_09_west_dyeing_workshop_6s.jpg",       title: "★ V4-05｜西侧染袜/定型车间①：BL滚筒染袜机 + 星雅XY转盘铝袜板定型机 + 蓝色周转袜筐" },
+    { src: "./assets/v4_13_west_sock_boarding_dryers.jpg",     title: "★ V4-06｜西侧定型与烘干特写②：转盘蒸汽定型机铝袜板实景 + 4台滚筒袜子烘干机" },
+    { src: "./assets/v4_10_west_heating_plant_door.jpg",       title: "★ V4-07｜西侧供热机房与上货门③：DN32独立供暖引出管 + 已确认保温快卷上货门" },
+    { src: "./assets/v4_02_full_1f_v4_masterplan.jpg",         title: "★ V4-08｜一层全层 2,079.6㎡ 对称大厅 × 染袜定型供热机房 × 智能仓总平面规划图" },
+    { src: "./assets/v4_11_lobby_v4_aerial_cutaway.jpg",       title: "★ V4-09｜V4 对称大厅 45° 鸟瞰剖视全览（对称三跨 + 双层门斗 + 13m顺墙缓坡）" },
+    { src: "./assets/v4_04_lobby_v4_hero_interior.jpg",        title: "★ V4-10｜V4 对称大厅正视全景（左茶色屏+浪迪会客 · 鹅卵石软隔断 · 右角半弧监控）" },
+    { src: "./assets/v4_12_lobby_v4_reverse_curtainwall.jpg",  title: "★ V4-11｜V4 对称大厅逆向回望南幕墙（双层防寒门斗 + 两侧20柱贴窗暗藏暖气全景）" },
+    { src: "./assets/v4_05_lobby_v4_left_langdi_lounge.jpg",   title: "★ V4-12｜V4 左翼大样：茶色玻璃98寸屏 + 浪迪2009创业历程 + 会客沙发 + 室内微水景" },
+    { src: "./assets/v4_14_lobby_sock_showcase_detail.jpg",    title: "★ V4-13｜V4 左翼特写：浪迪精品运动袜脚模陈列柜 + 精梳棉纱筒 + 精密织袜针筒展柜" },
+    { src: "./assets/v4_06_lobby_v4_right_curved_security.jpg",title: "★ V4-14｜V4 右翼大样：半弧形透明玻璃监控收发室 + 18柱立式暖气 + 8大品牌墙" },
+    { src: "./assets/09_real_materials_exterior_v3.jpg",       title: "★ V4-15｜主入口实材外观：双层防寒门斗 + 13m 长泰G654火烧拉槽缓坡 + 304包柱" },
+    { src: "./assets/07_elevator_hall_v3.jpg",                 title: "★ V4-16｜电梯前室 4 梯镜像实景 + 发光生产安全标识提示语" },
   ];
   let galIdx = 0;
   const galModal = document.getElementById("gallery-modal"), galMainImg = document.getElementById("gal-main-img");
@@ -1619,6 +2147,7 @@
     const tw1 = (t * 0.055) % 1; const sw1 = samplePath(pathWhRing1, tw1); whAgv1.position.copy(sw1.pos); whAgv1.rotation.y = sw1.angle;
     const tw2 = (t * 0.055 + 0.42) % 1; const sw2 = samplePath(pathWhRing2, tw2); whAgv2.position.copy(sw2.pos); whAgv2.rotation.y = sw2.angle;
     if (waterMesh) waterMesh.position.y = 0.308 + 0.008 * Math.sin(t * 3.2);
+    boardingCarousels.forEach((c, idx) => { c.rotation.y = t * (0.35 + (idx % 2) * 0.08); });
 
     // Proximity-based automatic elevator door opening (zero clipping with closed elevator doors!)
     updateSlidingDoor("robot1", agv1.position.z < -13.5 && agv1.position.x < 0.2, dt);
