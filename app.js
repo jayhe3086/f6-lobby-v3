@@ -29,9 +29,9 @@
   scene.background = new THREE.Color(bgHex);
   if (!isGuideMode) scene.fog = new THREE.FogExp2(0x131d2d, 0.0042);
 
-  const initFov = parseFloat(urlParams.get("fov")) || 46;
+  const initFov = parseFloat(urlParams.get("fov")) || 48;
   const camera = new THREE.PerspectiveCamera(initFov, window.innerWidth / window.innerHeight, 0.1, 450);
-  camera.position.set(2.2, 23.5, 25.8);
+  camera.position.set(0.0, 42.0, 44.0);
 
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance", preserveDrawingBuffer: true });
   renderer.setSize(window.innerWidth, window.innerHeight);
@@ -65,7 +65,7 @@
   controls.maxPolarAngle = Math.PI / 2 - 0.015;
   controls.minDistance = 2.0;
   controls.maxDistance = 145;
-  controls.target.set(1.6, 0.8, -8.0);
+  controls.target.set(0.0, 0.5, -12.0);
   controls.update();
 
   // Lighting
@@ -100,12 +100,13 @@
 
   const exteriorWholeGroup = new THREE.Group();
   const groundCoreGroup = new THREE.Group();
+  const wingInteriorsGroup = new THREE.Group();
   const ceilingGroup = new THREE.Group();
   const dimsExteriorGroup = new THREE.Group();
   const dimsInteriorGroup = new THREE.Group();
   const winterGroup = new THREE.Group();
   const animGroup = new THREE.Group();
-  scene.add(groundCoreGroup, exteriorWholeGroup, ceilingGroup, dimsExteriorGroup, dimsInteriorGroup, winterGroup, animGroup);
+  scene.add(groundCoreGroup, wingInteriorsGroup, exteriorWholeGroup, ceilingGroup, dimsExteriorGroup, dimsInteriorGroup, winterGroup, animGroup);
 
   // Real Purchasable PBR Textures Loader (scraped from Dongpeng IW, Fujian G654, Lienchy/Foshan 304 & Gunmetal, Nanjing Yuhuashi, Sika PurCem)
   const texLoader = new THREE.TextureLoader();
@@ -165,8 +166,8 @@
     return { tex, canvas: c, ctx };
   }
 
-  function makeTextSprite(text, bgColor, textColor, borderColor, fontSize) {
-    const { tex } = makeCanvasTex(512, 112, (ctx, w, h) => {
+  function makeTextSprite(text, bgColor, textColor, borderColor, fontSize, depthTest = false, canvasW = 512) {
+    const { tex } = makeCanvasTex(canvasW, 112, (ctx, w, h) => {
       ctx.clearRect(0, 0, w, h);
       ctx.fillStyle = bgColor || "rgba(12, 20, 34, 0.9)";
       const r = 18;
@@ -182,8 +183,8 @@
       ctx.textAlign = "center"; ctx.textBaseline = "middle";
       ctx.fillText(text, w / 2, h / 2 + 2);
     });
-    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false }));
-    sp.renderOrder = 999;
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest }));
+    if (!depthTest) sp.renderOrder = 999;
     return sp;
   }
 
@@ -571,28 +572,79 @@
     pg.position.set(x, y, z); parent.add(pg);
   }
 
-  // ---------- 5. LEFT WING: ★ SEMI-OPEN CURTAIN-WALL SECURITY + ★ TECH-ECO GREEN ISLAND + WAVE TV & F6 NORTH WALL ----------
-  // West End Wall (Travertine + Gunmetal Louvers + Linear Wash, NO messy plant wall!)
+  // ---------- 5. V4 LEFT WING: TRANSLUCENT BRONZE-GLASS SLATTED TV PARTITION + LANGDI 2009–2026 VIP LOUNGE + MICRO WATER FEATURE + LOW RADIATOR ----------
+  // West End Wall (Symmetric position X=-10.8: Roman Travertine + Recessed Backlit Sock Product Display Showcase!)
   addBox(groundCoreGroup, 0.25, colH, 9.0, -10.8, colH / 2, -4.5, matTravertineVeined);
-  for (let lz = -5.0; lz >= -7.4; lz -= 0.18) {
-    addBox(groundCoreGroup, 0.14, 4.3, 0.06, -10.62, 2.15, lz, matGunmetal);
+  // Recessed illuminated product display cabinet on West Wall (Z=-3.2..-6.4)
+  addBox(groundCoreGroup, 0.24, 2.55, 3.0, -10.60, 2.15, -4.8, new THREE.MeshStandardMaterial({ color: 0x2c2620, roughness: 0.55 }));
+  addBox(groundCoreGroup, 0.06, 2.38, 2.84, -10.64, 2.15, -4.8, new THREE.MeshBasicMaterial({ color: 0xffe8c2 }), false);
+  for (let sy of [1.42, 2.05, 2.68]) {
+    addBox(groundCoreGroup, 0.28, 0.05, 2.86, -10.56, sy, -4.8, matTravertineVeined);
+    for (let sz = -3.75; sz >= -5.85; sz -= 0.70) {
+      // Stylized Langdi athletic sock display stand
+      addBox(groundCoreGroup, 0.14, 0.34, 0.10, -10.52, sy + 0.19, sz, (Math.abs(sz) > 4.6 ? matDarkCharcoal : matWhiteWall));
+      addBox(groundCoreGroup, 0.16, 0.08, 0.22, -10.52, sy + 0.07, sz + 0.04, matGunmetal);
+    }
   }
-  addBox(groundCoreGroup, 0.05, 4.2, 0.05, -10.64, 2.15, -4.82, matLedWarm, false);
-  addBox(groundCoreGroup, 0.05, 4.2, 0.05, -10.64, 2.15, -7.58, matLedWarm, false);
+  addBox(groundCoreGroup, 0.05, 4.2, 0.05, -10.64, 2.15, -3.12, matLedWarm, false);
+  addBox(groundCoreGroup, 0.05, 4.2, 0.05, -10.64, 2.15, -6.48, matLedWarm, false);
 
-  // North-Left Unified Feature Wall (Wave Culture + 98" TV + F6 Travertine Wall)
-  addBox(groundCoreGroup, 5.0, 4.4, 0.26, -8.25, 2.2, -8.85, matWhiteWall);
-  const waveMat = new THREE.MeshStandardMaterial({ color: 0xf4f2ec, roughness: 0.42, metalness: 0.05 });
-  for (let i = 0; i < 18; i++) {
-    const t = i / 17;
-    const wx = -10.4 + t * 4.5;
-    const wh = 0.68 + 0.36 * Math.sin(t * Math.PI * 1.7 + 0.3);
-    const wd = 0.32 + 0.14 * Math.cos(t * Math.PI * 2.0);
-    addBox(groundCoreGroup, 0.28, wh, wd, wx, wh / 2, -8.64 + wd / 2, waveMat);
+  // North-Left Feature Wall (X=-10.6..-5.7, Z=-8.85): 浪迪袜业 2009-2026 创业历程 Backlit Travertine Wall!
+  addBox(groundCoreGroup, 5.1, 4.4, 0.26, -8.25, 2.2, -8.85, matTravertineVeined);
+  addBox(groundCoreGroup, 4.9, 0.06, 0.10, -8.25, 4.22, -8.66, matLedWarm, false);
+  addBox(groundCoreGroup, 4.7, 0.05, 0.08, -8.25, 1.35, -8.66, matLedWarm, false);
+  const langdiWallTex = makeCanvasTex(1024, 480, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#3c3127";
+    ctx.font = '800 54px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = "center";
+    ctx.fillText("浪迪袜业 · 2009–2026 创业历程", w / 2, 118);
+    ctx.strokeStyle = "#d9a452"; ctx.lineWidth = 5;
+    ctx.beginPath(); ctx.moveTo(110, 236); ctx.lineTo(w - 110, 236); ctx.stroke();
+    const pts = [[220, "2009", "创业启航"], [512, "2016", "智造升级"], [804, "2026", "F6 智造总部"]];
+    pts.forEach(([x, yr, sub]) => {
+      ctx.fillStyle = "#fff8e8"; ctx.beginPath(); ctx.arc(x, 236, 14, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#b8863b"; ctx.lineWidth = 5; ctx.stroke();
+      ctx.fillStyle = "#2f2720"; ctx.font = '800 42px "Microsoft YaHei", sans-serif'; ctx.fillText(yr, x, 310);
+      ctx.fillStyle = "#52463a"; ctx.font = '700 30px "Microsoft YaHei", sans-serif'; ctx.fillText(sub, x, 362);
+    });
+  }).tex;
+  const langdiWallPlane = new THREE.Mesh(new THREE.PlaneGeometry(4.6, 2.15), new THREE.MeshBasicMaterial({ map: langdiWallTex, transparent: true }));
+  langdiWallPlane.position.set(-8.25, 2.55, -8.68);
+  groundCoreGroup.add(langdiWallPlane);
+
+  // F6 Logo Pier beside 3.6m Portal (X=-4.75, Z=-8.82)
+  addBox(groundCoreGroup, 2.15, 4.4, 0.28, -4.75, 2.2, -8.82, matTravertineVeined);
+  for (let lx = -5.75; lx <= -5.25; lx += 0.14) addBox(groundCoreGroup, 0.05, 4.35, 0.16, lx, 2.18, -8.64, matGunmetal);
+  const logoWallTex = makeCanvasTex(512, 256, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h); ctx.shadowColor = "rgba(255, 224, 150, 0.95)"; ctx.shadowBlur = 20;
+    ctx.fillStyle = "#1f2937"; ctx.font = '800 116px "Microsoft YaHei", sans-serif'; ctx.textAlign = "center";
+    ctx.fillText("F6", w / 2, 126); ctx.strokeStyle = "#fff5d6"; ctx.lineWidth = 3; ctx.strokeText("F6", w / 2, 126);
+    ctx.shadowBlur = 6; ctx.font = '700 28px "Microsoft YaHei", sans-serif'; ctx.fillStyle = "#263244";
+    ctx.fillText("东北袜业 · 智慧制造总部", w / 2, 198);
+  }).tex;
+  const logoWallPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.05), new THREE.MeshBasicMaterial({ map: logoWallTex, transparent: true }));
+  logoWallPlane.position.set(-4.52, 2.75, -8.64); groundCoreGroup.add(logoWallPlane);
+
+  // ★ V4 FREESTANDING TRANSLUCENT BRONZE-GLASS + GUNMETAL SLATTED PARTITION HOLDING 98" TECH TV!
+  // Placed at X=-4.95, Z=-1.65..-6.35 (leaves open sunlit sightline at Z=0..-1.65 AND wide VIP lounge doorway at Z=-6.35..-8.8!)
+  const matBronzeGlass = new THREE.MeshPhysicalMaterial({
+    color: 0x7a5430, transparent: true, opacity: 0.44, roughness: 0.10, metalness: 0.28, side: THREE.DoubleSide
+  });
+  const partX = -4.95, partZ0 = -1.65, partZ1 = -6.35, partLen = partZ0 - partZ1, partZMid = (partZ0 + partZ1) / 2;
+  addBox(groundCoreGroup, 0.12, 0.12, partLen + 0.1, partX, 0.06, partZMid, matGunmetal);
+  addBox(groundCoreGroup, 0.12, 0.12, partLen + 0.1, partX, 3.85, partZMid, matGunmetal);
+  addBox(groundCoreGroup, 0.04, 3.74, partLen, partX, 1.96, partZMid, matBronzeGlass, false);
+  // Rhythmic dark gunmetal vertical open slats flanking the 98" TV
+  for (let sz = partZ0; sz >= partZ1; sz -= 0.17) {
+    if (sz < -2.65 && sz > -5.35) continue; // Keep center TV glass bay clear
+    addBox(groundCoreGroup, 0.09, 3.74, 0.045, partX, 1.96, sz, matGunmetal);
   }
-  addBox(groundCoreGroup, 4.8, 0.06, 0.10, -8.2, 4.22, -8.66, matLedWarm, false);
-  addBox(groundCoreGroup, 4.6, 0.05, 0.08, -8.2, 1.00, -8.40, matLedWarm, false);
+  addBox(groundCoreGroup, 0.12, 3.78, 0.08, partX, 1.96, partZ0, matGunmetal);
+  addBox(groundCoreGroup, 0.12, 3.78, 0.08, partX, 1.96, partZ1, matGunmetal);
+  addBox(groundCoreGroup, 0.06, 0.04, partLen, partX + 0.05, 0.03, partZMid, matLedWarm, false);
 
+  // Live Animated 98" Smart Factory Command TV mounted on the Lobby-Facing East side of the Bronze Glass Partition!
   const tvCanvasObj = makeCanvasTex(768, 432, () => {});
   function redrawTV(timeSec) {
     const { ctx, canvas } = tvCanvasObj;
@@ -600,10 +652,10 @@
     ctx.fillStyle = "#0b192c"; ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 4; ctx.strokeRect(8, 8, w - 16, h - 16);
     ctx.fillStyle = "#67e8f9"; ctx.font = 'bold 26px "Microsoft YaHei", sans-serif'; ctx.textAlign = "left";
-    ctx.fillText("F6 智慧工厂实时指挥中心 · 东北袜业园区", 28, 46);
+    ctx.fillText("浪迪袜业 F6 智慧工厂实时指挥中心", 28, 46);
     ctx.fillStyle = "#94a3b8"; ctx.font = '18px "Microsoft YaHei", sans-serif'; ctx.textAlign = "right";
-    ctx.fillText("AGV 在线调度中 ● LIVE", w - 28, 46);
-    const kpis = [["在运行智能袜机", "4,028 台"], ["今日产出", "386,400 双"], ["AGV 搬运任务", "142 单/h"], ["电梯联控状态", "4/4 正常"]];
+    ctx.fillText("智能仓 AGV 调度中 ● LIVE", w - 28, 46);
+    const kpis = [["在运行智能袜机", "4,028 台"], ["今日产出", "386,400 双"], ["智能仓 AGV", "142 单/h"], ["大厅供暖环路", "22.5°C 正常"]];
     kpis.forEach((k, idx) => {
       const bx = 28 + idx * 182;
       ctx.fillStyle = "rgba(30, 58, 95, 0.72)"; ctx.fillRect(bx, 68, 168, 78);
@@ -626,70 +678,49 @@
     tvCanvasObj.tex.needsUpdate = true;
   }
   redrawTV(0);
-  addBox(groundCoreGroup, 2.68, 1.54, 0.10, -8.2, 2.55, -8.56, matGunmetal);
-  const tvScreen = new THREE.Mesh(new THREE.PlaneGeometry(2.56, 1.44), new THREE.MeshBasicMaterial({ map: tvCanvasObj.tex }));
-  tvScreen.position.set(-8.2, 2.55, -8.50); groundCoreGroup.add(tvScreen);
+  addBox(groundCoreGroup, 0.10, 1.48, 2.54, partX + 0.08, 2.15, partZMid, matGunmetal);
+  const tvScreen = new THREE.Mesh(new THREE.PlaneGeometry(2.44, 1.38), new THREE.MeshBasicMaterial({ map: tvCanvasObj.tex }));
+  tvScreen.position.set(partX + 0.14, 2.15, partZMid); tvScreen.rotation.y = Math.PI / 2;
+  groundCoreGroup.add(tvScreen);
 
-  addBox(groundCoreGroup, 2.15, 4.4, 0.28, -4.75, 2.2, -8.82, matTravertineVeined);
-  for (let lx = -5.75; lx <= -5.25; lx += 0.14) addBox(groundCoreGroup, 0.05, 4.35, 0.16, lx, 2.18, -8.64, matGunmetal);
-  const logoWallTex = makeCanvasTex(512, 256, (ctx, w, h) => {
-    ctx.clearRect(0, 0, w, h); ctx.shadowColor = "rgba(255, 224, 150, 0.95)"; ctx.shadowBlur = 20;
-    ctx.fillStyle = "#1f2937"; ctx.font = '800 116px "Microsoft YaHei", sans-serif'; ctx.textAlign = "center";
-    ctx.fillText("F6", w / 2, 126); ctx.strokeStyle = "#fff5d6"; ctx.lineWidth = 3; ctx.strokeText("F6", w / 2, 126);
-    ctx.shadowBlur = 6; ctx.font = '700 28px "Microsoft YaHei", sans-serif'; ctx.fillStyle = "#263244";
-    ctx.fillText("东北袜业 · 智慧制造总部", w / 2, 198);
-  }).tex;
-  const logoWallPlane = new THREE.Mesh(new THREE.PlaneGeometry(2.1, 1.05), new THREE.MeshBasicMaterial({ map: logoWallTex, transparent: true }));
-  logoWallPlane.position.set(-4.52, 2.75, -8.64); groundCoreGroup.add(logoWallPlane);
+  // ★ V4 SEMI-PRIVATE VIP LOUNGE SEATING (Curved Light-Grey Sofa + Travertine Coffee Table + Soft Rug)
+  const matSofa = new THREE.MeshStandardMaterial({ color: 0xd8dadf, roughness: 0.85 });
+  const matRug  = new THREE.MeshStandardMaterial({ color: 0xc8c3ba, roughness: 0.95 });
+  addBox(groundCoreGroup, 3.6, 0.02, 2.8, -7.8, 0.022, -6.35, matRug, false);
+  // L-shaped luxury sofa facing east/south
+  addBox(groundCoreGroup, 2.75, 0.42, 0.92, -7.75, 0.22, -7.25, matSofa);
+  addBox(groundCoreGroup, 2.75, 0.42, 0.22, -7.75, 0.62, -7.60, matSofa);
+  addBox(groundCoreGroup, 0.92, 0.42, 1.65, -8.85, 0.22, -6.25, matSofa);
+  addBox(groundCoreGroup, 0.22, 0.42, 1.65, -9.20, 0.62, -6.25, matSofa);
+  // Low travertine coffee table
+  addBox(groundCoreGroup, 1.28, 0.34, 0.88, -7.45, 0.19, -5.85, matTravertineVeined);
 
-  // ★ V3 ITEM 4: TECH-ECO GREEN LANDSCAPE ISLAND (REPLACING OLD RECEPTION DESK!)
-  // Sleek oval/pill floating travertine + brushed silver plinth with warm recessed bottom halo, white gravel & cobblestones, sculptural green trees & glowing slim glass smart kiosk!
-  const ecoX = -6.7, ecoZ = -6.4;
-  const ecoBase = new THREE.Mesh(new THREE.CylinderGeometry(1.75, 1.65, 0.36, 32), matTravertineVeined);
-  ecoBase.scale.set(1.38, 1.0, 0.62); ecoBase.position.set(ecoX, 0.22, ecoZ); ecoBase.castShadow = true; groundCoreGroup.add(ecoBase);
-  const ecoTrim = new THREE.Mesh(new THREE.CylinderGeometry(1.78, 1.78, 0.06, 32), matBrushedSilver);
-  ecoTrim.scale.set(1.38, 1.0, 0.62); ecoTrim.position.set(ecoX, 0.40, ecoZ); groundCoreGroup.add(ecoTrim);
-  const ecoHalo = new THREE.Mesh(new THREE.CylinderGeometry(1.62, 1.62, 0.04, 32), matLedWarm);
-  ecoHalo.scale.set(1.38, 1.0, 0.62); ecoHalo.position.set(ecoX, 0.04, ecoZ); groundCoreGroup.add(ecoHalo);
-  const ecoPebble = new THREE.Mesh(new THREE.CylinderGeometry(1.68, 1.68, 0.05, 32), matPebbleWhite);
-  ecoPebble.scale.set(1.36, 1.0, 0.60); ecoPebble.position.set(ecoX, 0.42, ecoZ); groundCoreGroup.add(ecoPebble);
-  // Sculptural tech-eco architectural green trees + cobblestones inside the green island
-  addMinimalPotPlant(groundCoreGroup, ecoX - 1.25, ecoZ - 0.1, 1.15);
-  addMinimalPotPlant(groundCoreGroup, ecoX + 0.15, ecoZ - 0.25, 0.92);
-  addLowClusterPlant(groundCoreGroup, ecoX - 0.55, 0.42, ecoZ + 0.35, 0.95);
-  addLowClusterPlant(groundCoreGroup, ecoX + 0.85, 0.42, ecoZ + 0.25, 0.80);
-  for (let [rx, rz, rs] of [[-0.9, 0.35, 0.22], [-0.2, 0.45, 0.16], [0.55, 0.40, 0.24], [1.1, 0.10, 0.18]]) {
-    const st = new THREE.Mesh(new THREE.DodecahedronGeometry(rs, 1), rs > 0.2 ? matStoneGrey : matStoneLight);
-    st.scale.set(1.3, 0.58, 1.0); st.position.set(ecoX + rx, 0.48, ecoZ + rz); groundCoreGroup.add(st);
-  }
-  // Sleek slim glowing transparent tech-eco digital info totem integrated on right edge of island
-  addBox(groundCoreGroup, 0.56, 1.52, 0.10, ecoX + 1.48, 1.15, ecoZ + 0.08, matGunmetal);
-  addBox(groundCoreGroup, 0.46, 1.10, 0.12, ecoX + 1.48, 1.22, ecoZ + 0.08, new THREE.MeshBasicMaterial({ color: 0x164e63 }), false);
-  addBox(groundCoreGroup, 0.48, 0.03, 0.13, ecoX + 1.48, 1.78, ecoZ + 0.08, matLedCyan, false);
+  // ★ V4 INDOOR MICRO WATER FEATURE + BONSAI & WHITE PEBBLES (Next to Left South Curtain Wall!)
+  const wfX = -8.35, wfZ = -1.75;
+  addBox(groundCoreGroup, 3.5, 0.06, 1.95, wfX, 0.04, wfZ, matPebbleWhite, false);
+  addBox(groundCoreGroup, 2.65, 0.28, 1.25, wfX + 0.12, 0.16, wfZ, matDarkCharcoal);
+  const waterMat = new THREE.MeshPhysicalMaterial({ color: 0x3a6a7a, transparent: true, opacity: 0.72, roughness: 0.08, metalness: 0.22 });
+  const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.45, 1.05), waterMat);
+  waterMesh.rotation.x = -Math.PI / 2; waterMesh.position.set(wfX + 0.12, 0.31, wfZ);
+  groundCoreGroup.add(waterMesh);
+  // Dark slate cascade stones & sculptural greenery
+  addBox(groundCoreGroup, 0.68, 0.26, 0.46, wfX - 0.65, 0.28, wfZ - 0.12, matGunmetal);
+  addBox(groundCoreGroup, 0.42, 0.18, 0.34, wfX - 0.55, 0.44, wfZ - 0.14, matDarkCharcoal);
+  addMinimalPotPlant(groundCoreGroup, -9.85, -1.85, 1.12);
+  addLowClusterPlant(groundCoreGroup, -6.85, 0.06, -1.75, 0.82);
+  addMinimalPotPlant(groundCoreGroup, -5.75, -0.85, 0.82); // Open sunlit corner greenery keeping full glass transparency!
 
-  // ★ V3 ITEM 3: SLIM SEMI-OPEN SECURITY & MAILROOM INTEGRATED WITH SOUTH GLASS CURTAIN WALL! (Only 1.65m deep, NO closed dark box!)
-  const secX = -7.8, secZ = -0.95, secW = 4.2, secD = 1.65;
-  // Low sleek L-shaped half-height travertine + gunmetal service counter facing north into open lobby (H = 1.05m)
-  addBox(groundCoreGroup, secW, 1.04, 0.55, secX, 0.52, secZ - secD / 2 + 0.28, matTravertineVeined);
-  addBox(groundCoreGroup, secW - 0.1, 0.04, 0.50, secX, 0.04, secZ - secD / 2 + 0.28, matLedWarm, false);
-  addBox(groundCoreGroup, 0.55, 1.04, secD, secX + secW / 2 - 0.28, 0.52, secZ, matTravertineVeined);
-  // Light slim semi-open glass & thin gunmetal privacy partition rising only to 1.65m (OPEN TOP — saves massive visual & floor space!)
-  addBox(groundCoreGroup, secW * 0.65, 0.60, 0.05, secX - 0.55, 1.35, secZ - secD / 2 + 0.28, matGlassClear, false);
-  addBox(groundCoreGroup, secW * 0.65, 0.04, 0.06, secX - 0.55, 1.65, secZ - secD / 2 + 0.28, matGunmetal, false);
-  // Slim west-side architectural gunmetal back panel (flush against west wall/curtain wall corner) holding the multi-screen CCTV display!
-  addBox(groundCoreGroup, 0.22, 2.8, 1.65, secX - secW / 2 + 0.11, 1.4, secZ, matGunmetal);
-  const cctvTex = makeCanvasTex(512, 256, (ctx, w, h) => {
-    ctx.fillStyle = "#081220"; ctx.fillRect(0, 0, w, h);
-    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
-      ctx.fillStyle = (r + c) % 2 === 0 ? "#163554" : "#122b44";
-      ctx.fillRect(10 + c * 124, 12 + r * 118, 114, 106);
-      ctx.strokeStyle = "#38d2dc"; ctx.lineWidth = 2; ctx.strokeRect(10 + c * 124, 12 + r * 118, 114, 106);
-      ctx.fillStyle = "#67e8f9"; ctx.font = "bold 14px sans-serif"; ctx.fillText(`CAM-0${r * 4 + c + 1}`, 18 + c * 124, 32 + r * 118);
+  // ★ V4 ZERO-FLOOR-SPACE CONTINUOUS LOW LOUVERED CONVECTOR RADIATORS ALONG BOTH SOUTH CURTAIN WALLS! (20 sections per side)
+  function addLowConvectorRadiator(xStart, xEnd, zPos) {
+    const len = xEnd - xStart, cx = (xStart + xEnd) / 2;
+    addBox(groundCoreGroup, len, 0.38, 0.22, cx, 0.19, zPos, matDarkCharcoal);
+    addBox(groundCoreGroup, len + 0.04, 0.04, 0.25, cx, 0.39, zPos, matGunmetal);
+    for (let rx = xStart + 0.12; rx < xEnd - 0.08; rx += 0.24) {
+      addBox(groundCoreGroup, 0.04, 0.24, 0.04, rx, 0.20, zPos - 0.11, matGunmetal, false);
     }
-  }).tex;
-  const cctvScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.38, 0.72), new THREE.MeshBasicMaterial({ map: cctvTex }));
-  cctvScreen.position.set(secX - secW / 2 + 0.24, 1.65, secZ); cctvScreen.rotation.y = Math.PI / 2;
-  groundCoreGroup.add(cctvScreen);
+  }
+  addLowConvectorRadiator(-10.55, -3.95, -0.22); // West South Curtain Wall 20-section low convector!
+  addLowConvectorRadiator(  3.95,  7.60, -0.22); // East South Curtain Wall low convector!
 
   // ---------- 6. ★ V3 ITEM 7: SOFT DIVIDER — KEEP 45cm SOLID BASE, REMOVE TALL FENCE, FILL WITH WHITE PEBBLES + VARIED COBBLESTONES! ----------
   const divX = -1.0;
@@ -797,11 +828,71 @@
   brandWallPlane.position.set(7.2, 2.75, -8.68);
   groundCoreGroup.add(brandWallPlane);
 
-  // Far-Right Perforated Silver Louver Screen + Neat A1 Pallets
-  for (let lx = 4.6; lx <= 10.2; lx += 0.55) addBox(groundCoreGroup, 0.12, 4.8, 0.30, lx, 2.4, -0.42, matBrushedSilver);
-  for (let px of [6.3, 7.9, 9.4]) for (let pz of [-2.4, -4.6]) {
-    addBox(groundCoreGroup, 1.15, 0.14, 1.15, px, 0.07, pz, matWoodPallet);
-    addBox(groundCoreGroup, 1.08, 1.15, 1.08, px, 0.72, pz, matCarton);
+  // ★ V4 RIGHT-SOUTH CORNER: CURVED SEMI-ARC TRANSPARENT GLASS SECURITY & MAILROOM POD + 18-FIN VERTICAL RADIATOR + A1 PALLETS!
+  const podCx = 10.65, podCz = -0.15, podR = 2.88;
+  // Curved clear architectural glass enclosure (quarter-arc from East Wall Z=-3.03 to South Curtain Wall X=7.77)
+  const podGlass = new THREE.Mesh(
+    new THREE.CylinderGeometry(podR, podR, 3.82, 36, 1, true, Math.PI, Math.PI / 2),
+    matGlassClear
+  );
+  podGlass.position.set(podCx, 1.91, podCz);
+  groundCoreGroup.add(podGlass);
+  // Curved brushed-silver/gunmetal top & bottom arc rings + slim mullions
+  for (let ry of [0.04, 3.84]) {
+    const arcRing = new THREE.Mesh(
+      new THREE.CylinderGeometry(podR + 0.03, podR + 0.03, 0.08, 36, 1, true, Math.PI, Math.PI / 2),
+      matGunmetal
+    );
+    arcRing.position.set(podCx, ry, podCz);
+    groundCoreGroup.add(arcRing);
+  }
+  for (let ang of [Math.PI, Math.PI * 1.18, Math.PI * 1.35, Math.PI * 1.5]) {
+    const mx = podCx + Math.sin(ang) * podR, mz = podCz + Math.cos(ang) * podR;
+    addBox(groundCoreGroup, 0.06, 3.84, 0.06, mx, 1.92, mz, matGunmetal);
+  }
+  // Curved floating Roman Travertine parcel & reception counter hugging the inner arc
+  const podCounter = new THREE.Mesh(
+    new THREE.CylinderGeometry(podR - 0.05, podR - 0.05, 1.02, 32, 1, true, Math.PI + 0.06, Math.PI / 2 - 0.12),
+    matTravertineVeined
+  );
+  podCounter.position.set(podCx, 0.51, podCz); groundCoreGroup.add(podCounter);
+  const podCounterCap = new THREE.Mesh(
+    new THREE.RingGeometry(podR - 0.62, podR - 0.04, 32, 1, Math.PI / 2, Math.PI / 2),
+    matTravertineVeined
+  );
+  podCounterCap.rotation.x = -Math.PI / 2; podCounterCap.position.set(podCx, 1.03, podCz); groundCoreGroup.add(podCounterCap);
+  const podLedArc = new THREE.Mesh(
+    new THREE.CylinderGeometry(podR - 0.03, podR - 0.03, 0.04, 32, 1, true, Math.PI + 0.06, Math.PI / 2 - 0.12),
+    matLedWarm
+  );
+  podLedArc.position.set(podCx, 0.06, podCz); groundCoreGroup.add(podLedArc);
+  // Small express parcels on curved counter + 8-screen CCTV display flush on East wall inside pod
+  addBox(groundCoreGroup, 0.36, 0.24, 0.28, 8.65, 1.15, -1.75, matCarton);
+  addBox(groundCoreGroup, 0.28, 0.18, 0.24, 9.20, 1.12, -2.35, matCarton);
+  const cctvTex = makeCanvasTex(512, 256, (ctx, w, h) => {
+    ctx.fillStyle = "#081220"; ctx.fillRect(0, 0, w, h);
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 4; c++) {
+      ctx.fillStyle = (r + c) % 2 === 0 ? "#163554" : "#122b44";
+      ctx.fillRect(10 + c * 124, 12 + r * 118, 114, 106);
+      ctx.strokeStyle = "#38d2dc"; ctx.lineWidth = 2; ctx.strokeRect(10 + c * 124, 12 + r * 118, 114, 106);
+      ctx.fillStyle = "#67e8f9"; ctx.font = "bold 14px sans-serif"; ctx.fillText(`CAM-0${r * 4 + c + 1}`, 18 + c * 124, 32 + r * 118);
+    }
+  }).tex;
+  addBox(groundCoreGroup, 0.08, 0.96, 1.68, 10.60, 1.95, -1.60, matGunmetal);
+  const cctvScreen = new THREE.Mesh(new THREE.PlaneGeometry(1.56, 0.84), new THREE.MeshBasicMaterial({ map: cctvTex }));
+  cctvScreen.position.set(10.54, 1.95, -1.60); cctvScreen.rotation.y = -Math.PI / 2;
+  groundCoreGroup.add(cctvScreen);
+
+  // ★ V4 1.8m ULTRA-SLIM 18-FIN DARK GUNMETAL VERTICAL ARCHITECTURAL RADIATOR FLUSH ON EAST WALL (X=+10.62, Z=-4.35)!
+  addBox(groundCoreGroup, 0.07, 1.82, 1.15, 10.62, 1.15, -4.35, matDarkCharcoal);
+  for (let fz = -3.84; fz >= -4.86; fz -= 0.06) {
+    addBox(groundCoreGroup, 0.085, 1.78, 0.025, 10.61, 1.15, fz, matGunmetal);
+  }
+
+  // Neat A1 Staging Pallets (clear of the curved security pod!)
+  for (let px of [5.35, 6.85, 8.35]) {
+    addBox(groundCoreGroup, 1.12, 0.14, 1.12, px, 0.07, -5.85, matWoodPallet);
+    addBox(groundCoreGroup, 1.05, 1.12, 1.05, px, 0.70, -5.85, matCarton);
   }
 
   // ---------- 8. ELEVATOR PORTAL & 4 FACING ELEVATORS + ★ V3 ITEM 6 PRODUCTION SAFETY SIGNAGE! ----------
@@ -981,7 +1072,176 @@
   for (let rx of [-7.2, -3.6, 0, 3.6, 7.2]) addBox(exteriorWholeGroup, 0.35, 0.45, 3.6, rx, 9.2, 1.8, matConcrete);
   exteriorWholeGroup.visible = false;
 
-  // ---------- 11. DOUBLE THERMAL AIRLOCK WINTER OVERLAY ----------
+  // ---------- 10B. V4 FULL-FLOOR EAST SMART WAREHOUSE (~770㎡) & WEST DYEING WORKSHOP + HEATING PLANT (80.43m × 27.0m) ----------
+  const matRedCol = new THREE.MeshStandardMaterial({ color: 0xb9383c, roughness: 0.45, metalness: 0.12 });
+  const matRackSteel = new THREE.MeshStandardMaterial({ color: 0x333c48, roughness: 0.45, metalness: 0.55 });
+  const matBlueTote = new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.5 });
+  const matHoodSteel = new THREE.MeshStandardMaterial({ color: 0x8a94a2, roughness: 0.38, metalness: 0.65 });
+
+  // === EAST WING SMART WAREHOUSE (X = +10.8 .. +40.2, Z = 0 .. -27.0) ===
+  addBox(wingInteriorsGroup, 29.4, DROP_H, 27.0, 25.5, -DROP_H / 2, -13.5, matConcrete, false);
+  const whFloorTex = makeCanvasTex(1470, 1350, (ctx, w, h) => {
+    const wx = (x) => ((x - 10.8) / 29.4) * w;
+    const wz = (z) => ((z + 27.0) / 27.0) * h; // z=-27 -> 0(top/north), z=0 -> h(bottom/south)
+    // Main dead-matte Cement Grey RAL 7037
+    ctx.fillStyle = "#9da3aa"; ctx.fillRect(0, 0, w, h);
+    // North Equipment/Pump Room & Fire Tank floor
+    ctx.fillStyle = "#8a9098"; ctx.fillRect(wx(10.8), wz(-27.0), wx(40.2) - wx(10.8), wz(-22.2) - wz(-27.0));
+    // Dark Graphite Cement Grey RAL 7012 Main Ring & Central Spine
+    ctx.fillStyle = "#646b73";
+    ctx.fillRect(wx(14.5), wz(-22.0), wx(38.2) - wx(14.5), wz(-20.0) - wz(-22.0)); // North trunk
+    ctx.fillRect(wx(14.5), wz(-6.2),  wx(38.2) - wx(14.5), wz(-4.4) - wz(-6.2));   // South trunk
+    ctx.fillRect(wx(14.5), wz(-22.0), wx(16.6) - wx(14.5), wz(-4.4) - wz(-22.0));  // West trunk
+    ctx.fillRect(wx(25.3), wz(-22.0), wx(27.4) - wx(25.3), wz(-4.4) - wz(-22.0));  // Center N-S spine
+    ctx.fillRect(wx(36.2), wz(-22.0), wx(38.2) - wx(36.2), wz(-4.4) - wz(-22.0));  // East trunk
+    // Safety Yellow 100mm Borders (RAL 1003)
+    ctx.strokeStyle = "#eab308"; ctx.lineWidth = 8;
+    ctx.strokeRect(wx(14.5), wz(-22.0), wx(38.2) - wx(14.5), wz(-4.4) - wz(-22.0));
+    // 8 Rack Zone Pads (Light Cement Grey RAL 7038) + White Markers
+    ctx.fillStyle = "#bec3c8";
+    const rackRows = [[-19.4, -16.8], [-15.8, -13.2], [-12.2, -9.6], [-8.6, -6.5]];
+    const rackCols = [[17.1, 24.8], [27.9, 35.6]];
+    for (let [z0, z1] of rackRows) for (let [x0, x1] of rackCols) {
+      ctx.fillRect(wx(x0), wz(z0), wx(x1) - wx(x0), wz(z1) - wz(z0));
+      ctx.strokeStyle = "#f1f5f9"; ctx.lineWidth = 4;
+      ctx.strokeRect(wx(x0), wz(z0), wx(x1) - wx(x0), wz(z1) - wz(z0));
+    }
+    // West Docking Bays B1-B3 (Cyan-Grey + #14B8A6 dashed border)
+    ctx.fillStyle = "#95b2b6"; ctx.strokeStyle = "#14b8a6"; ctx.lineWidth = 5; ctx.setLineDash([14, 10]);
+    for (let bz of [-18.5, -13.5, -8.5]) {
+      ctx.fillRect(wx(11.4), wz(bz - 1.6), wx(14.0) - wx(11.4), wz(bz + 1.6) - wz(bz - 1.6));
+      ctx.strokeRect(wx(11.4), wz(bz - 1.6), wx(14.0) - wx(11.4), wz(bz + 1.6) - wz(bz - 1.6));
+    }
+    ctx.setLineDash([]);
+    // South Safe Pedestrian Lane (Deep Tech Slate-Blue RAL 5008 + White Lines + Zebra Crossings)
+    ctx.fillStyle = "#3a5068";
+    ctx.fillRect(wx(11.2), wz(-4.3), wx(38.5) - wx(11.2), wz(-3.3) - wz(-4.3));
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5;
+    ctx.strokeRect(wx(11.2), wz(-4.3), wx(38.5) - wx(11.2), wz(-3.3) - wz(-4.3));
+    ctx.fillStyle = "#ffffff";
+    for (let zx of [15.5, 26.3, 37.1]) {
+      for (let s = 0; s < 5; s++) ctx.fillRect(wx(zx - 0.55) + s * 10, wz(-4.2), 5, wz(-3.4) - wz(-4.2));
+    }
+    // South Sunlit Office/Tally Zone (20.925m x 3.475m Light Cement Grey RAL 7038)
+    ctx.fillStyle = "#c8cdd2";
+    ctx.fillRect(wx(11.2), wz(-3.2), wx(32.1) - wx(11.2), wz(-0.15) - wz(-3.2));
+    ctx.strokeStyle = "#64748b"; ctx.lineWidth = 4;
+    ctx.strokeRect(wx(11.2), wz(-3.2), wx(32.1) - wx(11.2), wz(-0.15) - wz(-3.2));
+    // Red/White Fire Keep-Clear Hatches
+    for (let [fx0, fz0, fx1, fz1] of [[15.0,-22.2,19.2,-20.6], [31.5,-22.2,35.5,-20.6], [38.2,-11.5,39.8,-7.5]]) {
+      ctx.fillStyle = "#dc2626"; ctx.fillRect(wx(fx0), wz(fz0), wx(fx1)-wx(fx0), wz(fz1)-wz(fz0));
+      ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5;
+      for (let d = -80; d < 260; d += 22) {
+        ctx.beginPath(); ctx.moveTo(wx(fx0)+d, wz(fz0)); ctx.lineTo(wx(fx0)+d-45, wz(fz1)); ctx.stroke();
+      }
+      ctx.strokeStyle = "#dc2626"; ctx.lineWidth = 4; ctx.strokeRect(wx(fx0), wz(fz0), wx(fx1)-wx(fx0), wz(fz1)-wz(fz0));
+    }
+    // AGV cyan chevrons along central spine
+    ctx.strokeStyle = "#22d3ee"; ctx.lineWidth = 6;
+    for (let az = -19; az <= -7; az += 3.0) {
+      const cx = wx(26.35), cy = wz(az);
+      ctx.beginPath(); ctx.moveTo(cx - 18, cy + 12); ctx.lineTo(cx, cy - 10); ctx.lineTo(cx + 18, cy + 12); ctx.stroke();
+    }
+  }).tex;
+  const whFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(29.4, 27.0),
+    new THREE.MeshStandardMaterial({ map: whFloorTex, bumpMap: realSikaBump, bumpScale: 0.012, roughness: 0.84, metalness: 0.03 })
+  );
+  whFloor.rotation.x = -Math.PI / 2; whFloor.position.set(25.5, 0.014, -13.5); whFloor.receiveShadow = true;
+  wingInteriorsGroup.add(whFloor);
+
+  // East Warehouse Perimeter Walls, North Pump/Fire Tank Rooms & South Curtain Wall with Red Columns
+  addBox(wingInteriorsGroup, 29.4, 5.2, 0.28, 25.5, 2.6, -27.0, matWhiteWall);
+  addBox(wingInteriorsGroup, 0.28, 5.2, 27.0, 40.2, 2.6, -13.5, matWhiteWall);
+  addBox(wingInteriorsGroup, 29.4, 5.2, 0.10, 25.5, 2.6, 0.0, matGlassClear, false);
+  // North equipment room partitions (Pump/Electrical + Fire Tank)
+  addBox(wingInteriorsGroup, 29.0, 4.6, 0.24, 25.5, 2.3, -22.2, matWhiteWall);
+  addBox(wingInteriorsGroup, 0.24, 4.6, 4.8, 23.0, 2.3, -24.6, matWhiteWall);
+  // Real-site South Red Columns + Interior 6S White/Grey/Hazard Columns
+  for (let cx of [18.0, 25.2, 32.4, 39.6]) {
+    addBox(wingInteriorsGroup, 0.72, 5.4, 0.72, cx, 2.7, 0.0, matRedCol);
+    for (let cz of [-9.0, -18.0]) {
+      addBox(wingInteriorsGroup, 0.70, 5.2, 0.70, cx, 2.6, cz, matWhiteWall);
+      addBox(wingInteriorsGroup, 0.72, 1.15, 0.72, cx, 0.58, cz, matGunmetal);
+      addBox(wingInteriorsGroup, 0.74, 0.16, 0.74, cx, 1.22, cz, new THREE.MeshStandardMaterial({ color: 0xeab308, roughness: 0.45 }));
+    }
+  }
+  // 8 Multi-Tier Automated Warehouse Shelving Racks (A1-A8) with Cartons & Blue Logistics Totes!
+  const whRackRows = [-18.1, -14.5, -10.9, -7.55];
+  const whRackCols = [20.95, 31.75];
+  whRackRows.forEach((rz, ri) => {
+    whRackCols.forEach((rx, ci) => {
+      const rw = 7.2, rd = 2.0, rh = 3.2;
+      // Vertical steel rack uprights
+      for (let ux of [-rw/2, 0, rw/2]) for (let uz of [-rd/2, rd/2]) {
+        addBox(wingInteriorsGroup, 0.08, rh, 0.08, rx + ux, rh / 2, rz + uz, matRackSteel);
+      }
+      // 3 stocked levels
+      for (let ly of [0.85, 1.75, 2.65]) {
+        addBox(wingInteriorsGroup, rw, 0.06, rd, rx, ly, rz, matRackSteel);
+        for (let bx = -rw/2 + 0.65; bx <= rw/2 - 0.65; bx += 1.35) {
+          addBox(wingInteriorsGroup, 1.05, 0.66, 0.85, rx + bx, ly + 0.36, rz - 0.48, (ly === 0.85 ? matBlueTote : matCarton));
+          addBox(wingInteriorsGroup, 1.05, 0.66, 0.85, rx + bx, ly + 0.36, rz + 0.48, (ly === 1.75 && ci === 1 ? matBlueTote : matCarton));
+        }
+      }
+      const tag = makeTextSprite(`A${ri * 2 + ci + 1}`, "rgba(15, 23, 42, 0.90)", "#f8fafc", "#38bdf8", 44, true, 256);
+      tag.scale.set(1.35, 0.56, 1); tag.position.set(rx, 3.65, rz); wingInteriorsGroup.add(tag);
+    });
+  });
+  // South Sunlit Warehouse Office/Tally Desks
+  for (let dx of [14.5, 18.5, 22.5, 26.5, 30.0]) {
+    addBox(wingInteriorsGroup, 1.65, 0.74, 0.78, dx, 0.37, -1.65, matWhiteWall);
+    addBox(wingInteriorsGroup, 0.56, 0.36, 0.05, dx, 0.96, -1.85, matDarkCharcoal);
+  }
+  const whHeaderBadge = makeTextSprite("东侧智能仓 (~770㎡) · 哑光水泥灰 RAL7037 6S目视化", "rgba(15, 23, 42, 0.92)", "#67e8f9", "#14b8a6", 30, true, 960);
+  whHeaderBadge.scale.set(10.8, 1.35, 1); whHeaderBadge.position.set(25.5, 5.4, -13.5); wingInteriorsGroup.add(whHeaderBadge);
+
+  // === WEST WING DYEING / SHAPING WORKSHOP & WHOLE-BUILDING HEATING PLANT (X = -40.2 .. -10.8, Z = 0 .. -27.0) ===
+  addBox(wingInteriorsGroup, 29.4, DROP_H, 27.0, -25.5, -DROP_H / 2, -13.5, matConcrete, false);
+  const westFloorTex = makeCanvasTex(1024, 940, (ctx, w, h) => {
+    const ux = (x) => ((x + 40.2) / 29.4) * w;
+    const uz = (z) => ((z + 27.0) / 27.0) * h;
+    ctx.fillStyle = "#9da3aa"; ctx.fillRect(0, 0, w, h); // Matte Cement Grey
+    // North 2.0m corridor + South-West 2.5m loading corridor
+    ctx.fillStyle = "#68707a";
+    ctx.fillRect(ux(-38.0), uz(-23.5), ux(-12.0) - ux(-38.0), uz(-21.2) - uz(-23.5));
+    ctx.fillRect(ux(-39.5), uz(-8.0),  ux(-16.0) - ux(-39.5), uz(-5.5) - uz(-8.0));
+    ctx.strokeStyle = "#eab308"; ctx.lineWidth = 7;
+    ctx.strokeRect(ux(-39.5), uz(-8.0), ux(-16.0) - ux(-39.5), uz(-5.5) - uz(-8.0));
+    // Highlighted Whole-Building Heating Plant pad (X=-23..-18, Z=-4.8..-0.5)
+    ctx.fillStyle = "#7c2d12"; ctx.fillRect(ux(-23.8), uz(-4.8), ux(-18.2) - ux(-23.8), uz(-0.5) - uz(-4.8));
+    ctx.strokeStyle = "#fb923c"; ctx.lineWidth = 6; ctx.strokeRect(ux(-23.8), uz(-4.8), ux(-18.2) - ux(-23.8), uz(-0.5) - uz(-4.8));
+  }).tex;
+  const westFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(29.4, 27.0),
+    new THREE.MeshStandardMaterial({ map: westFloorTex, bumpMap: realSikaBump, bumpScale: 0.012, roughness: 0.85 })
+  );
+  westFloor.rotation.x = -Math.PI / 2; westFloor.position.set(-25.5, 0.014, -13.5); westFloor.receiveShadow = true;
+  wingInteriorsGroup.add(westFloor);
+  addBox(wingInteriorsGroup, 29.4, 5.2, 0.28, -25.5, 2.6, -27.0, matWhiteWall);
+  addBox(wingInteriorsGroup, 0.28, 5.2, 27.0, -40.2, 2.6, -13.5, matWhiteWall);
+  addBox(wingInteriorsGroup, 29.4, 5.2, 0.10, -25.5, 2.6, 0.0, matGlassClear, false);
+  for (let cx of [-18.0, -25.2, -32.4, -39.6]) {
+    addBox(wingInteriorsGroup, 0.72, 5.4, 0.72, cx, 2.7, 0.0, matRedCol);
+    for (let cz of [-9.0, -18.0]) {
+      addBox(wingInteriorsGroup, 0.70, 5.2, 0.70, cx, 2.6, cz, matWhiteWall);
+      addBox(wingInteriorsGroup, 0.72, 1.15, 0.72, cx, 0.58, cz, matGunmetal);
+    }
+  }
+  // 3 Dyeing/Shaping Machine Lines with Stainless Overhead Exhaust Hoods!
+  for (let mx of [-33.5, -26.5, -19.5]) {
+    addBox(wingInteriorsGroup, 4.2, 1.45, 7.6, mx, 0.725, -14.5, matRackSteel);
+    addBox(wingInteriorsGroup, 4.6, 0.65, 8.2, mx, 3.65, -14.5, matHoodSteel); // Overhead exhaust hood
+  }
+  // South-West Dryers + Whole-Building Heating Plant Manifolds (~10m West of Lobby!)
+  for (let dx of [-33.0, -29.5, -26.0]) addBox(wingInteriorsGroup, 2.4, 2.2, 2.2, dx, 1.1, -2.6, matHoodSteel);
+  addBox(wingInteriorsGroup, 4.6, 2.4, 3.6, -21.0, 1.2, -2.6, new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.48, metalness: 0.35 }));
+  const heatPlantBadge = makeTextSprite("整栋楼供热机房 (距大厅仅10m · DN32独立并联源)", "rgba(154, 52, 18, 0.94)", "#fef08a", "#fb923c", 30, true, 920);
+  heatPlantBadge.scale.set(9.8, 1.28, 1); heatPlantBadge.position.set(-21.0, 4.2, -2.6); wingInteriorsGroup.add(heatPlantBadge);
+  const westBadge = makeTextSprite("西侧定型/染房车间 · 哑光水泥灰目视化通道", "rgba(15, 23, 42, 0.90)", "#e2e8f0", "#f59e0b", 30, true, 880);
+  westBadge.scale.set(9.2, 1.28, 1); westBadge.position.set(-28.0, 5.4, -14.5); wingInteriorsGroup.add(westBadge);
+
+  // ---------- 11. DOUBLE THERMAL AIRLOCK + V4 15–20 SECTION INDEPENDENT HEATING LOOP OVERLAY ----------
   const curtainSheetMat = new THREE.MeshBasicMaterial({ color: 0xff8c24, transparent: true, opacity: 0.34, side: THREE.DoubleSide, depthWrite: false });
   for (let zOff of [-0.15, -2.25]) {
     const c1 = new THREE.Mesh(new THREE.PlaneGeometry(3.8, 3.2), curtainSheetMat);
@@ -989,8 +1249,17 @@
     const c2 = new THREE.Mesh(new THREE.PlaneGeometry(1.9, 3.2), curtainSheetMat);
     c2.position.set(-2.48, 1.6, zOff); winterGroup.add(c2);
   }
-  const winterBadgeLock = makeTextSprite("🔥 东北双层互锁保温门斗 (外道+2.4m缓冲+内道)", "rgba(154, 52, 18, 0.94)", "#fef08a", "#fb923c", 26);
-  winterBadgeLock.scale.set(6.4, 1.3, 1); winterBadgeLock.position.set(0.0, 4.3, -1.2); winterGroup.add(winterBadgeLock);
+  // Glowing Independent DN32 Balanced Hot-Water Loop from West Heating Plant (-21.0) -> Lobby Low Convectors -> East Vertical Radiator!
+  const matHeatPipe = new THREE.MeshBasicMaterial({ color: 0xf97316 });
+  addBox(winterGroup, 31.6, 0.14, 0.14, -5.2, 0.44, -0.25, matHeatPipe, false); // Continuous thermal loop supply!
+  addBox(winterGroup, 0.14, 0.14, 4.2, 10.55, 0.44, -2.35, matHeatPipe, false); // Branch to East vertical radiator!
+  // Warm thermal rise plumes above both 20-section curtain-wall convectors & East 18-fin vertical radiator
+  const plumeMat = new THREE.MeshBasicMaterial({ color: 0xfb923c, transparent: true, opacity: 0.42, side: THREE.DoubleSide, depthWrite: false });
+  addBox(winterGroup, 6.5, 0.85, 0.16, -7.25, 0.82, -0.25, plumeMat, false);
+  addBox(winterGroup, 3.6, 0.85, 0.16,  5.78, 0.82, -0.25, plumeMat, false);
+  addBox(winterGroup, 0.16, 1.85, 1.20, 10.50, 1.15, -4.35, plumeMat, false);
+  const winterBadgeLock = makeTextSprite("双层互锁门斗 + DN32独立并联20柱供暖环路 (零抢热·零占地)", "rgba(154, 52, 18, 0.95)", "#fef08a", "#fb923c", 30, true, 1024);
+  winterBadgeLock.scale.set(9.2, 1.25, 1); winterBadgeLock.position.set(0.0, 4.45, -1.2); winterGroup.add(winterBadgeLock);
   winterGroup.visible = false;
 
   // ---------- 12. 3D DIMENSIONS ----------
@@ -1001,8 +1270,9 @@
     const tickMat = new THREE.MeshBasicMaterial({ color: colorHex });
     for (let pt of pts) { const m = new THREE.Mesh(tickGeo, tickMat); m.position.copy(pt); parent.add(m); }
     const mid = new THREE.Vector3().addVectors(pts[0], pts[1]).multiplyScalar(0.5);
-    const sp = makeTextSprite(label, "rgba(10, 18, 30, 0.9)", "#ffffff", "#" + colorHex.toString(16).padStart(6, "0"), 34);
-    sp.scale.set(spriteW, spriteW * 0.22, 1); sp.position.set(mid.x, mid.y + labelOffsetY, mid.z); parent.add(sp);
+    const cw = label.length > 14 ? 768 : 512;
+    const sp = makeTextSprite(label, "rgba(10, 18, 30, 0.9)", "#ffffff", "#" + colorHex.toString(16).padStart(6, "0"), 34, true, cw);
+    sp.scale.set(spriteW, spriteW * (112 / cw), 1); sp.position.set(mid.x, mid.y + labelOffsetY, mid.z); parent.add(sp);
   }
   addDimensionLine(dimsInteriorGroup, [-10.8, 0.2, 3.8], [10.8, 0.2, 3.8], "大厅总面宽 21.6m (3×7.2m)", 0x38d2dc, 0.65, 5.4);
   addDimensionLine(dimsInteriorGroup, [3.6, 0.2, 6.7], [16.6, -0.5, 6.7], "70cm重载顺墙缓坡 长13m (1:18.5)", 0xf59e0b, 0.85, 6.4);
@@ -1061,7 +1331,23 @@
 
   const agv1 = createAGVRobot(), agv2 = createAGVRobot(), manualCart = createManualPalletCart();
   const emp1 = createPerson(0x1e293b, 0x2563eb), emp2 = createPerson(0x334155, 0x0f766e);
+  const whAgv1 = createAGVRobot(), whAgv2 = createAGVRobot();
   animGroup.add(agv1, agv2, manualCart, emp1, emp2);
+  wingInteriorsGroup.add(whAgv1, whAgv2);
+  const pathWhRing1 = [
+    new THREE.Vector3(15.5, 0, -5.3),
+    new THREE.Vector3(26.35, 0, -5.3),
+    new THREE.Vector3(26.35, 0, -21.0),
+    new THREE.Vector3(15.5, 0, -21.0),
+    new THREE.Vector3(15.5, 0, -5.3)
+  ];
+  const pathWhRing2 = [
+    new THREE.Vector3(26.35, 0, -21.0),
+    new THREE.Vector3(37.2, 0, -21.0),
+    new THREE.Vector3(37.2, 0, -5.3),
+    new THREE.Vector3(26.35, 0, -5.3),
+    new THREE.Vector3(26.35, 0, -21.0)
+  ];
 
   // Collision-free trajectories: ALL 3 lanes smoothly converge inside the 3.6m portal (X=-1.60..+1.60) BEFORE Z=-8.4!
   const pathRobot1 = [
@@ -1098,15 +1384,17 @@
     new THREE.Vector3(4.1,  0, -12.35)
   ];
 
-  // ---------- 14. CAMERA PRESETS ----------
+  // ---------- 14. CAMERA PRESETS (V4 FULL-FLOOR 80.43m × 27.0m) ----------
   const CAM_PRESETS = {
-    cutaway:      { pos: [2.2, 23.5, 25.8],   target: [1.6, 0.8, -8.0],  building: false, ceiling: false, fov: 46 },
-    exterior:     { pos: [56.0, 36.0, 92.0],  target: [0, 23.0, -10.0],  building: true,  ceiling: true,  fov: 44 },
-    entrance:     { pos: [1.8, 2.9, 15.8],    target: [2.8, 1.8, 0.2],   building: true,  ceiling: true,  fov: 52 },
-    lobby_in:     { pos: [0.0, 2.25, -2.55],  target: [0.0, 1.95, -9.5], building: false, ceiling: true,  fov: 96 },
-    left_welcome: { pos: [0.3, 2.05, -3.25],  target: [-7.4, 1.75, -4.6], building: false, ceiling: true,  fov: 76 },
-    right_cargo:  { pos: [0.0, 2.1, -3.15],   target: [7.6, 2.1, -7.8],   building: false, ceiling: true,  fov: 72 },
-    elevators:    { pos: [0.0, 2.1, -7.6],    target: [0.0, 1.8, -15.5], building: false, ceiling: true,  fov: 60 },
+    cutaway:        { pos: [0.0, 42.0, 44.0],    target: [0.0, 0.5, -12.0],   building: false, ceiling: false, fov: 48 },
+    warehouse_east: { pos: [26.5, 19.5, 13.5],   target: [25.0, 1.0, -13.5],  building: false, ceiling: false, fov: 48 },
+    workshop_west:  { pos: [-25.5, 19.5, 13.5],  target: [-25.0, 1.0, -13.5], building: false, ceiling: false, fov: 48 },
+    exterior:       { pos: [56.0, 36.0, 92.0],   target: [0, 23.0, -10.0],    building: true,  ceiling: true,  fov: 44 },
+    entrance:       { pos: [1.8, 2.9, 15.8],     target: [2.8, 1.8, 0.2],     building: true,  ceiling: true,  fov: 52 },
+    lobby_in:       { pos: [0.0, 2.25, -2.55],   target: [0.0, 1.95, -9.5],   building: false, ceiling: true,  fov: 96 },
+    left_welcome:   { pos: [-2.1, 2.15, -2.35],  target: [-8.1, 1.65, -5.85], building: false, ceiling: true,  fov: 74 },
+    right_cargo:    { pos: [1.9, 2.15, -5.65],   target: [9.0, 1.65, -3.25],  building: false, ceiling: true,  fov: 74 },
+    elevators:      { pos: [0.0, 2.1, -7.6],     target: [0.0, 1.8, -15.5],   building: false, ceiling: true,  fov: 60 },
   };
 
   let camLerp = null, isBuildingMode = false, isCeilingVisible = false;
@@ -1119,6 +1407,7 @@
 
   function syncSceneVisibility() {
     exteriorWholeGroup.visible = isBuildingMode;
+    wingInteriorsGroup.visible = !isBuildingMode;
     ceilingGroup.visible = isCeilingVisible || isBuildingMode;
     dimsExteriorGroup.visible = isDimsVisible && isBuildingMode;
     dimsInteriorGroup.visible = isDimsVisible && !isBuildingMode;
@@ -1131,7 +1420,7 @@
       btnAnim.classList.toggle("active", isAnimPlaying);
       btnWinter.classList.toggle("active", isWinterMode);
       btnNight.classList.toggle("active", isNightMode);
-      liveModeTag.textContent = isBuildingMode ? "12层整楼" : (isCeilingVisible ? "室内含顶棚" : "一层剖视");
+      liveModeTag.textContent = isBuildingMode ? "12层整楼" : (isCeilingVisible ? "V4室内含顶棚" : "V4全层剖视");
     }
   }
 
@@ -1162,7 +1451,7 @@
   btnCeiling.addEventListener("click", () => { isCeilingVisible = !isCeilingVisible; syncSceneVisibility(); });
   btnDims.addEventListener("click", () => { isDimsVisible = !isDimsVisible; syncSceneVisibility(); });
   btnAnim.addEventListener("click", () => { isAnimPlaying = !isAnimPlaying; syncSceneVisibility(); });
-  btnWinter.addEventListener("click", () => { isWinterMode = !isWinterMode; syncSceneVisibility(); if (isWinterMode) flyTo("entrance"); });
+  btnWinter.addEventListener("click", () => { isWinterMode = !isWinterMode; syncSceneVisibility(); if (isWinterMode) flyTo("cutaway"); });
   btnNight.addEventListener("click", () => { isNightMode = !isNightMode; applyLightingTheme(); syncSceneVisibility(); });
   document.querySelectorAll(".cam-btn").forEach((btn) => btn.addEventListener("click", () => flyTo(btn.dataset.cam)));
 
@@ -1263,15 +1552,14 @@
   }
 
   const GALLERY = [
-    { src: "./assets/08_real_materials_interior_v3.jpg", title: "★ 实材渲染①｜室内全景（东鹏IW罗马洞石 · 西卡PurCem地坪 · 304抗指纹 · 南京汉白玉石子）" },
-    { src: "./assets/09_real_materials_exterior_v3.jpg", title: "★ 实材渲染②｜主入口与13m长坡（长泰G654火烧拉槽 · 西朗40mm保温门 · 304包柱 · 绿岛风风幕）" },
-    { src: "./assets/01_floorplan_v3.png",          title: "01｜V3 终版 CAD 平面布局图（双层门斗 + 70cm重载缓坡 + 全部7项升级）" },
-    { src: "./assets/02_aerial_cutaway_v3.jpg",     title: "02｜V3 45° 鸟瞰剖视全览（双层门斗 · 13m顺墙缓坡 · 半封闭监控 · 科技生态岛 · 品牌墙）" },
-    { src: "./assets/03_entrance_exterior_v3.jpg",  title: "03｜V3 主入口双层防寒门斗 + 70cm高差顺墙长缓坡外观图" },
-    { src: "./assets/04_lobby_interior_v3.jpg",     title: "04｜V3 真实比例 21.6m×9.0m 全景（白石子/鹅卵石软隔断 · 生态绿景 · 全球品牌墙）" },
-    { src: "./assets/05_left_welcome_culture_v3.jpg", title: "05｜V3 左翼近景：半封闭贴幕墙监控收发室 + 科技生态绿色景观岛 + 文化大屏" },
-    { src: "./assets/06_right_cargo_zone_v3.jpg",   title: "06｜V3 右翼近景：全球市场销售规划 + 胖东来/山姆/东方甄选等合作品牌矩阵墙" },
-    { src: "./assets/07_elevator_hall_v3.jpg",      title: "07｜V3 电梯前室 4 梯镜像实景 + 生产安全标识提示语" },
+    { src: "./assets/v4_01_smart_warehouse_epoxy_plan.jpg",    title: "★ V4急件①｜右侧智能仓水泥灰环氧地坪目视化施工图（RAL 7037/7012/5008色卡+放线规范）" },
+    { src: "./assets/v4_03_smart_warehouse_epoxy_render.jpg",  title: "★ V4急件②｜右侧智能仓水泥灰环氧 6S 目视化实景效果图（还原现场红柱/货架/AGV/南侧办公）" },
+    { src: "./assets/v4_02_full_1f_v4_masterplan.jpg",         title: "★ V4总图③｜一层全层 2,079.6㎡ 对称大厅 × 染房供热机房 × 智能仓总平面规划图" },
+    { src: "./assets/v4_04_lobby_v4_hero_interior.jpg",        title: "★ V4大厅④｜对称升级全景（左茶色屏+浪迪会客 · 鹅卵石软隔断 · 右角半弧透明监控室）" },
+    { src: "./assets/v4_05_lobby_v4_left_langdi_lounge.jpg",   title: "★ V4左翼⑤｜茶色玻璃格栅98寸屏 + 浪迪2009创业历程 + 会客沙发 + 室内微水景 + 贴窗暗藏暖气" },
+    { src: "./assets/v4_06_lobby_v4_right_curved_security.jpg",title: "★ V4右翼⑥｜半弧形透明玻璃监控收发室 + 18柱枪灰立式暖气 + 全球市场与8大品牌墙" },
+    { src: "./assets/09_real_materials_exterior_v3.jpg",       title: "★ 实材外观⑦｜主入口双层防寒门斗 + 13m 长泰G654火烧拉槽重载缓坡 + 304包柱" },
+    { src: "./assets/07_elevator_hall_v3.jpg",                 title: "★ 电梯前室⑧｜4 梯镜像实景 + 安全生产提示语 + 直通东侧智能仓入口" },
   ];
   let galIdx = 0;
   const galModal = document.getElementById("gallery-modal"), galMainImg = document.getElementById("gal-main-img");
@@ -1315,6 +1603,9 @@
     const tm = (t * 0.062 + 0.36) % 1; const sm = samplePath(pathManual, tm); manualCart.position.copy(sm.pos); manualCart.rotation.y = sm.angle;
     const te1 = (t * 0.095 + 0.14) % 1; const se1 = samplePath(pathEmp, te1); emp1.position.copy(se1.pos); emp1.rotation.y = se1.angle;
     const te2 = (t * 0.095 + 0.60) % 1; const se2 = samplePath(pathEmp, te2); emp2.position.copy(se2.pos); emp2.rotation.y = se2.angle;
+    const tw1 = (t * 0.055) % 1; const sw1 = samplePath(pathWhRing1, tw1); whAgv1.position.copy(sw1.pos); whAgv1.rotation.y = sw1.angle;
+    const tw2 = (t * 0.055 + 0.42) % 1; const sw2 = samplePath(pathWhRing2, tw2); whAgv2.position.copy(sw2.pos); whAgv2.rotation.y = sw2.angle;
+    if (waterMesh) waterMesh.position.y = 0.308 + 0.008 * Math.sin(t * 3.2);
 
     // Proximity-based automatic elevator door opening (zero clipping with closed elevator doors!)
     updateSlidingDoor("robot1", agv1.position.z < -13.5 && agv1.position.x < 0.2, dt);
