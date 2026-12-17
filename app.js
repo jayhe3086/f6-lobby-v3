@@ -1220,6 +1220,13 @@
   wingInteriorsGroup.add(westFloor);
   addBox(wingInteriorsGroup, 29.4, 5.2, 0.28, -25.5, 2.6, -27.0, matWhiteWall);
   addBox(wingInteriorsGroup, 0.28, 5.2, 27.0, -40.2, 2.6, -13.5, matWhiteWall);
+  // Confirmed West Insulated Rapid Roll-Up Loading Door (X=-40.05, Z=-6.75) + yellow crash bollards!
+  addBox(wingInteriorsGroup, 0.16, 3.2, 2.6, -40.02, 1.6, -6.75, matBrushedSilver);
+  addBox(wingInteriorsGroup, 0.22, 0.35, 2.8, -40.00, 3.35, -6.75, matGunmetal);
+  addBox(wingInteriorsGroup, 0.12, 1.0, 0.12, -39.75, 0.5, -5.3, new THREE.MeshStandardMaterial({ color: 0xeab308 }));
+  addBox(wingInteriorsGroup, 0.12, 1.0, 0.12, -39.75, 0.5, -8.2, new THREE.MeshStandardMaterial({ color: 0xeab308 }));
+  const westDoorBadge = makeTextSprite("西上货门(已确认: 改保温快速卷帘门)", "rgba(20, 83, 45, 0.94)", "#bbf7d0", "#22c55e", 28, true, 760);
+  westDoorBadge.scale.set(6.8, 1.05, 1); westDoorBadge.position.set(-38.8, 4.3, -6.75); wingInteriorsGroup.add(westDoorBadge);
   addBox(wingInteriorsGroup, 29.4, 5.2, 0.10, -25.5, 2.6, 0.0, matGlassClear, false);
   for (let cx of [-18.0, -25.2, -32.4, -39.6]) {
     addBox(wingInteriorsGroup, 0.72, 5.4, 0.72, cx, 2.7, 0.0, matRedCol);
@@ -1552,14 +1559,20 @@
   }
 
   const GALLERY = [
-    { src: "./assets/v4_01_smart_warehouse_epoxy_plan.jpg",    title: "★ V4急件①｜右侧智能仓水泥灰环氧地坪目视化施工图（RAL 7037/7012/5008色卡+放线规范）" },
-    { src: "./assets/v4_03_smart_warehouse_epoxy_render.jpg",  title: "★ V4急件②｜右侧智能仓水泥灰环氧 6S 目视化实景效果图（还原现场红柱/货架/AGV/南侧办公）" },
-    { src: "./assets/v4_02_full_1f_v4_masterplan.jpg",         title: "★ V4总图③｜一层全层 2,079.6㎡ 对称大厅 × 染房供热机房 × 智能仓总平面规划图" },
-    { src: "./assets/v4_04_lobby_v4_hero_interior.jpg",        title: "★ V4大厅④｜对称升级全景（左茶色屏+浪迪会客 · 鹅卵石软隔断 · 右角半弧透明监控室）" },
-    { src: "./assets/v4_05_lobby_v4_left_langdi_lounge.jpg",   title: "★ V4左翼⑤｜茶色玻璃格栅98寸屏 + 浪迪2009创业历程 + 会客沙发 + 室内微水景 + 贴窗暗藏暖气" },
-    { src: "./assets/v4_06_lobby_v4_right_curved_security.jpg",title: "★ V4右翼⑥｜半弧形透明玻璃监控收发室 + 18柱枪灰立式暖气 + 全球市场与8大品牌墙" },
-    { src: "./assets/09_real_materials_exterior_v3.jpg",       title: "★ 实材外观⑦｜主入口双层防寒门斗 + 13m 长泰G654火烧拉槽重载缓坡 + 304包柱" },
-    { src: "./assets/07_elevator_hall_v3.jpg",                 title: "★ 电梯前室⑧｜4 梯镜像实景 + 安全生产提示语 + 直通东侧智能仓入口" },
+    { src: "./assets/v4_01_smart_warehouse_epoxy_plan.jpg",    title: "★ V4-01｜右侧智能仓水泥灰环氧地坪目视化施工图（RAL 7037/7012/5008色卡+放线规范）" },
+    { src: "./assets/v4_03_smart_warehouse_epoxy_render.jpg",  title: "★ V4-02｜东侧智能仓视角①：水泥灰 6S 主干道、AGV 动线与南侧办公区实景" },
+    { src: "./assets/v4_07_smart_warehouse_west_docking.jpg",  title: "★ V4-03｜东侧智能仓视角②：西连廊入口 B1–B3 青色 AGV 接驳位与中轴纵深" },
+    { src: "./assets/v4_08_smart_warehouse_south_office.jpg",  title: "★ V4-04｜东侧智能仓视角③：南侧 72.7㎡ 采光理货办公与深蓝灰安全人行道全景" },
+    { src: "./assets/v4_09_west_dyeing_workshop_6s.jpg",       title: "★ V4-05｜西侧染房/定型车间视角①：水泥灰 6S 地坪 + 3组排风罩机组 + 2.5m黄线货道" },
+    { src: "./assets/v4_10_west_heating_plant_door.jpg",       title: "★ V4-06｜西侧供热机房与上货门视角②：DN32独立供暖引出管 + 已确认保温快卷上货门" },
+    { src: "./assets/v4_02_full_1f_v4_masterplan.jpg",         title: "★ V4-07｜一层全层 2,079.6㎡ 对称大厅 × 染房供热机房 × 智能仓总平面规划图" },
+    { src: "./assets/v4_11_lobby_v4_aerial_cutaway.jpg",       title: "★ V4-08｜V4 对称大厅 45° 鸟瞰剖视全览（对称三跨 + 双层门斗 + 13m顺墙缓坡）" },
+    { src: "./assets/v4_04_lobby_v4_hero_interior.jpg",        title: "★ V4-09｜V4 对称大厅正视全景（左茶色屏+浪迪会客 · 鹅卵石软隔断 · 右角半弧监控）" },
+    { src: "./assets/v4_12_lobby_v4_reverse_curtainwall.jpg",  title: "★ V4-10｜V4 对称大厅逆向回望南幕墙（双层防寒门斗 + 两侧20柱贴窗暗藏暖气全景）" },
+    { src: "./assets/v4_05_lobby_v4_left_langdi_lounge.jpg",   title: "★ V4-11｜V4 左翼大样：茶色玻璃98寸屏 + 浪迪2009创业历程 + 会客沙发 + 室内微水景" },
+    { src: "./assets/v4_06_lobby_v4_right_curved_security.jpg",title: "★ V4-12｜V4 右翼大样：半弧形透明玻璃监控收发室 + 18柱立式暖气 + 8大品牌墙" },
+    { src: "./assets/09_real_materials_exterior_v3.jpg",       title: "★ V4-13｜主入口实材外观：双层防寒门斗 + 13m 长泰G654火烧拉槽缓坡 + 304包柱" },
+    { src: "./assets/07_elevator_hall_v3.jpg",                 title: "★ V4-14｜电梯前室 4 梯镜像实景 + 发光生产安全标识提示语" },
   ];
   let galIdx = 0;
   const galModal = document.getElementById("gallery-modal"), galMainImg = document.getElementById("gal-main-img");
