@@ -1486,74 +1486,90 @@
     ctx.restore();
   }
 
-  // 1) Whisper-Light Kyoto Hinoki Cedar Vertical Slat Fascia & Petite Signage over REAL Front Airlock Portal
-  const portalFasciaY = 4.10;
-  addBox(boutiqueEntranceGroup, 7.26, 0.62, 0.18, 0, portalFasciaY, 0.36, matHinokiCedar);
-  for (let sx = -3.45; sx <= 3.45; sx += 0.14) {
-    addBox(boutiqueEntranceGroup, 0.045, 0.58, 0.06, sx, portalFasciaY, 0.46, matHinokiCedar, false);
+  // 1) ★ V6 CHOSEN DESIGN (67304005.jpg): Matte-Charcoal Architectural Steel Portal + Warm Hinoki Wood Soffit + Warm Metallic LD·MULTI 浪迪袜业
+  const matPortalCharcoal = new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.44, metalness: 0.46, envMapIntensity: 0.85 });
+  const matPortalTrimLip  = new THREE.MeshStandardMaterial({ color: 0x1e2228, roughness: 0.36, metalness: 0.55 });
+  const matEmeraldPlaque  = new THREE.MeshStandardMaterial({ color: 0x1d5c48, roughness: 0.38, metalness: 0.14 });
+  const portalFasciaY = 4.06;
+  // Crisp rectilinear matte-charcoal portal beam (with top recessed cornice reveal + warm hinoki wood ceiling soffit underside!)
+  addBox(boutiqueEntranceGroup, 7.56, 0.72, 0.96, 0, portalFasciaY, 0.42, matPortalCharcoal);
+  addBox(boutiqueEntranceGroup, 7.66, 0.08, 1.04, 0, portalFasciaY + 0.38, 0.44, matPortalTrimLip);
+  addBox(boutiqueEntranceGroup, 7.22, 0.08, 0.88, 0, portalFasciaY - 0.36, 0.40, matHinokiCedar, false);
+  for (let sx = -3.45; sx <= 3.45; sx += 0.16) {
+    addBox(boutiqueEntranceGroup, 0.04, 0.03, 0.82, sx, portalFasciaY - 0.40, 0.40, matHinokiCedar, false);
   }
-  addBox(boutiqueEntranceGroup, 7.36, 0.12, 0.32, 0, portalFasciaY + 0.34, 0.40, matCreamMatte);
-  addBox(boutiqueEntranceGroup, 7.10, 0.04, 0.06, 0, portalFasciaY - 0.31, 0.45, matLedWarm, false);
+  // Matte-charcoal architectural square portal pillars flanking the glass doors cleanly (replacing shiny silver frame!)
+  addBox(boutiqueEntranceGroup, 0.38, 3.74, 0.92, -3.58, 1.87, 0.42, matPortalCharcoal);
+  addBox(boutiqueEntranceGroup, 0.38, 3.74, 0.92,  3.58, 1.87, 0.42, matPortalCharcoal);
+  addBox(boutiqueEntranceGroup, 6.80, 0.04, 0.08, 0, portalFasciaY - 0.41, 0.72, matLedWarm, false);
+  addInteriorLight(0.0, 3.35, 0.85, 0xffd59e, 0.85, 7.5);
 
-  const boutiquePortalSignTex = makeCanvasTex(1600, 220, (ctx, w, h) => {
+  // Warm-champagne / pearl-white dimensional lettering centered on matte-charcoal steel beam: LD · MULTI  浪迪袜业
+  const boutiquePortalSignTex = makeCanvasTex(1800, 240, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#2b251f";
-    ctx.shadowColor = "rgba(255,236,204,0.85)"; ctx.shadowBlur = 14;
-    ctx.font = '700 84px "Inter", "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = "#f2ebe0";
+    ctx.shadowColor = "rgba(255,220,165,0.65)"; ctx.shadowBlur = 16;
+    ctx.font = '700 102px "Inter", "Microsoft YaHei", sans-serif';
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("LD · MULTI   浪迪袜业", w / 2 - 125, h / 2 + 2);
-    // Petite emerald-green ceramic badge: 浪迪智慧工厂
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = "#2d7d59";
-    ctx.beginPath(); ctx.roundRect(w / 2 + 375, h / 2 - 34, 290, 68, 16); ctx.fill();
-    ctx.strokeStyle = "#b9e8cf"; ctx.lineWidth = 3; ctx.stroke();
-    ctx.fillStyle = "#f4fbf7"; ctx.font = '700 36px "Microsoft YaHei", sans-serif';
-    ctx.fillText("浪迪智慧工厂", w / 2 + 520, h / 2 + 2);
+    ctx.fillText("LD · MULTI   浪迪袜业", w / 2, h / 2 + 4);
   }).tex;
   const boutiquePortalSignMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(5.6, 0.76),
+    new THREE.PlaneGeometry(5.8, 0.78),
     new THREE.MeshBasicMaterial({ map: boutiquePortalSignTex, transparent: true })
   );
-  boutiquePortalSignMesh.position.set(0.15, portalFasciaY + 0.02, 0.51);
+  boutiquePortalSignMesh.position.set(0.0, portalFasciaY + 0.02, 0.92);
   boutiqueEntranceGroup.add(boutiquePortalSignMesh);
 
-  // Outer Portico Lightweight Hinoki + White Eaves Trim (clean architectural eaves — ZERO duplicate text!)
-  addBox(buildingBoutiqueGroup, 7.20, 0.22, 0.28, 0, 5.48, 3.66, matCreamMatte);
-  for (let sx = -3.35; sx <= 3.35; sx += 0.16) {
-    addBox(buildingBoutiqueGroup, 0.045, 0.16, 0.24, sx, 5.29, 3.64, matHinokiCedar, false);
-  }
-  addBox(buildingBoutiqueGroup, 7.00, 0.035, 0.06, 0, 5.20, 3.72, matLedWarm, false);
+  // Outer Portico Matching Matte-Charcoal Architectural Fascia + Warm Hinoki Underside (cohesive with 67304005.jpg, ZERO duplicate text!)
+  addBox(buildingBoutiqueGroup, 7.56, 0.36, 0.48, 0, 5.46, 3.62, matPortalCharcoal);
+  addBox(buildingBoutiqueGroup, 7.64, 0.07, 0.54, 0, 5.66, 3.64, matPortalTrimLip);
+  addBox(buildingBoutiqueGroup, 7.20, 0.08, 0.42, 0, 5.25, 3.60, matHinokiCedar, false);
+  addBox(buildingBoutiqueGroup, 7.00, 0.035, 0.06, 0, 5.20, 3.74, matLedWarm, false);
+  // Subtle dark-charcoal architectural spandrel band lining 1F outer bay header cleanly
+  addBox(buildingBoutiqueGroup, 21.6, 0.52, 0.14, 0, 5.56, 0.10, matPortalCharcoal);
 
-  // 2) Adorable Kyoto Perpendicular Glowing Square Light-Box (棉小妹®) on Left Stainless Column + Ground Frosted Lantern Cube
+  // 2) ★ V6 CHOSEN STACKED SIDE SIGN PAIR ON LEFT PORTAL PILLAR (Top: glowing square 棉小妹® | Bottom: emerald 浪迪智慧工厂!)
   const cottonSqTex = makeCanvasTex(512, 512, (ctx, w, h) => {
-    ctx.fillStyle = "#fcf9f2"; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "#d9cdb9"; ctx.lineWidth = 10; ctx.strokeRect(12, 12, w - 24, h - 24);
-    drawCottonMascot(ctx, w / 2, 185, 2.2);
-    ctx.fillStyle = "#2f2a24"; ctx.font = '700 84px "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = "#fdf7ea"; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#d9c8a9"; ctx.lineWidth = 10; ctx.strokeRect(12, 12, w - 24, h - 24);
+    drawCottonMascot(ctx, w / 2, 185, 2.25);
+    ctx.fillStyle = "#2b251f"; ctx.font = '800 88px "Microsoft YaHei", sans-serif';
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("棉小妹®", w / 2 + 6, 355);
-    ctx.fillStyle = "#6e655a"; ctx.font = '600 26px "Inter", sans-serif';
-    ctx.fillText("COTTON MOPPET", w / 2, 422);
+    ctx.fillText("棉小妹®", w / 2 + 6, 365);
+    ctx.fillStyle = "#6e6456"; ctx.font = '700 24px "Inter", sans-serif';
+    ctx.fillText("COTTON MOPPET", w / 2, 432);
   }).tex;
-  const matCottonSq = new THREE.MeshStandardMaterial({ map: cottonSqTex, emissive: 0xffe4b8, emissiveIntensity: 0.32, roughness: 0.35 });
-  function addCottonFlagSign(parent, x, y, z) {
+  const matCottonSq = new THREE.MeshStandardMaterial({ map: cottonSqTex, emissive: 0xffe0ad, emissiveIntensity: 0.44, roughness: 0.30 });
+
+  const emeraldSubTex = makeCanvasTex(512, 148, (ctx, w, h) => {
+    ctx.fillStyle = "#1c5a46"; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#4fa082"; ctx.lineWidth = 6; ctx.strokeRect(6, 6, w - 12, h - 12);
+    ctx.fillStyle = "#f2fbf7"; ctx.font = '700 58px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("浪迪智慧工厂", w / 2, h / 2 + 2);
+  }).tex;
+  const matEmeraldSub = new THREE.MeshStandardMaterial({ map: emeraldSubTex, emissive: 0x268a64, emissiveIntensity: 0.25, roughness: 0.34 });
+
+  function addStackedBoutiqueSideSigns(parent, x, y, z) {
     const fg = new THREE.Group();
-    addBox(fg, 0.16, 0.05, 0.05, 0.34, 0.16, 0, matGunmetal, false);
-    addBox(fg, 0.16, 0.05, 0.05, 0.34, -0.16, 0, matGunmetal, false);
-    addBox(fg, 0.56, 0.56, 0.12, 0, 0, 0, [matCreamMatte, matCreamMatte, matCreamMatte, matCreamMatte, matCottonSq, matCottonSq]);
+    // Steel wall-mount brackets
+    addBox(fg, 0.20, 0.05, 0.05, 0.42, 0.20, 0, matPortalTrimLip, false);
+    addBox(fg, 0.20, 0.05, 0.05, 0.42, -0.20, 0, matPortalTrimLip, false);
+    // Upper square frosted glowing lightbox: 棉小妹®
+    addBox(fg, 0.68, 0.68, 0.13, 0, 0.04, 0, [matPortalCharcoal, matPortalCharcoal, matPortalCharcoal, matPortalCharcoal, matCottonSq, matCottonSq]);
+    // Directly underneath (tight crisp gap): emerald green plaque 浪迪智慧工厂
+    addBox(fg, 0.68, 0.20, 0.10, 0, -0.44, 0, [matEmeraldPlaque, matEmeraldPlaque, matEmeraldPlaque, matEmeraldPlaque, matEmeraldSub, matEmeraldSub]);
     fg.position.set(x, y, z);
     parent.add(fg);
   }
-  addCottonFlagSign(boutiqueEntranceGroup, -4.18, 3.15, 0.26);
-  addCottonFlagSign(buildingBoutiqueGroup, -4.22, 3.10, 3.55);
+  addStackedBoutiqueSideSigns(boutiqueEntranceGroup, -4.18, 3.12, 0.65);
+  addStackedBoutiqueSideSigns(buildingBoutiqueGroup, -4.24, 3.15, 3.55);
 
-  // Petite Ground-Level Kyoto Frosted Lantern Cube beside Left Steps Edge (X=-3.95, Y=0, Z=3.15 — zero step blockage!)
+  // Subtle warm lantern glow near left entry steps
   const lanternGrp = new THREE.Group();
-  addBox(lanternGrp, 0.54, 0.08, 0.54, 0, 0.04, 0, matDarkCharcoal);
-  addBox(lanternGrp, 0.48, 0.48, 0.48, 0, 0.32, 0, [matCottonSq, matCottonSq, matWarmLantern, matDarkCharcoal, matCottonSq, matCottonSq]);
-  lanternGrp.position.set(-4.05, 0.0, 3.10);
+  lanternGrp.visible = false;
   boutiqueEntranceGroup.add(lanternGrp);
-  addInteriorLight(-4.05, 0.65, 3.25, 0xffd296, 0.55, 5.5);
+  addInteriorLight(-4.15, 2.95, 3.85, 0xffd79e, 0.55, 6.0);
 
   // 3) ★ HERO OUTDOOR ULTRA-SLIM 13F–1F DIRECTORY + LIVE ANIMATED VERTICAL LED + TOGGLEABLE TAIPEI MINI GLASS SOCK VITRINE
   const totemGroup = new THREE.Group();
@@ -2373,7 +2389,7 @@
   };
 
   let camLerp = null, isBuildingMode = true, isCeilingVisible = true;
-  let boutiqueMode = "triple"; // "triple" (三片式橱窗) | "twin" (双立牌极简) | "off" (原工业门)
+  let boutiqueMode = "twin"; // "twin" (选定款双立牌 67304005.jpg) | "triple" (选定款+三片式袜艺橱窗) | "off" (原工业门)
   let isDimsVisible = !isGuideMode, isAnimPlaying = !isGuideMode, isNightMode = false, isWinterMode = false;
 
   const btnBoutique = document.getElementById("btn-toggle-boutique");
@@ -2397,7 +2413,7 @@
     if (!isGuideMode) {
       if (btnBoutique) {
         btnBoutique.classList.toggle("active", isBoutiqueOn);
-        btnBoutique.textContent = boutiqueMode === "triple" ? "🏮 三片式小而美" : (boutiqueMode === "twin" ? "🏮 双立牌极简" : "🏭 原工业门");
+        btnBoutique.textContent = boutiqueMode === "twin" ? "🏮 选定款双立牌" : (boutiqueMode === "triple" ? "🏮 三片式袜艺橱窗" : "🏭 原工业门");
       }
       btnCutaway.classList.toggle("active", !isBuildingMode);
       btnBuilding.classList.toggle("active", isBuildingMode);
@@ -2406,7 +2422,7 @@
       btnAnim.classList.toggle("active", isAnimPlaying);
       btnWinter.classList.toggle("active", isWinterMode);
       btnNight.classList.toggle("active", isNightMode);
-      liveModeTag.textContent = isBuildingMode ? (isBoutiqueOn ? "V5日台小而美正门" : "13层整楼") : (isCeilingVisible ? "V4室内含顶棚" : "V4全层剖视");
+      liveModeTag.textContent = isBuildingMode ? (isBoutiqueOn ? "V6炭黑原木正门" : "13层整楼") : (isCeilingVisible ? "V4室内含顶棚" : "V4全层剖视");
     }
   }
 
@@ -2443,7 +2459,7 @@
 
   if (btnBoutique) {
     btnBoutique.addEventListener("click", () => {
-      boutiqueMode = boutiqueMode === "triple" ? "twin" : (boutiqueMode === "twin" ? "off" : "triple");
+      boutiqueMode = boutiqueMode === "twin" ? "triple" : (boutiqueMode === "triple" ? "off" : "twin");
       syncSceneVisibility();
       if (!isBuildingMode) flyTo("boutique_gate");
     });
@@ -2554,12 +2570,12 @@
   }
 
   const GALLERY = [
-    { src: "./assets/v10_e1_exact_f6_front_kyoto_day.jpg",    title: "★ V10-01｜实物 F6 正门 1:1 实景（日间）：京都桧木格栅门眉 + 户外 13F 双立牌 LED（零改动原柱/台阶/缓坡）" },
-    { src: "./assets/v10_e2_exact_f6_front_taipei_day.jpg",   title: "★ V10-02｜实物 F6 正门 1:1 实景（日间）：台北奶油白香槟边 + 三片式 13F/LED/迷你袜艺玻璃橱窗" },
-    { src: "./assets/v10_e3_exact_f6_front_kyoto_dusk.jpg",   title: "★ V10-03｜实物 F6 正门 1:1 实景（17:45 傍晚）：京都 2700K 暮色暖光 + 发光棉小妹®方灯箱与 13F 双立牌" },
-    { src: "./assets/v10_e4_exact_realgate_kyoto_dusk.jpg",   title: "★ V10-04｜实物厂区大门 1:1 实景（17:45 傍晚）：左保安亭+中车道+右实拍原楼 · 京都微庭院与发光双立牌" },
-    { src: "./assets/v5_01_real_f6_jp_microreno.jpg",         title: "★ V10-05｜实物 F6 侧角原楼 1:1 轻改造：零拆楼日式原木纤钢入口 + 户外 13F 双立牌直接落地" },
-    { src: "./assets/v5_03_13f_twinblade_closeup.jpg",        title: "★ V10-06｜户外 13F–1F 超薄 15cm 拉丝钛钢双立牌 + P2.5 竖屏 LED 精工打样特写" },
+    { src: "./assets/v11_f1_exact_f6_charcoal_twin_day.jpg",  title: "★ V6-01｜选定款实物正门 1:1（日间）：深炭灰钢门框 + 原木吊顶 + LD·MULTI 浪迪袜业 + 叠挂棉小妹®/浪迪智慧工厂 + 双立牌" },
+    { src: "./assets/v11_f2_exact_f6_charcoal_twin_dusk.jpg", title: "★ V6-02｜选定款实物正门 1:1（17:45 傍晚）：炭黑钢框暖木顶 2700K 暮色光晕 + 发光棉小妹®与 13F 双立牌" },
+    { src: "./assets/v11_f3_exact_f6_charcoal_3blade_day.jpg",title: "★ V6-03｜选定款实物正门 1:1（三片式备选）：同款炭黑原木正门 + 三片式（13F 导视 + 竖屏 LED + 迷你袜艺玻璃橱窗）" },
+    { src: "./assets/v10_e4_exact_realgate_kyoto_dusk.jpg",   title: "★ V6-04｜实物厂区大门 1:1（傍晚）：左保安亭+中车道+右实拍米白原楼 · 京都微庭院与发光双立牌" },
+    { src: "./assets/v5_01_real_f6_jp_microreno.jpg",         title: "★ V6-05｜实物 F6 侧角原图 1:1 修正版：零虚构街角 · 保连续主楼/蓝绿楼梯间/真实抬杆与 13F 双立牌" },
+    { src: "./assets/v5_03_13f_twinblade_closeup.jpg",        title: "★ V6-06｜户外 13F–1F 超薄 15cm 拉丝钛钢双立牌 + P2.5 竖屏 LED 精工打样特写" },
     { src: "./assets/v5_07_facade_front_f1.jpg",              title: "★ V8-01｜F6 实拍正面原位升级：保留原字位换拉丝银+暖橙织带 LD 浪迪袜业 MULTI" },
     { src: "./assets/v5_08_facade_side_s1.jpg",               title: "★ V8-02｜F6 实拍侧面原楼升级：多色立体棉朵 + 孔雀蓝香槟金边竖排 棉小妹®" },
     { src: "./assets/v4_01_smart_warehouse_epoxy_plan.jpg",    title: "★ V4-01｜右侧智能仓水泥灰环氧地坪目视化施工图（RAL 7037/7012/5008色卡+放线规范）" },
