@@ -264,21 +264,45 @@
   leftDeckMesh.receiveShadow = true;
   groundCoreGroup.add(leftDeckMesh);
 
-  // Front Center 5 Granite Steps (5 steps × 14cm = 70cm drop! Real G654 flamed granite + warm architectural step-nosing LED strips)
+  // Front Center 5 Granite Steps (4.2m wide X=-3.70..+0.50 -> frees +90cm for wide 3.65m×3.50m cargo turning landing!)
   const matStepLed = new THREE.MeshStandardMaterial({ color: 0xffe8bd, emissive: 0xffc978, emissiveIntensity: 0.15, roughness: 0.4 });
   for (let s = 0; s < 5; s++) {
     const sh = DROP_H - s * (DROP_H / 5);
     const sz = 3.78 + s * 0.36;
-    addBox(groundCoreGroup, 5.2, sh, 0.36, -1.2, -DROP_H + sh / 2, sz, matG654Granite, false);
-    addBox(boutiqueEntranceGroup, 5.12, 0.024, 0.025, -1.2, -DROP_H + sh - 0.025, sz + 0.185, matStepLed, false);
+    addBox(groundCoreGroup, 4.2, sh, 0.36, -1.6, -DROP_H + sh / 2, sz, matG654Granite, false);
+    addBox(boutiqueEntranceGroup, 4.12, 0.024, 0.025, -1.6, -DROP_H + sh - 0.025, sz + 0.185, matStepLed, false);
   }
 
-  // ★ V3 NEW 70cm HEIGHT HEAVY-CARGO ALONG-WALL RAMP (1:18.5 = 5.4%, LENGTH = 13.0m, WIDTH = 2.8m!)
+  // ★ V8 WIDENED 3.65m × 3.50m TOP TURNING LANDING + 13.0m HEAVY-CARGO RAMP (3.04m clear net width, R≥2.1m one-sweep 90° pallet-jack turn!)
   const rampLen = 13.0;
-  const rampW = 2.8;
-  const rampCenterX = 3.6 + rampLen / 2; // 10.1
-  const rampZ = 5.0;
-  addBox(groundCoreGroup, 2.8, DROP_H, rampW, 2.5, -DROP_H / 2, rampZ, matG654Granite, false);
+  const rampW = 3.50; // Z = 3.60 .. 7.10 (seamless join to front apron; >3.04m unobstructed width clear of right column plinth Z=4.06!)
+  const rampStartX = 4.15; // Clear of right charcoal column east face (+4.11)
+  const rampCenterX = rampStartX + rampLen / 2; // 10.65
+  const rampZ = 5.35; // Z = 3.60 .. 7.10
+  // Wide 3.65m × 3.50m level turning landing platform (X = +0.50 .. +4.15, Z = +3.60 .. +7.10)
+  addBox(groundCoreGroup, 3.65, DROP_H, rampW, 2.325, -DROP_H / 2, rampZ, matG654Granite, false);
+  // Subtle painted yellow swept-path turning guide arc on the level landing showing clear R=2.05m 90° turn!
+  const turnGuideTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(234, 179, 8, 0.78)";
+    ctx.lineWidth = 10;
+    ctx.setLineDash([22, 14]);
+    ctx.beginPath();
+    ctx.moveTo(w * 0.96, h * 0.58);
+    ctx.quadraticCurveTo(w * 0.36, h * 0.58, w * 0.36, h * 0.04);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "rgba(234, 179, 8, 0.85)";
+    ctx.lineWidth = 8;
+    ctx.strokeRect(10, h - 18, w - 20, 8);
+  }).tex;
+  const turnGuidePlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.55, 3.40),
+    new THREE.MeshBasicMaterial({ map: turnGuideTex, transparent: true, depthWrite: false })
+  );
+  turnGuidePlane.rotation.x = -Math.PI / 2;
+  turnGuidePlane.position.set(2.325, 0.014, rampZ);
+  groundCoreGroup.add(turnGuidePlane);
 
   const rampShape = new THREE.Shape();
   rampShape.moveTo(0, -DROP_H);
@@ -287,35 +311,42 @@
   rampShape.closePath();
   const rampExtrude = new THREE.ExtrudeGeometry(rampShape, { depth: rampW, bevelEnabled: false });
   const heavyRampMesh = new THREE.Mesh(rampExtrude, matG654Granite);
-  heavyRampMesh.position.set(3.6, 0, rampZ - rampW / 2);
+  heavyRampMesh.position.set(rampStartX, 0, rampZ - rampW / 2);
   heavyRampMesh.receiveShadow = true;
   heavyRampMesh.castShadow = true;
   groundCoreGroup.add(heavyRampMesh);
 
-  // Protective low concrete safety curb + clean anti-slip textured top deck + sleek gunmetal guardrail
+  // Protective anti-slip grooved top deck (3.0m clear lane Z=4.06..7.06) + continuous gunmetal guardrail along BOTH 13m ramp AND turning landing!
   const slopeAngle = Math.atan2(DROP_H, rampLen);
   const railLen = Math.hypot(rampLen, DROP_H);
   const rampDeckMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(railLen, 0.03, rampW - 0.06),
+    new THREE.BoxGeometry(railLen, 0.03, 2.94),
     new THREE.MeshStandardMaterial({ map: realRampMap, bumpMap: realG654Bump, bumpScale: 0.028, roughness: 0.88 })
   );
-  rampDeckMesh.position.set(rampCenterX, -DROP_H / 2 + 0.015, rampZ);
+  rampDeckMesh.position.set(rampCenterX, -DROP_H / 2 + 0.015, 5.56);
   rampDeckMesh.rotation.z = -slopeAngle;
   rampDeckMesh.receiveShadow = true;
   groundCoreGroup.add(rampDeckMesh);
+  const railZ = rampZ + rampW / 2 - 0.08; // Z = 7.02
   const railBar = new THREE.Mesh(new THREE.BoxGeometry(railLen, 0.08, 0.08), matGunmetal);
-  railBar.position.set(rampCenterX, -DROP_H / 2 + 0.92, rampZ + rampW / 2 - 0.08);
+  railBar.position.set(rampCenterX, -DROP_H / 2 + 0.92, railZ);
   railBar.rotation.z = -slopeAngle;
   groundCoreGroup.add(railBar);
   const railMid = new THREE.Mesh(new THREE.BoxGeometry(railLen, 0.05, 0.05), matBrushedSilver);
-  railMid.position.set(rampCenterX, -DROP_H / 2 + 0.48, rampZ + rampW / 2 - 0.08);
+  railMid.position.set(rampCenterX, -DROP_H / 2 + 0.48, railZ);
   railMid.rotation.z = -slopeAngle;
   groundCoreGroup.add(railMid);
   for (let i = 0; i <= 6; i++) {
     const t = i / 6;
-    const px = 3.6 + t * rampLen;
+    const px = rampStartX + t * rampLen;
     const py = -t * DROP_H;
-    addBox(groundCoreGroup, 0.07, 0.95, 0.07, px, py + 0.475, rampZ + rampW / 2 - 0.08, matGunmetal);
+    addBox(groundCoreGroup, 0.07, 0.95, 0.07, px, py + 0.475, railZ, matGunmetal);
+  }
+  // Continuous south drop-off guardrail enclosing the 3.65m turning landing (X=0.55..4.15, Z=7.02)
+  addBox(groundCoreGroup, 3.64, 0.08, 0.08, 2.35, 0.92, railZ, matGunmetal);
+  addBox(groundCoreGroup, 3.64, 0.05, 0.05, 2.35, 0.48, railZ, matBrushedSilver);
+  for (let gx of [0.56, 1.76, 2.96]) {
+    addBox(groundCoreGroup, 0.07, 0.95, 0.07, gx, 0.475, railZ, matGunmetal);
   }
 
   // Dark Charcoal F6 Entrance Mat outside Left 2m Staff Door
@@ -520,40 +551,55 @@
   addBox(groundCoreGroup, 0.08, 3.35, airlockD, -1.48, 1.675, -airlockD / 2, matGlassClear, false); // divider inside vestibule
   addBox(groundCoreGroup, 0.08, 3.35, airlockD, -0.52, 1.675, -airlockD / 2, matGlassClear, false);
   addBox(groundCoreGroup, 0.08, 3.35, airlockD,  3.45, 1.675, -airlockD / 2, matGlassClear, false);
-  // Sleek slim metallic framing on BOTH Outer (Z=+0.05) AND Inner (Z=-2.35) double doors — animated bi-parting panels!
+  // Sleek slim metallic framing on BOTH Outer (Z=+0.05) AND Inner (Z=-2.35) double doors — FULL-STROKE telescopic bi-parting panels!
   const airlockDoors = [];
   for (let dz of [0.05, -airlockD]) {
-    // Left 2m Staff Double Sliding Doors (bi-parting leaves)
+    // 1) Left 2m Staff Double Sliding Doors (FULL-STROKE bi-parting leaves retracting cleanly behind jamb & center pier!)
     addBox(groundCoreGroup, 1.98, 0.16, 0.14, -2.48, 3.26, dz, matBrushedSilver);
     const sL = new THREE.Group();
-    addBox(sL, 0.96, 3.18, 0.05, 0, 1.59, 0, matGlassClear, false);
-    addBox(sL, 0.04, 3.18, 0.08, 0.46, 1.59, 0, matBrushedSilver, false);
-    addBox(sL, 0.96, 0.06, 0.07, 0, 1.35, 0, new THREE.MeshBasicMaterial({ color: 0xf4f8fc }), false);
-    sL.position.set(-2.96, 0, dz); groundCoreGroup.add(sL);
+    addBox(sL, 0.94, 3.18, 0.05, 0, 1.59, 0, matGlassClear, false);
+    addBox(sL, 0.04, 3.18, 0.08, 0.45, 1.59, 0, matBrushedSilver, false);
+    addBox(sL, 0.94, 0.06, 0.07, 0, 1.35, 0, new THREE.MeshBasicMaterial({ color: 0xf4f8fc }), false);
+    sL.position.set(-2.95, 0, dz); groundCoreGroup.add(sL);
     const sR = new THREE.Group();
-    addBox(sR, 0.96, 3.18, 0.05, 0, 1.59, 0, matGlassClear, false);
-    addBox(sR, 0.04, 3.18, 0.08, -0.46, 1.59, 0, matBrushedSilver, false);
-    addBox(sR, 0.96, 0.06, 0.07, 0, 1.35, 0, new THREE.MeshBasicMaterial({ color: 0xf4f8fc }), false);
-    sR.position.set(-2.00, 0, dz); groundCoreGroup.add(sR);
-    airlockDoors.push({ type: "staff", z: dz, left: sL, right: sR, baseL: -2.96, baseR: -2.00, maxSlide: 0.72, openAmt: 0 });
+    addBox(sR, 0.94, 3.18, 0.05, 0, 1.59, 0, matGlassClear, false);
+    addBox(sR, 0.04, 3.18, 0.08, -0.45, 1.59, 0, matBrushedSilver, false);
+    addBox(sR, 0.94, 0.06, 0.07, 0, 1.35, 0, new THREE.MeshBasicMaterial({ color: 0xf4f8fc }), false);
+    sR.position.set(-2.01, 0, dz); groundCoreGroup.add(sR);
+    airlockDoors.push({
+      type: "staff", z: dz, openAmt: 0,
+      leaves: [
+        { mesh: sL, baseX: -2.95, deltaX: -0.92 },
+        { mesh: sR, baseX: -2.01, deltaX:  0.92 },
+      ],
+    });
 
-    // Right 4m Cargo/AGV Double Rapid Insulated Sliding Doors (bi-parting leaves)
-    addBox(groundCoreGroup, 3.92, 0.22, 0.18, 1.45, 3.28, dz, matGunmetal);
-    addBox(groundCoreGroup, 0.08, 3.2, 0.10, -0.46, 1.6, dz, matBrushedSilver, false);
-    addBox(groundCoreGroup, 0.08, 3.2, 0.10,  3.36, 1.6, dz, matBrushedSilver, false);
-    const cL = new THREE.Group();
-    addBox(cL, 1.90, 3.18, 0.06, 0, 1.59, 0, matGlassClear, false);
-    addBox(cL, 1.90, 0.26, 0.09, 0, 0.13, 0, matBrushedSilver, false);
-    addBox(cL, 0.05, 3.18, 0.09, 0.93, 1.59, 0, matBrushedSilver, false);
-    addBox(cL, 1.90, 0.07, 0.08, 0, 1.35, 0, new THREE.MeshBasicMaterial({ color: 0xe6eef5 }), false);
-    cL.position.set(0.50, 0, dz); groundCoreGroup.add(cL);
-    const cR = new THREE.Group();
-    addBox(cR, 1.90, 3.18, 0.06, 0, 1.59, 0, matGlassClear, false);
-    addBox(cR, 1.90, 0.26, 0.09, 0, 0.13, 0, matBrushedSilver, false);
-    addBox(cR, 0.05, 3.18, 0.09, -0.93, 1.59, 0, matBrushedSilver, false);
-    addBox(cR, 1.90, 0.07, 0.08, 0, 1.35, 0, new THREE.MeshBasicMaterial({ color: 0xe6eef5 }), false);
-    cR.position.set(2.40, 0, dz); groundCoreGroup.add(cR);
-    airlockDoors.push({ type: "cargo", z: dz, left: cL, right: cR, baseL: 0.50, baseR: 2.40, maxSlide: 1.45, openAmt: 0 });
+    // 2) Right 4m Cargo/AGV Double Rapid Insulated TELESCOPIC 4-Leaf Bi-Parting Sliding Doors (FULL 3.76m stroke, ZERO protrusion into Staff Door!)
+    addBox(groundCoreGroup, 3.92, 0.22, 0.22, 1.45, 3.28, dz, matGunmetal);
+    addBox(groundCoreGroup, 0.08, 3.2, 0.14, -0.46, 1.6, dz, matBrushedSilver, false);
+    addBox(groundCoreGroup, 0.08, 3.2, 0.14,  3.36, 1.6, dz, matBrushedSilver, false);
+    function makeCargoLeaf(w, edgeSide) {
+      const g = new THREE.Group();
+      addBox(g, w, 3.18, 0.05, 0, 1.59, 0, matGlassClear, false);
+      addBox(g, w, 0.26, 0.075, 0, 0.13, 0, matBrushedSilver, false);
+      addBox(g, 0.05, 3.18, 0.075, edgeSide * (w / 2 - 0.025), 1.59, 0, matBrushedSilver, false);
+      addBox(g, 0.035, 3.18, 0.065, -edgeSide * (w / 2 - 0.018), 1.59, 0, matGunmetal, false);
+      addBox(g, w, 0.07, 0.07, 0, 1.35, 0, new THREE.MeshBasicMaterial({ color: 0xe6eef5 }), false);
+      return g;
+    }
+    const cL1 = makeCargoLeaf(0.96,  1); cL1.position.set(0.97, 0, dz + 0.035); groundCoreGroup.add(cL1);
+    const cL2 = makeCargoLeaf(0.96,  1); cL2.position.set(0.02, 0, dz - 0.035); groundCoreGroup.add(cL2);
+    const cR1 = makeCargoLeaf(0.96, -1); cR1.position.set(1.93, 0, dz + 0.035); groundCoreGroup.add(cR1);
+    const cR2 = makeCargoLeaf(0.96, -1); cR2.position.set(2.88, 0, dz - 0.035); groundCoreGroup.add(cR2);
+    airlockDoors.push({
+      type: "cargo", z: dz, openAmt: 0,
+      leaves: [
+        { mesh: cL1, baseX: 0.97, deltaX: -1.88 },
+        { mesh: cL2, baseX: 0.02, deltaX: -0.93 },
+        { mesh: cR1, baseX: 1.93, deltaX:  1.88 },
+        { mesh: cR2, baseX: 2.88, deltaX:  0.93 },
+      ],
+    });
   }
   // Warm interior ceiling strip inside the double airlock chamber (visually illuminates the 2.35m thermal buffer!)
   addBox(groundCoreGroup, 6.4, 0.04, 0.10, 0, 3.32, -airlockD / 2, matLedWarm, false);
@@ -2143,7 +2189,7 @@
     sp.scale.set(spriteW, spriteW * (112 / cw), 1); sp.position.set(mid.x, mid.y + labelOffsetY, mid.z); parent.add(sp);
   }
   addDimensionLine(dimsInteriorGroup, [-10.8, 0.2, 3.8], [10.8, 0.2, 3.8], "大厅总面宽 21.6m (3×7.2m)", 0x38d2dc, 0.65, 5.4);
-  addDimensionLine(dimsInteriorGroup, [3.6, 0.2, 6.7], [16.6, -0.5, 6.7], "70cm重载顺墙缓坡 长13m (1:18.5)", 0xf59e0b, 0.85, 6.4);
+  addDimensionLine(dimsInteriorGroup, [4.15, 0.2, 7.35], [17.15, -0.5, 7.35], "70cm重载顺墙缓坡 长13m×净宽3.0m + 3.65×3.5m回转平台", 0xf59e0b, 0.85, 7.2);
   addDimensionLine(dimsInteriorGroup, [-11.6, 0.2, 0.0], [-11.6, 0.2, -9.0], "大厅净深 9.0m", 0x38d2dc, 0.65, 3.6);
   addDimensionLine(dimsInteriorGroup, [-3.4, 3.9, 0.5], [-1.5, 3.9, 0.5], "左双层员工门 2.0m", 0x60a5fa, 0.55, 3.6);
   addDimensionLine(dimsInteriorGroup, [-0.5, 3.9, 0.5], [3.4, 3.9, 0.5], "右双层货门 4.0m", 0xf59e0b, 0.55, 3.8);
@@ -2297,15 +2343,18 @@
     new THREE.Vector3(-4.1,  0, -12.35)
   ];
   const pathManual = [
-    new THREE.Vector3(15.2, -0.62, 5.0),
-    new THREE.Vector3(3.6,  0, 5.0),
-    new THREE.Vector3(2.45, 0, 5.0),
-    new THREE.Vector3(2.45, 0, 2.0),
-    new THREE.Vector3(2.45, 0, -6.4),
-    new THREE.Vector3(1.10, 0, -8.25),
-    new THREE.Vector3(1.10, 0, -10.4),
-    new THREE.Vector3(1.85, 0, -12.35),
-    new THREE.Vector3(4.1,  0, -12.35)
+    new THREE.Vector3(16.2, -0.65, 5.65),
+    new THREE.Vector3(4.25,  0.0,  5.65),
+    new THREE.Vector3(3.05,  0.0,  5.65),
+    new THREE.Vector3(2.15,  0.0,  5.30),
+    new THREE.Vector3(1.75,  0.0,  4.55),
+    new THREE.Vector3(1.85,  0.0,  3.55),
+    new THREE.Vector3(2.25,  0.0,  2.00),
+    new THREE.Vector3(2.25,  0.0, -6.40),
+    new THREE.Vector3(1.10,  0.0, -8.25),
+    new THREE.Vector3(1.10,  0.0, -10.4),
+    new THREE.Vector3(1.85,  0.0, -12.35),
+    new THREE.Vector3(4.10,  0.0, -12.35)
   ];
 
   // ---------- 14. CAMERA PRESETS (V5 BOUTIQUE ENTRANCE + 13F TOTEM + V4 FULL-FLOOR 80.43m × 27.0m) ----------
@@ -2572,8 +2621,8 @@
   let simTime = isGuideMode ? 4.8 : 0, lastTvUpdate = -1;
   function updateSlidingDoor(key, shouldOpen, dt) {
     const ed = elevatorDoors[key]; if (!ed) return;
-    ed.openAmt += ((shouldOpen ? 1 : 0) - ed.openAmt) * Math.min(1, dt * 4.5);
-    const shift = ed.openAmt * (ed.halfW * 1.45);
+    ed.openAmt += ((shouldOpen ? 1 : 0) - ed.openAmt) * Math.min(1, dt * 8.5);
+    const shift = ed.openAmt * (ed.halfW * 1.92);
     ed.d1.position.z = ed.zCenter - ed.halfW - shift; ed.d2.position.z = ed.zCenter + ed.halfW + shift;
   }
   function updateAgents(t, dt) {
@@ -2593,18 +2642,17 @@
     updateSlidingDoor("freight", manualCart.position.z < -10.4 && manualCart.position.x > 0.8, dt);
     updateSlidingDoor("emp", (emp1.position.z < -10.4 && emp1.position.x < -0.8) || (emp2.position.z < -10.4 && emp2.position.x < -0.8), dt);
 
-    // Proximity-based automatic double-layer airlock door opening (zero clipping with glass airlock doors!)
+    // Proximity-based automatic FULL-STROKE telescopic double-layer airlock door opening (zero clipping, full width!)
     airlockDoors.forEach((ad) => {
       let trig = false;
       if (ad.type === "staff") {
-        trig = Math.abs(emp1.position.z - ad.z) < 1.65 || Math.abs(emp2.position.z - ad.z) < 1.65;
+        trig = Math.abs(emp1.position.z - ad.z) < 2.85 || Math.abs(emp2.position.z - ad.z) < 2.85;
       } else {
-        trig = Math.abs(agv1.position.z - ad.z) < 1.85 || Math.abs(agv2.position.z - ad.z) < 1.85 ||
-               (manualCart.position.x < 3.6 && Math.abs(manualCart.position.z - ad.z) < 2.25);
+        trig = Math.abs(agv1.position.z - ad.z) < 3.15 || Math.abs(agv2.position.z - ad.z) < 3.15 ||
+               (manualCart.position.x < 4.5 && Math.abs(manualCart.position.z - ad.z) < 3.60);
       }
-      ad.openAmt += ((trig ? 1 : 0) - ad.openAmt) * Math.min(1, dt * 5.0);
-      ad.left.position.x  = ad.baseL - ad.openAmt * ad.maxSlide;
-      ad.right.position.x = ad.baseR + ad.openAmt * ad.maxSlide;
+      ad.openAmt += ((trig ? 1 : 0) - ad.openAmt) * Math.min(1, dt * 9.5);
+      ad.leaves.forEach((lf) => { lf.mesh.position.x = lf.baseX + ad.openAmt * lf.deltaX; });
     });
   }
   updateAgents(simTime, 1.0);
