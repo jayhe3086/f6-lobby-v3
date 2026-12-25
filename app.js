@@ -1486,49 +1486,88 @@
     ctx.restore();
   }
 
-  // 1) ★ V6 CHOSEN DESIGN (67304005.jpg): Matte-Charcoal Architectural Steel Portal + Warm Hinoki Wood Soffit + Warm Metallic LD·MULTI 浪迪袜业
-  const matPortalCharcoal = new THREE.MeshStandardMaterial({ color: 0x2a2f36, roughness: 0.44, metalness: 0.46, envMapIntensity: 0.85 });
-  const matPortalTrimLip  = new THREE.MeshStandardMaterial({ color: 0x1e2228, roughness: 0.36, metalness: 0.55 });
+  // 1) ★ V7 CHOSEN PROJECTING CANOPY ROOF ("大门挑檐雨棚顶", 6d927a12.jpg):
+  //    Deep 3.85m projecting Matte-Charcoal Steel Roof Box spanning from glass wall (Z=0.0) ALL THE WAY OUT past front columns (Z=+3.85m)
+  //    with a HUGE visible warm hinoki wood-plank ceiling soffit + 6 recessed 2700K warm LED downlights + matte-charcoal square front pillars!
+  const matPortalCharcoal = new THREE.MeshStandardMaterial({ color: 0x262b32, roughness: 0.44, metalness: 0.44, envMapIntensity: 0.80 });
+  const matPortalTrimLip  = new THREE.MeshStandardMaterial({ color: 0x1a1e24, roughness: 0.36, metalness: 0.55 });
   const matEmeraldPlaque  = new THREE.MeshStandardMaterial({ color: 0x1d5c48, roughness: 0.38, metalness: 0.14 });
-  const portalFasciaY = 4.06;
-  // Crisp rectilinear matte-charcoal portal beam (with top recessed cornice reveal + warm hinoki wood ceiling soffit underside!)
-  addBox(boutiqueEntranceGroup, 7.56, 0.72, 0.96, 0, portalFasciaY, 0.42, matPortalCharcoal);
-  addBox(boutiqueEntranceGroup, 7.66, 0.08, 1.04, 0, portalFasciaY + 0.38, 0.44, matPortalTrimLip);
-  addBox(boutiqueEntranceGroup, 7.22, 0.08, 0.88, 0, portalFasciaY - 0.36, 0.40, matHinokiCedar, false);
-  for (let sx = -3.45; sx <= 3.45; sx += 0.16) {
-    addBox(boutiqueEntranceGroup, 0.04, 0.03, 0.82, sx, portalFasciaY - 0.40, 0.40, matHinokiCedar, false);
-  }
-  // Matte-charcoal architectural square portal pillars flanking the glass doors cleanly (replacing shiny silver frame!)
-  addBox(boutiqueEntranceGroup, 0.38, 3.74, 0.92, -3.58, 1.87, 0.42, matPortalCharcoal);
-  addBox(boutiqueEntranceGroup, 0.38, 3.74, 0.92,  3.58, 1.87, 0.42, matPortalCharcoal);
-  addBox(boutiqueEntranceGroup, 6.80, 0.04, 0.08, 0, portalFasciaY - 0.41, 0.72, matLedWarm, false);
-  addInteriorLight(0.0, 3.35, 0.85, 0xffd59e, 0.85, 7.5);
+  const woodSoffitTex = makeCanvasTex(1024, 512, (ctx, w, h) => {
+    ctx.fillStyle = "#c89b6a"; ctx.fillRect(0, 0, w, h);
+    const planks = 18, ph = h / planks;
+    for (let i = 0; i < planks; i++) {
+      const shade = (i % 3 === 0) ? 8 : (i % 2 === 0 ? -7 : 2);
+      ctx.fillStyle = `rgb(${198 + shade},${154 + shade},${106 + shade})`;
+      ctx.fillRect(0, i * ph, w, ph - 2);
+      ctx.fillStyle = "rgba(62,38,18,0.42)";
+      ctx.fillRect(0, (i + 1) * ph - 2, w, 2);
+      // Subtle horizontal wood grain streaks
+      ctx.fillStyle = "rgba(255,240,215,0.08)";
+      ctx.fillRect(0, i * ph + ph * 0.25, w, 3);
+    }
+  }).tex;
+  const matWoodSoffit = new THREE.MeshStandardMaterial({ map: woodSoffitTex, color: 0xefd8bd, roughness: 0.62, metalness: 0.04 });
 
-  // Warm-champagne / pearl-white dimensional lettering centered on matte-charcoal steel beam: LD · MULTI  浪迪袜业
-  const boutiquePortalSignTex = makeCanvasTex(1800, 240, (ctx, w, h) => {
+  const canopyBotY = 3.88, canopyH = 0.86, canopyMidY = canopyBotY + canopyH / 2; // Y=3.88..4.74
+  const canopyZ0 = -0.15, canopyZ1 = 3.92, canopyD = canopyZ1 - canopyZ0, canopyMidZ = (canopyZ0 + canopyZ1) / 2;
+  const canopyW = 8.16; // X = -4.08 .. +4.08 cleanly enclosing both front portico columns (X=±3.6)!
+
+  // Main deep projecting matte-charcoal canopy roof slab & perimeter fascia box
+  addBox(boutiqueEntranceGroup, canopyW, canopyH, canopyD, 0, canopyMidY, canopyMidZ, matPortalCharcoal);
+  // Crisp dark top cornice drip-edge cap + recessed groove line along front & sides (exact 6d927a12.jpg detail!)
+  addBox(boutiqueEntranceGroup, canopyW + 0.14, 0.09, canopyD + 0.12, 0, canopyBotY + canopyH + 0.045, canopyMidZ, matPortalTrimLip);
+  addBox(boutiqueEntranceGroup, canopyW + 0.06, 0.06, canopyD + 0.06, 0, canopyBotY + 0.03, canopyMidZ, matPortalTrimLip);
+
+  // ★ HUGE VISIBLE WARM HINOKI CEDAR WOOD CEILING SOFFIT covering ENTIRE 7.5m × 3.8m underside of projecting roof!
+  const soffitPlane = new THREE.Mesh(new THREE.PlaneGeometry(canopyW - 0.56, canopyD - 0.30), matWoodSoffit);
+  soffitPlane.rotation.x = Math.PI / 2;
+  soffitPlane.position.set(0, canopyBotY - 0.008, canopyMidZ - 0.04);
+  boutiqueEntranceGroup.add(soffitPlane);
+  // Recessed perimeter warm cedar soffit trim lip
+  addBox(boutiqueEntranceGroup, canopyW - 0.42, 0.08, 0.14, 0, canopyBotY - 0.03, canopyZ1 - 0.16, matHinokiCedar, false);
+  // 6 Recessed 2700K Warm Architectural LED Downlights embedded cleanly in the warm wood canopy ceiling!
+  const matDownlight = new THREE.MeshBasicMaterial({ color: 0xfff0d0 });
+  for (let dlx of [-2.35, 0.0, 2.35]) {
+    for (let dlz of [1.15, 2.85]) {
+      const bezel = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.02, 16), matPortalTrimLip);
+      bezel.position.set(dlx, canopyBotY - 0.014, dlz); boutiqueEntranceGroup.add(bezel);
+      const bulb = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.024, 16), matDownlight);
+      bulb.position.set(dlx, canopyBotY - 0.018, dlz); boutiqueEntranceGroup.add(bulb);
+    }
+  }
+  // Hidden warm linear cove wash tucked right behind the front lip + warm grazing point lights under the projecting wood roof!
+  addBox(boutiqueEntranceGroup, canopyW - 0.72, 0.03, 0.06, 0, canopyBotY - 0.02, canopyZ1 - 0.24, matLedWarm, false);
+  addInteriorLight(-1.8, 3.42, 2.2, 0xffd59c, 0.85, 8.5);
+  addInteriorLight( 1.8, 3.42, 2.2, 0xffd59c, 0.85, 8.5);
+
+  // ★ TWO BOLD MATTE-CHARCOAL SQUARE FRONT CANOPY COLUMNS (0.94m cleanly wraps 100% of existing 0.88m portico columns at X=±3.6, Z=3.55!)
+  addBox(boutiqueEntranceGroup, 0.94, canopyBotY + 0.02, 0.94, -3.60, canopyBotY / 2, 3.55, matPortalCharcoal);
+  addBox(boutiqueEntranceGroup, 0.94, canopyBotY + 0.02, 0.94,  3.60, canopyBotY / 2, 3.55, matPortalCharcoal);
+  addBox(boutiqueEntranceGroup, 1.02, 0.14, 1.02, -3.60, 0.07, 3.55, matPortalTrimLip);
+  addBox(boutiqueEntranceGroup, 1.02, 0.14, 1.02,  3.60, 0.07, 3.55, matPortalTrimLip);
+  addBox(boutiqueEntranceGroup, 0.34, 3.86, 0.84, -3.52, 1.93, 0.36, matPortalCharcoal);
+  addBox(boutiqueEntranceGroup, 0.34, 3.86, 0.84,  3.52, 1.93, 0.36, matPortalCharcoal);
+
+  // ★ BOLD WARM-PEARL METALLIC LETTERING CENTERED RIGHT ON THE OUTER PROJECTING CANOPY FASCIA (Z = +3.94, exact 6d927a12.jpg!)
+  const boutiquePortalSignTex = makeCanvasTex(2048, 280, (ctx, w, h) => {
     ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#f2ebe0";
-    ctx.shadowColor = "rgba(255,220,165,0.65)"; ctx.shadowBlur = 16;
-    ctx.font = '700 102px "Inter", "Microsoft YaHei", sans-serif';
+    ctx.fillStyle = "#f4ede2";
+    ctx.shadowColor = "rgba(255,222,170,0.72)"; ctx.shadowBlur = 18;
+    ctx.font = '700 122px "Inter", "Microsoft YaHei", sans-serif';
     ctx.textAlign = "center"; ctx.textBaseline = "middle";
     ctx.fillText("LD · MULTI   浪迪袜业", w / 2, h / 2 + 4);
   }).tex;
   const boutiquePortalSignMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(5.8, 0.78),
+    new THREE.PlaneGeometry(6.4, 0.88),
     new THREE.MeshBasicMaterial({ map: boutiquePortalSignTex, transparent: true })
   );
-  boutiquePortalSignMesh.position.set(0.0, portalFasciaY + 0.02, 0.92);
+  boutiquePortalSignMesh.position.set(0.0, canopyMidY + 0.01, canopyZ1 + 0.015);
   boutiqueEntranceGroup.add(boutiquePortalSignMesh);
 
-  // Outer Portico Matching Matte-Charcoal Architectural Fascia + Warm Hinoki Underside (cohesive with 67304005.jpg, ZERO duplicate text!)
-  addBox(buildingBoutiqueGroup, 7.56, 0.36, 0.48, 0, 5.46, 3.62, matPortalCharcoal);
-  addBox(buildingBoutiqueGroup, 7.64, 0.07, 0.54, 0, 5.66, 3.64, matPortalTrimLip);
-  addBox(buildingBoutiqueGroup, 7.20, 0.08, 0.42, 0, 5.25, 3.60, matHinokiCedar, false);
-  addBox(buildingBoutiqueGroup, 7.00, 0.035, 0.06, 0, 5.20, 3.74, matLedWarm, false);
-  // Subtle dark-charcoal architectural spandrel band lining 1F outer bay header cleanly
-  addBox(buildingBoutiqueGroup, 21.6, 0.52, 0.14, 0, 5.56, 0.10, matPortalCharcoal);
+  // Subtle dark-charcoal architectural spandrel band lining 1F outer bay header cleanly (in building mode)
+  addBox(buildingBoutiqueGroup, 21.6, 0.56, 0.14, 0, 5.56, 0.10, matPortalCharcoal);
 
-  // 2) ★ V6 CHOSEN STACKED SIDE SIGN PAIR ON LEFT PORTAL PILLAR (Top: glowing square 棉小妹® | Bottom: emerald 浪迪智慧工厂!)
+  // 2) ★ STACKED SIDE SIGN PAIR MOUNTED RIGHT ON THE OUTER-LEFT CHARCOAL CANOPY COLUMN (Top: 棉小妹® | Bottom: 浪迪智慧工厂!)
   const cottonSqTex = makeCanvasTex(512, 512, (ctx, w, h) => {
     ctx.fillStyle = "#fdf7ea"; ctx.fillRect(0, 0, w, h);
     ctx.strokeStyle = "#d9c8a9"; ctx.lineWidth = 10; ctx.strokeRect(12, 12, w - 24, h - 24);
@@ -1552,24 +1591,20 @@
 
   function addStackedBoutiqueSideSigns(parent, x, y, z) {
     const fg = new THREE.Group();
-    // Steel wall-mount brackets
-    addBox(fg, 0.20, 0.05, 0.05, 0.42, 0.20, 0, matPortalTrimLip, false);
-    addBox(fg, 0.20, 0.05, 0.05, 0.42, -0.20, 0, matPortalTrimLip, false);
-    // Upper square frosted glowing lightbox: 棉小妹®
-    addBox(fg, 0.68, 0.68, 0.13, 0, 0.04, 0, [matPortalCharcoal, matPortalCharcoal, matPortalCharcoal, matPortalCharcoal, matCottonSq, matCottonSq]);
-    // Directly underneath (tight crisp gap): emerald green plaque 浪迪智慧工厂
-    addBox(fg, 0.68, 0.20, 0.10, 0, -0.44, 0, [matEmeraldPlaque, matEmeraldPlaque, matEmeraldPlaque, matEmeraldPlaque, matEmeraldSub, matEmeraldSub]);
+    addBox(fg, 0.24, 0.05, 0.05, 0.46, 0.20, 0, matPortalTrimLip, false);
+    addBox(fg, 0.24, 0.05, 0.05, 0.46, -0.20, 0, matPortalTrimLip, false);
+    addBox(fg, 0.74, 0.74, 0.14, 0, 0.04, 0, [matPortalCharcoal, matPortalCharcoal, matPortalCharcoal, matPortalCharcoal, matCottonSq, matCottonSq]);
+    addBox(fg, 0.74, 0.22, 0.11, 0, -0.48, 0, [matEmeraldPlaque, matEmeraldPlaque, matEmeraldPlaque, matEmeraldPlaque, matEmeraldSub, matEmeraldSub]);
     fg.position.set(x, y, z);
     parent.add(fg);
   }
-  addStackedBoutiqueSideSigns(boutiqueEntranceGroup, -4.18, 3.12, 0.65);
-  addStackedBoutiqueSideSigns(buildingBoutiqueGroup, -4.24, 3.15, 3.55);
+  // Mount cleanly on the outer-left charcoal canopy pillar facing visitors directly!
+  addStackedBoutiqueSideSigns(boutiqueEntranceGroup, -4.56, 3.22, 3.60);
 
-  // Subtle warm lantern glow near left entry steps
   const lanternGrp = new THREE.Group();
   lanternGrp.visible = false;
   boutiqueEntranceGroup.add(lanternGrp);
-  addInteriorLight(-4.15, 2.95, 3.85, 0xffd79e, 0.55, 6.0);
+  addInteriorLight(-4.40, 3.05, 4.05, 0xffd79e, 0.60, 6.5);
 
   // 3) ★ HERO OUTDOOR ULTRA-SLIM 13F–1F DIRECTORY + LIVE ANIMATED VERTICAL LED + TOGGLEABLE TAIPEI MINI GLASS SOCK VITRINE
   const totemGroup = new THREE.Group();
@@ -2375,7 +2410,7 @@
 
   // ---------- 14. CAMERA PRESETS (V5 BOUTIQUE ENTRANCE + 13F TOTEM + V4 FULL-FLOOR 80.43m × 27.0m) ----------
   const CAM_PRESETS = {
-    boutique_gate:  { pos: [-2.4, 2.05, 16.0],   target: [-2.1, 1.55, 3.2],   building: true,  ceiling: true,  fov: 48 },
+    boutique_gate:  { pos: [-2.8, 1.78, 16.4],   target: [-1.6, 2.15, 2.4],   building: true,  ceiling: true,  fov: 48 },
     totem_closeup:  { pos: [-4.20, 1.15, 11.75], target: [-5.40, 0.78, 7.55], building: true,  ceiling: true,  fov: 44 },
     cutaway:        { pos: [0.0, 42.0, 44.0],    target: [0.0, 0.5, -12.0],   building: false, ceiling: false, fov: 48 },
     warehouse_east: { pos: [26.5, 19.5, 13.5],   target: [25.0, 1.0, -13.5],  building: false, ceiling: false, fov: 48 },
@@ -2422,7 +2457,7 @@
       btnAnim.classList.toggle("active", isAnimPlaying);
       btnWinter.classList.toggle("active", isWinterMode);
       btnNight.classList.toggle("active", isNightMode);
-      liveModeTag.textContent = isBuildingMode ? (isBoutiqueOn ? "V6炭黑原木正门" : "13层整楼") : (isCeilingVisible ? "V4室内含顶棚" : "V4全层剖视");
+      liveModeTag.textContent = isBuildingMode ? (isBoutiqueOn ? "V7悬挑原木大门顶" : "13层整楼") : (isCeilingVisible ? "V4室内含顶棚" : "V4全层剖视");
     }
   }
 
@@ -2570,9 +2605,9 @@
   }
 
   const GALLERY = [
-    { src: "./assets/v11_f1_exact_f6_charcoal_twin_day.jpg",  title: "★ V6-01｜选定款实物正门 1:1（日间）：深炭灰钢门框 + 原木吊顶 + LD·MULTI 浪迪袜业 + 叠挂棉小妹®/浪迪智慧工厂 + 双立牌" },
-    { src: "./assets/v11_f2_exact_f6_charcoal_twin_dusk.jpg", title: "★ V6-02｜选定款实物正门 1:1（17:45 傍晚）：炭黑钢框暖木顶 2700K 暮色光晕 + 发光棉小妹®与 13F 双立牌" },
-    { src: "./assets/v11_f3_exact_f6_charcoal_3blade_day.jpg",title: "★ V6-03｜选定款实物正门 1:1（三片式备选）：同款炭黑原木正门 + 三片式（13F 导视 + 竖屏 LED + 迷你袜艺玻璃橱窗）" },
+    { src: "./assets/v12_c1_canopy_roof_day.jpg",            title: "★ V7-01｜3.8m 悬挑炭黑原木大门顶（日间）：深炭灰大门雨棚顶 + 完整原木吊顶筒灯 + 方柱 + 13F 双立牌" },
+    { src: "./assets/v12_c2_canopy_roof_dusk.jpg",           title: "★ V7-02｜3.8m 悬挑炭黑原木大门顶（17:45 傍晚）：原木顶 2700K 暖光筒灯 + 发光棉小妹®与 13F 双立牌" },
+    { src: "./assets/v12_c3_canopy_roof_3blade_day.jpg",     title: "★ V7-03｜3.8m 悬挑炭黑原木大门顶（三片式备选）：同款大门挑檐顶 + 三片式（13F 导视 + LED + 袜艺橱窗）" },
     { src: "./assets/v10_e4_exact_realgate_kyoto_dusk.jpg",   title: "★ V6-04｜实物厂区大门 1:1（傍晚）：左保安亭+中车道+右实拍米白原楼 · 京都微庭院与发光双立牌" },
     { src: "./assets/v5_01_real_f6_jp_microreno.jpg",         title: "★ V6-05｜实物 F6 侧角原图 1:1 修正版：零虚构街角 · 保连续主楼/蓝绿楼梯间/真实抬杆与 13F 双立牌" },
     { src: "./assets/v5_03_13f_twinblade_closeup.jpg",        title: "★ V6-06｜户外 13F–1F 超薄 15cm 拉丝钛钢双立牌 + P2.5 竖屏 LED 精工打样特写" },
