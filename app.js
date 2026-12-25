@@ -15,8 +15,9 @@
 
   const urlParams = new URLSearchParams(window.location.search);
   const isGuideMode = urlParams.get("guide") === "1";
+  const isPhotoMode = urlParams.get("photo") === "1";
 
-  if (isGuideMode) {
+  if (isGuideMode || isPhotoMode) {
     document.querySelectorAll(".top-bar, .spec-panel, .legend-float, .camera-dock, .gallery-modal").forEach((el) => {
       el.style.display = "none";
     });
@@ -25,9 +26,9 @@
   const container = document.getElementById("canvas-container");
 
   const scene = new THREE.Scene();
-  const bgHex = isGuideMode ? 0xe8edf3 : 0x131d2d;
+  const bgHex = (isGuideMode || isPhotoMode) ? 0xd8e4f0 : 0xcbd9e8;
   scene.background = new THREE.Color(bgHex);
-  if (!isGuideMode) scene.fog = new THREE.FogExp2(0x131d2d, 0.0042);
+  if (!isGuideMode) scene.fog = new THREE.FogExp2(bgHex, isPhotoMode ? 0.0026 : 0.0022);
 
   const initFov = parseFloat(urlParams.get("fov")) || 48;
   const camera = new THREE.PerspectiveCamera(initFov, window.innerWidth / window.innerHeight, 0.1, 450);
@@ -133,6 +134,13 @@
   const realPebbleMap    = loadTileTex("./materials/tex_yuhuashi_pebbles.jpg", 2, 6);
   const realPebbleBump   = loadTileTex("./materials/tex_yuhuashi_pebbles_bump.jpg", 2, 6, false);
   const realSikaBump     = loadTileTex("./materials/tex_sika_purcem_bump.jpg", 8, 4, false);
+  const realPlazaG654Map = loadTileTex("./assets/tex_plaza_g654_tiled.jpg", 18, 5);
+  const realTotemLedTex  = texLoader.load("./assets/tex_totem_led_photo.jpg");
+  realTotemLedTex.anisotropy = 16;
+  if (THREE.sRGBEncoding) realTotemLedTex.encoding = THREE.sRGBEncoding;
+  const realTotemDirTex  = texLoader.load("./assets/tex_totem_dir_crisp.jpg");
+  realTotemDirTex.anisotropy = 16;
+  if (THREE.sRGBEncoding) realTotemDirTex.encoding = THREE.sRGBEncoding;
 
   // Materials (Upgraded to REAL Purchasable PBR Swatches with Studio Environment Reflections!)
   const matBrushedSilver = new THREE.MeshStandardMaterial({ color: 0xf4f7fb, map: realSilverMap, bumpMap: realSilverBump, bumpScale: 0.008, metalness: 0.62, roughness: 0.28, envMapIntensity: 1.25 });
@@ -203,54 +211,66 @@
     color: 0xf6f1e8, map: realTravMap, bumpMap: realTravBump, bumpScale: 0.022, roughness: 0.54, metalness: 0.04
   });
 
-  // ---------- 1. EXTERIOR PLAZA AT REAL -0.70m HEIGHT DROP! ----------
+  // ---------- 1. EXTERIOR PLAZA AT REAL -0.70m HEIGHT DROP! (REAL TILED G654 FLAMED GRANITE) ----------
   const DROP_H = 0.70; // REAL 70cm elevation drop!
   const plazaBase = new THREE.Mesh(
     new THREE.PlaneGeometry(240, 210),
-    new THREE.MeshStandardMaterial({ color: isGuideMode ? 0xdce2ea : 0x202938, roughness: 0.94 })
+    new THREE.MeshStandardMaterial({ color: 0xbac1ca, roughness: 0.92 })
   );
   plazaBase.rotation.x = -Math.PI / 2;
   plazaBase.position.set(0, -DROP_H - 0.04, -8);
   plazaBase.receiveShadow = true;
   scene.add(plazaBase);
 
-  if (!isGuideMode) {
-    const gridHelper = new THREE.GridHelper(180, 36, 0x31435c, 0x243144);
+  if (!isGuideMode && !isPhotoMode) {
+    const gridHelper = new THREE.GridHelper(180, 36, 0x9aa6b6, 0xadb7c4);
     gridHelper.position.set(0, -DROP_H - 0.02, -8);
     scene.add(gridHelper);
   }
 
-  const plazaTex = makeCanvasTex(1024, 512, (ctx, w, h) => {
-    ctx.fillStyle = "#c2c7ce"; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "rgba(70,80,95,0.20)"; ctx.lineWidth = 2;
-    for (let x = 0; x < w; x += 32) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
-    for (let y = 0; y < h; y += 32) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-  }).tex;
-  plazaTex.wrapS = plazaTex.wrapT = THREE.RepeatWrapping;
-  plazaTex.repeat.set(3, 1.5);
-  addBox(groundCoreGroup, 96, 0.08, 22, 0, -DROP_H, 10.5,
-    new THREE.MeshStandardMaterial({ map: plazaTex, roughness: 0.78 }), false);
+  addBox(groundCoreGroup, 140, 0.08, 32, 0, -DROP_H, 14.5,
+    new THREE.MeshStandardMaterial({ color: 0xd6dbe2, map: realPlazaG654Map, bumpMap: realG654Bump, bumpScale: 0.018, roughness: 0.84 }), false);
+  // Architectural park perimeter: granite curb, dark park asphalt road, low clipped park hedge & distant neighbor buildings (eliminates horizon void!)
+  addBox(exteriorWholeGroup, 220, 0.16, 0.45, 0, -DROP_H + 0.04, 30.6, matG654Granite, false);
+  addBox(exteriorWholeGroup, 240, 0.06, 26.0, 0, -DROP_H - 0.04, 43.8, new THREE.MeshStandardMaterial({ color: 0x3a4048, roughness: 0.92 }), false);
+  addBox(exteriorWholeGroup, 38, 1.35, 2.2, -62.0, -DROP_H + 0.65, -2.5, new THREE.MeshStandardMaterial({ color: 0x3b523d, roughness: 0.92 }), false);
+  addBox(exteriorWholeGroup, 38, 1.35, 2.2,  62.0, -DROP_H + 0.65, -2.5, new THREE.MeshStandardMaterial({ color: 0x3b523d, roughness: 0.92 }), false);
+  addBox(exteriorWholeGroup, 26, 28.0, 24.0, -68.0, 13.3, -18.0, new THREE.MeshStandardMaterial({ color: 0xd4d2cb, roughness: 0.86 }), false);
+  addBox(exteriorWholeGroup, 26, 28.0, 24.0,  68.0, 13.3, -18.0, new THREE.MeshStandardMaterial({ color: 0xd4d2cb, roughness: 0.86 }), false);
 
   // ---------- 2. FRONT APRON (0.70m HIGH, REAL G654 FLAMED GRANITE), 5 STEPS, LEFT ADA RAMP, AND ★ NEW 13.0m PARALLEL HEAVY-CARGO RAMP! ----------
   addBox(groundCoreGroup, 21.6, DROP_H, 3.6, 0, -DROP_H / 2, 1.8, matG654Granite, false);
 
-  // Left Existing Accessible Ramp along West side (X = -10.8..-3.6, parallel slope down toward West)
-  const leftRampLen = 7.2;
-  const leftRampMesh = new THREE.Mesh(
-    new THREE.BoxGeometry(leftRampLen, 0.16, 2.4),
-    matG654Granite
-  );
-  leftRampMesh.position.set(-7.2, -DROP_H / 2, 4.8);
-  leftRampMesh.rotation.z = Math.atan2(DROP_H, leftRampLen); // rises from west(-10.8) up to -3.6!
+  // Left Existing Accessible Ramp along West side (X = -10.8..-3.6, clean single triangular ExtrudeGeometry — ZERO Z-fighting/Moiré!)
+  const leftRampLen = 7.2, leftRampW = 2.4;
+  const leftRampShape = new THREE.Shape();
+  leftRampShape.moveTo(0, -DROP_H);
+  leftRampShape.lineTo(leftRampLen, -DROP_H);
+  leftRampShape.lineTo(leftRampLen, 0);
+  leftRampShape.closePath();
+  const leftRampGeo = new THREE.ExtrudeGeometry(leftRampShape, { depth: leftRampW, bevelEnabled: false });
+  const leftRampMesh = new THREE.Mesh(leftRampGeo, matG654Granite);
+  leftRampMesh.position.set(-10.8, 0, 3.6);
   leftRampMesh.receiveShadow = true;
+  leftRampMesh.castShadow = true;
   groundCoreGroup.add(leftRampMesh);
-  // Retaining wall under left ramp
-  addBox(groundCoreGroup, leftRampLen, DROP_H * 0.48, 2.38, -7.2, -DROP_H * 0.76, 4.8, matG654Granite, false);
+  const leftSlopeAngle = Math.atan2(DROP_H, leftRampLen);
+  const leftDeckMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(Math.hypot(leftRampLen, DROP_H), 0.025, leftRampW - 0.04),
+    new THREE.MeshStandardMaterial({ color: 0xd8dce2, map: realRampMap, bumpMap: realG654Bump, bumpScale: 0.02, roughness: 0.88 })
+  );
+  leftDeckMesh.position.set(-7.2, -DROP_H / 2 + 0.015, 4.8);
+  leftDeckMesh.rotation.z = leftSlopeAngle;
+  leftDeckMesh.receiveShadow = true;
+  groundCoreGroup.add(leftDeckMesh);
 
-  // Front Center 5 Granite Steps (5 steps × 14cm = 70cm drop! Real G654 flamed granite)
+  // Front Center 5 Granite Steps (5 steps × 14cm = 70cm drop! Real G654 flamed granite + warm architectural step-nosing LED strips)
+  const matStepLed = new THREE.MeshStandardMaterial({ color: 0xffe8bd, emissive: 0xffc978, emissiveIntensity: 0.15, roughness: 0.4 });
   for (let s = 0; s < 5; s++) {
     const sh = DROP_H - s * (DROP_H / 5);
-    addBox(groundCoreGroup, 5.2, sh, 0.36, -1.2, -DROP_H + sh / 2, 3.78 + s * 0.36, matG654Granite, false);
+    const sz = 3.78 + s * 0.36;
+    addBox(groundCoreGroup, 5.2, sh, 0.36, -1.2, -DROP_H + sh / 2, sz, matG654Granite, false);
+    addBox(boutiqueEntranceGroup, 5.12, 0.024, 0.025, -1.2, -DROP_H + sh - 0.025, sz + 0.185, matStepLed, false);
   }
 
   // ★ V3 NEW 70cm HEIGHT HEAVY-CARGO ALONG-WALL RAMP (1:18.5 = 5.4%, LENGTH = 13.0m, WIDTH = 2.8m!)
@@ -468,8 +488,10 @@
     return g;
   }
 
+  const silverCenterCols = [];
   colXs.forEach((x) => {
-    addCurvedSilverColumn(groundCoreGroup, x, 0.0, colH, 0.42);
+    const sc = addCurvedSilverColumn(groundCoreGroup, x, 0.0, colH, 0.42);
+    if (Math.abs(x) < 5) silverCenterCols.push(sc);
     addBox(groundCoreGroup, 0.65, colH, 0.65, x, colH / 2, -9.0, matTravertine);
   });
 
@@ -543,7 +565,7 @@
   for (let mx of [-9.0, -7.2, -5.4, -1.8, 0, 1.8, 5.4, 7.2, 9.0]) {
     const startY = (mx > -3.5 && mx < 3.5) ? portalH : 0;
     const mh = colH - startY;
-    addBox(groundCoreGroup, 0.07, mh, 0.12, mx, startY + mh / 2, 0, matGunmetal, false);
+    addBox(groundCoreGroup, 0.05, mh, 0.09, mx, startY + mh / 2, 0, matGunmetal, false);
   }
   addBox(groundCoreGroup, 21.6, 0.14, 0.16, 0, colH - 0.07, 0, matGunmetal, false);
 
@@ -665,31 +687,33 @@
     return g;
   }
 
-  // Real Sculpted Organic Bonsai Tree (Curved Gnarled Tube Trunk + Layered Foliage Clouds — ZERO blocky cones!)
+  // Refined Architectural Japanese Olive/Bamboo Vessel (muted sage-olive — replaces cartoonish green discs!)
   function addMinimalPotPlant(parent, x, z, scale = 1.0) {
     const g = new THREE.Group();
-    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.32 * scale, 0.24 * scale, 0.50 * scale, 22), matTravertineVeined);
-    pot.position.y = 0.25 * scale; pot.castShadow = true; g.add(pot);
-    const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.29 * scale, 0.29 * scale, 0.04 * scale, 18), matPebbleWhite);
-    soil.position.y = 0.49 * scale; g.add(soil);
-    const matBark = new THREE.MeshStandardMaterial({ color: 0x523c2a, roughness: 0.9 });
-    const curve = new THREE.CatmullRomCurve3([
-      new THREE.Vector3(0, 0.48 * scale, 0),
-      new THREE.Vector3(0.08 * scale, 0.82 * scale, 0.04 * scale),
-      new THREE.Vector3(-0.06 * scale, 1.15 * scale, -0.05 * scale),
-      new THREE.Vector3(0.04 * scale, 1.48 * scale, 0.02 * scale),
-    ]);
-    const trunk = new THREE.Mesh(new THREE.TubeGeometry(curve, 14, 0.036 * scale, 8, false), matBark);
-    trunk.castShadow = true; g.add(trunk);
-    const pads = [
-      [0.24, 1.12, 0.12, 0.26], [-0.22, 1.28, -0.10, 0.28], [0.16, 1.44, -0.14, 0.24],
-      [-0.08, 1.56, 0.12, 0.30], [0.05, 1.66, 0.0, 0.26]
+    const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28 * scale, 0.22 * scale, 0.56 * scale, 24), matTravertineVeined);
+    pot.position.y = 0.28 * scale; pot.castShadow = true; g.add(pot);
+    const soil = new THREE.Mesh(new THREE.CylinderGeometry(0.25 * scale, 0.25 * scale, 0.04 * scale, 18), matPebbleWhite);
+    soil.position.y = 0.55 * scale; g.add(soil);
+    const matStem = new THREE.MeshStandardMaterial({ color: 0x5c4c3c, roughness: 0.88 });
+    const matOlive1 = new THREE.MeshStandardMaterial({ color: 0x4b634a, roughness: 0.82 });
+    const matOlive2 = new THREE.MeshStandardMaterial({ color: 0x627a5d, roughness: 0.80 });
+    const stems = [
+      [[0, 0.55, 0], [0.06, 0.98, 0.04], [0.14, 1.48, 0.06]],
+      [[-0.04, 0.55, 0.02], [-0.11, 1.05, -0.05], [-0.18, 1.56, -0.08]],
+      [[0.03, 0.55, -0.03], [0.02, 1.15, -0.08], [0.05, 1.72, -0.02]],
     ];
-    pads.forEach(([lx, ly, lz, lr], i) => {
-      const leaf = new THREE.Mesh(new THREE.SphereGeometry(lr * scale, 12, 10), i % 2 === 0 ? matPlantDark : matPlantLight);
-      leaf.scale.set(1.35, 0.48, 1.15);
-      leaf.position.set(lx * scale, ly * scale, lz * scale);
-      leaf.castShadow = true; g.add(leaf);
+    stems.forEach((pts, si) => {
+      const curve = new THREE.CatmullRomCurve3(pts.map(([px, py, pz]) => new THREE.Vector3(px * scale, py * scale, pz * scale)));
+      const tr = new THREE.Mesh(new THREE.TubeGeometry(curve, 12, 0.014 * scale, 6, false), matStem);
+      tr.castShadow = true; g.add(tr);
+      const top = pts[2];
+      for (let k = 0; k < 6; k++) {
+        const ang = (k / 6) * Math.PI * 2 + si * 0.9;
+        const leaf = new THREE.Mesh(new THREE.DodecahedronGeometry(0.11 * scale, 0), k % 2 === 0 ? matOlive1 : matOlive2);
+        leaf.scale.set(1.2, 0.65, 1.0);
+        leaf.position.set((top[0] + Math.cos(ang) * 0.14) * scale, (top[1] + (k % 3 - 1) * 0.08) * scale, (top[2] + Math.sin(ang) * 0.14) * scale);
+        leaf.castShadow = true; g.add(leaf);
+      }
     });
     g.position.set(x, 0, z); parent.add(g);
     return g;
@@ -1303,16 +1327,30 @@
 
   // ---------- 10. FULL 12-STORY EXTERIOR BUILDING ----------
   const wingFacadeTex = makeCanvasTex(512, 1024, (ctx, w, h) => {
-    ctx.fillStyle = "#dfe1e3"; ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "rgba(130,138,148,0.22)"; ctx.lineWidth = 1;
+    ctx.fillStyle = "#dcd7cd"; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "rgba(110,104,95,0.22)"; ctx.lineWidth = 1.2;
     for (let y = 0; y < h; y += 22) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    for (let x = 0; x < w; x += 28) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
     const rows = 11, cols = 6, rh = h / rows, cw = w / cols;
     for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
-      ctx.fillStyle = "#314252"; ctx.fillRect(c * cw + 14, r * rh + 18, cw - 28, rh * 0.56);
+      ctx.fillStyle = "#2d3e4e"; ctx.fillRect(c * cw + 14, r * rh + 18, cw - 28, rh * 0.56);
       ctx.strokeStyle = "#8d96a2"; ctx.lineWidth = 3; ctx.strokeRect(c * cw + 14, r * rh + 18, cw - 28, rh * 0.56);
       ctx.beginPath(); ctx.moveTo(c * cw + cw / 2, r * rh + 18); ctx.lineTo(c * cw + cw / 2, r * rh + 18 + rh * 0.56); ctx.stroke();
     }
   }).tex;
+  const wallTileTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = "#dcd7ce"; ctx.fillRect(0, 0, w, h);
+    for (let r = 0; r < 8; r++) for (let c = 0; c < 4; c++) {
+      const v = ((r * 7 + c * 13) % 5) * 2 - 4;
+      ctx.fillStyle = `rgb(${218 + v},${213 + v},${204 + v})`;
+      ctx.fillRect(c * 128 + 2, r * 64 + 2, 124, 60);
+    }
+    ctx.strokeStyle = "rgba(95,90,82,0.26)"; ctx.lineWidth = 2;
+    for (let y = 0; y <= h; y += 64) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+    for (let x = 0; x <= w; x += 128) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+  }).tex;
+  wallTileTex.wrapS = wallTileTex.wrapT = THREE.RepeatWrapping;
+  wallTileTex.repeat.set(3, 2);
   const curtainTex = makeCanvasTex(512, 1024, (ctx, w, h) => {
     ctx.fillStyle = "#3c5e78"; ctx.fillRect(0, 0, w, h);
     const rows = 11, rh = h / rows;
@@ -1326,9 +1364,9 @@
     for (let c = 0; c <= 12; c++) { ctx.beginPath(); ctx.moveTo((c / 12) * w, 0); ctx.lineTo((c / 12) * w, h); ctx.stroke(); }
     for (let r = 0; r <= rows; r++) { ctx.beginPath(); ctx.moveTo(0, r * rh); ctx.lineTo(w, r * rh); ctx.stroke(); }
   }).tex;
-  const matWingFacade = new THREE.MeshStandardMaterial({ map: wingFacadeTex, roughness: 0.72 });
+  const matWingFacade = new THREE.MeshStandardMaterial({ map: wingFacadeTex, roughness: 0.74 });
   const matCenterCurtain = new THREE.MeshStandardMaterial({ map: curtainTex, roughness: 0.22, metalness: 0.55 });
-  const matWallPlain = new THREE.MeshStandardMaterial({ color: 0xd9dce0, roughness: 0.8 });
+  const matWallPlain = new THREE.MeshStandardMaterial({ color: 0xe4e0d8, map: wallTileTex, roughness: 0.78 });
 
   const wingW = (80.43 - 21.6) / 2;
   addBox(exteriorWholeGroup, wingW, 5.6 + DROP_H, 27.0, -10.8 - wingW / 2, (5.6 - DROP_H) / 2, -13.5, matWallPlain);
@@ -1342,8 +1380,14 @@
   addBox(exteriorWholeGroup, 80.8, 1.4, 27.4, 0, 52.5, -13.5, matWallPlain);
   addBox(exteriorWholeGroup, 22.0, 0.85, 3.9, 0, 9.8, 1.85, matWallPlain);
   colXs.forEach((x) => {
-    addCurvedSilverColumn(exteriorWholeGroup, x, 3.55, 5.6, 0.44);
-    addBox(exteriorWholeGroup, 0.82, 4.1, 0.82, x, 7.65, 3.55, matWallPlain);
+    const fc = addCurvedSilverColumn(exteriorWholeGroup, x, 3.55, 5.6, 0.44);
+    if (Math.abs(x) < 5) {
+      silverCenterCols.push(fc);
+      // Upper 2F+ structural white-beige pier meets canopy roof cleanly at Y=4.74 (ZERO silver cylinder piercing roof!)
+      addBox(exteriorWholeGroup, 0.84, 4.96, 0.84, x, 7.22, 3.55, matWallPlain);
+    } else {
+      addBox(exteriorWholeGroup, 0.82, 4.1, 0.82, x, 7.65, 3.55, matWallPlain);
+    }
   });
   for (let rx of [-7.2, -3.6, 0, 3.6, 7.2]) addBox(exteriorWholeGroup, 0.35, 0.45, 3.6, rx, 9.2, 1.8, matConcrete);
 
@@ -1509,8 +1553,8 @@
   const matWoodSoffit = new THREE.MeshStandardMaterial({ map: woodSoffitTex, color: 0xefd8bd, roughness: 0.62, metalness: 0.04 });
 
   const canopyBotY = 3.88, canopyH = 0.86, canopyMidY = canopyBotY + canopyH / 2; // Y=3.88..4.74
-  const canopyZ0 = -0.15, canopyZ1 = 3.92, canopyD = canopyZ1 - canopyZ0, canopyMidZ = (canopyZ0 + canopyZ1) / 2;
-  const canopyW = 8.16; // X = -4.08 .. +4.08 cleanly enclosing both front portico columns (X=±3.6)!
+  const canopyZ0 = -0.35, canopyZ1 = 4.06, canopyD = canopyZ1 - canopyZ0, canopyMidZ = (canopyZ0 + canopyZ1) / 2;
+  const canopyW = 8.24; // X = -4.12 .. +4.12 cleanly enclosing both front & rear charcoal square columns!
 
   // Main deep projecting matte-charcoal canopy roof slab & perimeter fascia box
   addBox(boutiqueEntranceGroup, canopyW, canopyH, canopyD, 0, canopyMidY, canopyMidZ, matPortalCharcoal);
@@ -1540,13 +1584,16 @@
   addInteriorLight(-1.8, 3.42, 2.2, 0xffd59c, 0.85, 8.5);
   addInteriorLight( 1.8, 3.42, 2.2, 0xffd59c, 0.85, 8.5);
 
-  // ★ TWO BOLD MATTE-CHARCOAL SQUARE FRONT CANOPY COLUMNS (0.94m cleanly wraps 100% of existing 0.88m portico columns at X=±3.6, Z=3.55!)
+  // ★ FOUR SEAMLESS MATTE-CHARCOAL SQUARE CANOPY COLUMNS (Front Z=3.55 + Rear Z=0.0, stopping flush at Y=3.90 under canopy!)
   addBox(boutiqueEntranceGroup, 0.94, canopyBotY + 0.02, 0.94, -3.60, canopyBotY / 2, 3.55, matPortalCharcoal);
   addBox(boutiqueEntranceGroup, 0.94, canopyBotY + 0.02, 0.94,  3.60, canopyBotY / 2, 3.55, matPortalCharcoal);
   addBox(boutiqueEntranceGroup, 1.02, 0.14, 1.02, -3.60, 0.07, 3.55, matPortalTrimLip);
   addBox(boutiqueEntranceGroup, 1.02, 0.14, 1.02,  3.60, 0.07, 3.55, matPortalTrimLip);
-  addBox(boutiqueEntranceGroup, 0.34, 3.86, 0.84, -3.52, 1.93, 0.36, matPortalCharcoal);
-  addBox(boutiqueEntranceGroup, 0.34, 3.86, 0.84,  3.52, 1.93, 0.36, matPortalCharcoal);
+  addBox(boutiqueEntranceGroup, 0.86, canopyBotY + 0.02, 0.86, -3.60, canopyBotY / 2, 0.0, matPortalCharcoal);
+  addBox(boutiqueEntranceGroup, 0.86, canopyBotY + 0.02, 0.86,  3.60, canopyBotY / 2, 0.0, matPortalCharcoal);
+  // Seamless upper matte-charcoal pier connector above rear Z=0 column up to spandrel Y=5.6
+  addBox(buildingBoutiqueGroup, 0.78, 0.90, 0.78, -3.60, 5.18, 0.0, matPortalCharcoal);
+  addBox(buildingBoutiqueGroup, 0.78, 0.90, 0.78,  3.60, 5.18, 0.0, matPortalCharcoal);
 
   // ★ BOLD WARM-PEARL METALLIC LETTERING CENTERED RIGHT ON THE OUTER PROJECTING CANOPY FASCIA (Z = +3.94, exact 6d927a12.jpg!)
   const boutiquePortalSignTex = makeCanvasTex(2048, 280, (ctx, w, h) => {
@@ -1599,175 +1646,47 @@
     parent.add(fg);
   }
   // Mount cleanly on the outer-left charcoal canopy pillar facing visitors directly!
-  addStackedBoutiqueSideSigns(boutiqueEntranceGroup, -4.56, 3.22, 3.60);
+  addStackedBoutiqueSideSigns(boutiqueEntranceGroup, -4.52, 3.08, 3.62);
 
   const lanternGrp = new THREE.Group();
   lanternGrp.visible = false;
   boutiqueEntranceGroup.add(lanternGrp);
   addInteriorLight(-4.40, 3.05, 4.05, 0xffd79e, 0.60, 6.5);
 
-  // 3) ★ HERO OUTDOOR ULTRA-SLIM 13F–1F DIRECTORY + LIVE ANIMATED VERTICAL LED + TOGGLEABLE TAIPEI MINI GLASS SOCK VITRINE
+  // 3) ★ HERO OUTDOOR ULTRA-SLIM 13F–1F TWIN-BLADE LED TOTEM — LOCKED AT ONE EXACT ARCHITECTURAL POSITION (X=-5.45, Z=6.95, PARALLEL TO FACADE!)
   const totemGroup = new THREE.Group();
-  // Placed cleanly on -0.70m plaza in front of left ramp curb (Z=7.45) — ZERO collision with ramps (Z<=6.4) or 5 steps!
-  totemGroup.position.set(-5.45, -DROP_H, 7.55);
-  totemGroup.rotation.y = 0.24;
+  totemGroup.position.set(-5.45, -DROP_H + 0.04, 6.95);
+  totemGroup.rotation.y = 0.0; // Strictly parallel to facade so Left 45°, Center, and Right 45° show 100% consistent perspective!
   boutiqueEntranceGroup.add(totemGroup);
 
-  // White-Pebble Dry Garden Micro-Plinth (白砾石枯山水微花池) + Smooth Kyoto Boulders + Wispy Japanese Maple (shifted clear of 13F blade!)
-  addBox(totemGroup, 5.35, 0.16, 1.90, -0.65, 0.08, 0, matG654Granite, false);
-  const pebbleBed = new THREE.Mesh(
-    new THREE.BoxGeometry(5.12, 0.04, 1.68),
-    new THREE.MeshStandardMaterial({ color: 0xf4f2ec, map: realPebbleMap, bumpMap: realPebbleBump, bumpScale: 0.025, roughness: 0.92 })
-  );
-  pebbleBed.position.set(-0.65, 0.16, 0); pebbleBed.receiveShadow = true; totemGroup.add(pebbleBed);
-  for (let [bx, bz, bs] of [[-2.62, 0.42, 0.19], [-1.72, -0.46, 0.14], [1.45, 0.46, 0.13], [-1.18, 0.56, 0.11]]) {
-    const bld = new THREE.Mesh(new THREE.DodecahedronGeometry(bs, 1), new THREE.MeshStandardMaterial({ color: 0x9aa2aa, roughness: 0.88 }));
-    bld.scale.set(1.3, 0.62, 1.0); bld.position.set(bx, 0.20, bz); bld.castShadow = true; totemGroup.add(bld);
-  }
-  buildJapaneseMaple(totemGroup, -2.55, 0.18, -0.28, 0.94);
+  // Clean hairline brushed-stainless base skirt bolted directly onto the real G654 granite plaza (NO cartoony blob trees!)
+  const bladeH = 2.62, bladeD = 0.16;
+  addBox(totemGroup, 0.96, 0.08, bladeD + 0.04, -0.36, 0.04, 0, matPortalTrimLip);
+  addBox(totemGroup, 0.68, 0.08, bladeD + 0.04,  0.50, 0.04, 0, matPortalTrimLip);
 
-  // High-Res 13F–1F Modular Floor Directory Texture (Blade 1 — Left)
-  const FLOORS_13 = [
-    ["13F", "贵宾沙龙"], ["12F", "品牌总部"], ["11F", "IP展厅"], ["10F", "海外业务"],
-    ["9F", "棉小妹中心"], ["8F", "设计研发"], ["7F", "智慧品控"], ["6F", "精工包装"],
-    ["5F", "自动整烫"], ["4F", "织袜车间B"], ["3F", "织袜车间A"], ["2F", "纱线仓储"], ["1F", "大厅/智能立库"]
-  ];
-  const dirBladeTex = makeCanvasTex(512, 2048, (ctx, w, h) => {
-    // Top 22% Crown: Soft Powder-Blue & Cream Cotton Cloud Header
-    const sky = ctx.createLinearGradient(0, 0, 0, 440);
-    sky.addColorStop(0, "#cfe6f2"); sky.addColorStop(1, "#e8f3f8");
-    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, 440);
-    ctx.fillStyle = "#f9f6ef";
-    ctx.beginPath(); ctx.ellipse(90, 415, 110, 44, 0, 0, Math.PI * 2); ctx.ellipse(420, 420, 120, 48, 0, 0, Math.PI * 2); ctx.fill();
-    drawCottonMascot(ctx, w / 2, 165, 2.0);
-    ctx.fillStyle = "#2d353b"; ctx.font = '800 66px "Microsoft YaHei", sans-serif';
-    ctx.textAlign = "center"; ctx.fillText("棉小妹®", w / 2 + 8, 336);
-    ctx.fillStyle = "#52606b"; ctx.font = '700 24px "Inter", sans-serif';
-    ctx.fillText("COTTON MOPPET", w / 2, 382);
-
-    // Middle 60% Slate-Charcoal Modular Magnetic 13F–1F Floor Index
-    ctx.fillStyle = "#2d353a"; ctx.fillRect(0, 440, w, 1250);
-    const rowH = 1220 / 13;
-    FLOORS_13.forEach(([fl, zh], i) => {
-      const y = 456 + i * rowH;
-      ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 2;
-      if (i > 0) { ctx.beginPath(); ctx.moveTo(26, y); ctx.lineTo(w - 26, y); ctx.stroke(); }
-      ctx.fillStyle = "#ffffff"; ctx.font = '800 38px "Inter", sans-serif';
-      ctx.textAlign = "left"; ctx.textBaseline = "middle";
-      ctx.fillText(fl, 32, y + rowH / 2);
-      ctx.fillStyle = "#e5ecee"; ctx.font = '600 34px "Microsoft YaHei", sans-serif';
-      ctx.fillText(zh, 132, y + rowH / 2);
-      // Tiny minimalist circle icon on right
-      ctx.strokeStyle = "rgba(230,242,244,0.75)"; ctx.lineWidth = 2.5;
-      ctx.beginPath(); ctx.arc(w - 48, y + rowH / 2, 14, 0, Math.PI * 2); ctx.stroke();
-    });
-
-    // Bottom 18% Deep Peacock-Teal Calm Brand Base
-    ctx.fillStyle = "#204d57"; ctx.fillRect(0, 1690, w, 358);
-    ctx.fillStyle = "#f0f5f6"; ctx.font = '700 44px "Inter", sans-serif';
-    ctx.textAlign = "center"; ctx.fillText("LD · MULTI", w / 2, 1845);
-    ctx.fillStyle = "#b8d5db"; ctx.font = '600 28px "Microsoft YaHei", sans-serif';
-    ctx.fillText("1F–13F 楼层导视", w / 2, 1905);
-  }).tex;
-
-  // Blade 1 Mesh (Left Narrow Blade: 0.64m × 2.58m × 0.15m ultra-thin!)
-  const bladeH = 2.58, bladeD = 0.15;
-  addBox(totemGroup, 0.64, bladeH, bladeD, -0.78, 0.16 + bladeH / 2, 0, matBrushedSilver);
-  const dirFront = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.58, bladeH - 0.08),
-    new THREE.MeshStandardMaterial({ map: dirBladeTex, emissiveMap: dirBladeTex, emissive: 0xffffff, emissiveIntensity: 0.16, roughness: 0.26 })
-  );
-  dirFront.position.set(-0.78, 0.16 + bladeH / 2, bladeD / 2 + 0.004);
-  totemGroup.add(dirFront);
-
-  // Blade 2 Mesh (Center Wider Blade: LIVE ANIMATED Vertical Outdoor P2.5 LED Screen! 0.94m × 2.58m × 0.15m)
-  const ledCanvas = document.createElement("canvas");
-  ledCanvas.width = 512; ledCanvas.height = 1024;
-  const ledCtx = ledCanvas.getContext("2d");
-  const ledTex = new THREE.CanvasTexture(ledCanvas);
-  if (THREE.sRGBEncoding) ledTex.encoding = THREE.sRGBEncoding;
-
-  function redrawOutdoorTotemLED(t) {
-    const w = 512, h = 1024;
-    const slide = Math.floor((t * 0.22) % 3);
-    // Upper 74% Editorial Vertical LED Display
-    if (slide === 0) {
-      const bg = ledCtx.createLinearGradient(0, 0, 0, 760);
-      bg.addColorStop(0, "#ede5d8"); bg.addColorStop(1, "#dfd3c1");
-      ledCtx.fillStyle = bg; ledCtx.fillRect(0, 0, w, 760);
-      ledCtx.fillStyle = "#4b3e32"; ledCtx.font = '800 58px "Inter", sans-serif'; ledCtx.textAlign = "center";
-      ledCtx.fillText("MULTI", w / 2, 110);
-      ledCtx.fillStyle = "#6e5d4c"; ledCtx.font = '600 30px "Microsoft YaHei", sans-serif';
-      ledCtx.fillText("棉小妹® · 精梳棉织造美学", w / 2, 166);
-      // Artistic folded cream, sage & terracotta ribbed cotton socks
-      const sockDefs = [[-76, 385, "#f7f2e8", -0.22], [6, 430, "#83967c", -0.18], [88, 475, "#b86b4e", -0.16]];
-      sockDefs.forEach(([sx, sy, col, rot]) => {
-        ledCtx.save(); ledCtx.translate(w / 2 + sx, sy); ledCtx.rotate(rot);
-        ledCtx.fillStyle = col; ledCtx.shadowColor = "rgba(40,30,20,0.22)"; ledCtx.shadowBlur = 18;
-        ledCtx.beginPath(); ledCtx.roundRect(-42, -110, 84, 210, 26); ledCtx.fill();
-        ledCtx.beginPath(); ledCtx.ellipse(18, 95, 58, 34, 0.15, 0, Math.PI * 2); ledCtx.fill();
-        ledCtx.strokeStyle = "rgba(255,255,255,0.28)"; ledCtx.lineWidth = 3;
-        for (let rx = -26; rx <= 26; rx += 13) { ledCtx.beginPath(); ledCtx.moveTo(rx, -95); ledCtx.lineTo(rx, 75); ledCtx.stroke(); }
-        ledCtx.restore();
-      });
-      drawCottonMascot(ledCtx, w - 95, 290, 0.95);
-      ledCtx.fillStyle = "#5b4d40"; ledCtx.font = '600 24px "Inter", sans-serif';
-      ledCtx.fillText("CRAFTED COMFORT · SINCE 2009", w / 2, 695);
-    } else if (slide === 1) {
-      const bg = ledCtx.createLinearGradient(0, 0, 0, 760);
-      bg.addColorStop(0, "#d7eaf4"); bg.addColorStop(1, "#f4efe6");
-      ledCtx.fillStyle = bg; ledCtx.fillRect(0, 0, w, 760);
-      drawCottonMascot(ledCtx, w / 2, 280, 2.5);
-      ledCtx.fillStyle = "#264653"; ledCtx.font = '800 68px "Microsoft YaHei", sans-serif'; ledCtx.textAlign = "center";
-      ledCtx.fillText("棉小妹®", w / 2 + 8, 470);
-      ledCtx.fillStyle = "#486b7a"; ledCtx.font = '700 28px "Inter", sans-serif';
-      ledCtx.fillText("COTTON MOPPET", w / 2, 526);
-      ledCtx.fillStyle = "#2f5d62"; ledCtx.font = '600 28px "Microsoft YaHei", sans-serif';
-      ledCtx.fillText("天然新疆精梳长绒棉 · 柔软日常", w / 2, 625);
-    } else {
-      const bg = ledCtx.createLinearGradient(0, 0, 0, 760);
-      bg.addColorStop(0, "#19353c"); bg.addColorStop(1, "#224a52");
-      ledCtx.fillStyle = bg; ledCtx.fillRect(0, 0, w, 760);
-      ledCtx.fillStyle = "#34d399";
-      ledCtx.beginPath(); ledCtx.arc(w / 2 - 125, 118, 10, 0, Math.PI * 2); ledCtx.fill();
-      ledCtx.fillStyle = "#ecfdf5"; ledCtx.font = '700 34px "Microsoft YaHei", sans-serif'; ledCtx.textAlign = "center";
-      ledCtx.fillText("浪迪智慧工厂 · LIVE", w / 2 + 22, 128);
-      ledCtx.fillStyle = "#f4f7f8"; ledCtx.font = '800 58px "Inter", sans-serif';
-      ledCtx.fillText("SMART KNIT", w / 2, 235);
-      const pulse = Math.round(98 + Math.sin(t * 2) * 1);
-      ledCtx.fillStyle = "rgba(255,255,255,0.09)";
-      ledCtx.beginPath(); ledCtx.roundRect(46, 310, w - 92, 165, 22); ledCtx.fill();
-      ledCtx.fillStyle = "#6ee7b7"; ledCtx.font = '800 72px "Inter", sans-serif';
-      ledCtx.fillText(`${pulse}.6%`, w / 2, 398);
-      ledCtx.fillStyle = "#cce6e4"; ledCtx.font = '600 26px "Microsoft YaHei", sans-serif';
-      ledCtx.fillText("Lonati 全自动智慧织袜开机率", w / 2, 448);
-      ledCtx.fillStyle = "rgba(255,255,255,0.09)";
-      ledCtx.beginPath(); ledCtx.roundRect(46, 510, w - 92, 155, 22); ledCtx.fill();
-      ledCtx.fillStyle = "#fbbf24"; ledCtx.font = '800 60px "Inter", sans-serif';
-      ledCtx.fillText("1F – 13F", w / 2, 588);
-      ledCtx.fillStyle = "#cce6e4"; ledCtx.font = '600 26px "Microsoft YaHei", sans-serif';
-      ledCtx.fillText("研发 · 智造 · 跨境 · 明星联名总部", w / 2, 636);
-    }
-    // Lower 26% Calm Peacock-Teal Brand Base
-    ledCtx.fillStyle = "#204d57"; ledCtx.fillRect(0, 760, w, 264);
-    ledCtx.fillStyle = "#f2f6f7"; ledCtx.font = '700 48px "Inter", sans-serif'; ledCtx.textAlign = "center";
-    ledCtx.fillText("LD · MULTI", w / 2, 875);
-    ledCtx.fillStyle = "#c8dfe3"; ledCtx.font = '600 32px "Microsoft YaHei", sans-serif';
-    ledCtx.fillText("浪迪袜业 · 辽源 F6 总部", w / 2, 938);
-    ledTex.needsUpdate = true;
-  }
-  redrawOutdoorTotemLED(0);
-
-  addBox(totemGroup, 0.94, bladeH, bladeD, 0.08, 0.16 + bladeH / 2, 0, matBrushedSilver);
+  // LEFT WIDER BLADE (0.94m × 2.62m × 0.16m): Real Photorealistic J8 Folded Cotton Socks LED Display (ZERO vector-drawing mismatch!)
+  addBox(totemGroup, 0.94, bladeH, bladeD, -0.36, 0.08 + bladeH / 2, 0, matBrushedSilver);
   const ledFront = new THREE.Mesh(
-    new THREE.PlaneGeometry(0.86, bladeH - 0.08),
-    new THREE.MeshStandardMaterial({ map: ledTex, emissiveMap: ledTex, emissive: 0xffffff, emissiveIntensity: 0.42, roughness: 0.14 })
+    new THREE.PlaneGeometry(0.88, bladeH - 0.08),
+    new THREE.MeshStandardMaterial({ map: realTotemLedTex, emissiveMap: realTotemLedTex, emissive: 0xffffff, emissiveIntensity: 0.24, roughness: 0.18 })
   );
-  ledFront.position.set(0.08, 0.16 + bladeH / 2, bladeD / 2 + 0.005);
+  ledFront.position.set(-0.36, 0.08 + bladeH / 2, bladeD / 2 + 0.005);
   totemGroup.add(ledFront);
 
-  // Blade 3 Mesh (Right: Toggleable Taipei Eslite Mini Glass Sock Museum Showcase Vitrine! 0.62m × 2.58m × 0.15m)
-  vitrineBladeGroup.position.set(0.93, 0.16, 0);
+  // RIGHT NARROW BLADE (0.66m × 2.62m × 0.16m): Ultra-Crisp 768x2400 Playwright HarmonyOS_Sans_SC 13F–1F Directory (100% ZERO GARBLED CHARS!)
+  addBox(totemGroup, 0.66, bladeH, bladeD, 0.50, 0.08 + bladeH / 2, 0, matBrushedSilver);
+  const dirFront = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.60, bladeH - 0.08),
+    new THREE.MeshStandardMaterial({ map: realTotemDirTex, emissiveMap: realTotemDirTex, emissive: 0xffffff, emissiveIntensity: 0.16, roughness: 0.22 })
+  );
+  dirFront.position.set(0.50, 0.08 + bladeH / 2, bladeD / 2 + 0.005);
+  totemGroup.add(dirFront);
+
+  // Keep no-op redrawOutdoorTotemLED for animation loop compatibility
+  function redrawOutdoorTotemLED() {}
+
+  // Optional 3rd Blade (Toggleable Taipei Eslite Mini Glass Sock Showcase Vitrine at local X=+1.22!)
+  vitrineBladeGroup.position.set(1.22, 0.08, 0);
   totemGroup.add(vitrineBladeGroup);
   // Lower champagne-titanium cabinet base + top/side hairline frame
   addBox(vitrineBladeGroup, 0.62, 0.68, bladeD, 0, 0.34, 0, matChampagne);
@@ -1815,23 +1734,9 @@
   brassPlaque.position.set(0, 0.36, bladeD / 2 + 0.004);
   vitrineBladeGroup.add(brassPlaque);
 
-  // Soft warm accent light illuminating totem & micro-garden at dusk
-  addInteriorLight(-5.1, 1.6, 8.6, 0xffe4bc, 0.65, 8.5);
-
-  // 4) Softening the Real 13m Right Heavy-Cargo Ramp with Sleek Low White-Pebble & Japanese Maple Micro-Planters (Z=6.78, ZERO ramp collision!)
-  for (let [px, pw] of [[6.8, 4.6], [12.4, 4.4]]) {
-    addBox(boutiqueEntranceGroup, pw, 0.36, 0.72, px, -DROP_H + 0.18, 6.82, matG654Granite, false);
-    const pTop = new THREE.Mesh(
-      new THREE.BoxGeometry(pw - 0.14, 0.04, 0.58),
-      new THREE.MeshStandardMaterial({ color: 0xf4f2ec, map: realPebbleMap, roughness: 0.92 })
-    );
-    pTop.position.set(px, -DROP_H + 0.36, 6.82); boutiqueEntranceGroup.add(pTop);
-    for (let gx = px - pw * 0.35; gx <= px + pw * 0.35; gx += 0.72) {
-      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.42, 7), new THREE.MeshStandardMaterial({ color: 0x5c8556, roughness: 0.88 }));
-      tuft.position.set(gx, -DROP_H + 0.56, 6.82); boutiqueEntranceGroup.add(tuft);
-    }
-  }
-  buildJapaneseMaple(boutiqueEntranceGroup, 14.3, -DROP_H + 0.36, 6.82, 0.85);
+  // Clean granite apron along right 13m cargo ramp (no cartoony green cones!)
+  // Soft warm accent light illuminating totem at dusk
+  addInteriorLight(-5.2, 1.8, 8.2, 0xffe4bc, 0.65, 8.5);
 
   exteriorWholeGroup.visible = false;
 
@@ -2410,11 +2315,11 @@
 
   // ---------- 14. CAMERA PRESETS (V5 BOUTIQUE ENTRANCE + 13F TOTEM + V4 FULL-FLOOR 80.43m × 27.0m) ----------
   const CAM_PRESETS = {
-    boutique_gate:  { pos: [-2.8, 1.78, 16.4],   target: [-1.6, 2.15, 2.4],   building: true,  ceiling: true,  fov: 48 },
-    side_left_45:   { pos: [-11.8, 2.05, 11.4],  target: [-0.8, 2.35, 2.4],   building: true,  ceiling: true,  fov: 48 },
-    side_right_45:  { pos: [12.4, 2.10, 12.6],   target: [-1.2, 2.25, 2.6],   building: true,  ceiling: true,  fov: 48 },
+    boutique_gate:  { pos: [-1.4, 1.85, 16.6],   target: [-1.4, 2.05, 3.0],   building: true,  ceiling: true,  fov: 44 },
+    side_left_45:   { pos: [-11.4, 1.85, 14.0],  target: [-1.4, 2.05, 3.0],   building: true,  ceiling: true,  fov: 44 },
+    side_right_45:  { pos: [9.8, 1.85, 14.8],    target: [-1.4, 2.05, 3.0],   building: true,  ceiling: true,  fov: 44 },
     side_east_wall: { pos: [78.0, 28.0, 26.0],   target: [32.0, 26.0, -9.0],  building: true,  ceiling: true,  fov: 44 },
-    totem_closeup:  { pos: [-4.20, 1.15, 11.75], target: [-5.40, 0.78, 7.55], building: true,  ceiling: true,  fov: 44 },
+    totem_closeup:  { pos: [-5.35, 1.05, 10.75], target: [-5.35, 0.78, 6.95], building: true,  ceiling: true,  fov: 42 },
     cutaway:        { pos: [0.0, 42.0, 44.0],    target: [0.0, 0.5, -12.0],   building: false, ceiling: false, fov: 48 },
     warehouse_east: { pos: [26.5, 19.5, 13.5],   target: [25.0, 1.0, -13.5],  building: false, ceiling: false, fov: 48 },
     workshop_west:  { pos: [-25.5, 19.5, 13.5],  target: [-25.0, 1.0, -13.5], building: false, ceiling: false, fov: 48 },
@@ -2428,7 +2333,7 @@
 
   let camLerp = null, isBuildingMode = true, isCeilingVisible = true;
   let boutiqueMode = "twin"; // "twin" (选定款双立牌 67304005.jpg) | "triple" (选定款+三片式袜艺橱窗) | "off" (原工业门)
-  let isDimsVisible = !isGuideMode, isAnimPlaying = !isGuideMode, isNightMode = false, isWinterMode = false;
+  let isDimsVisible = !(isGuideMode || isPhotoMode), isAnimPlaying = !(isGuideMode || isPhotoMode), isNightMode = false, isWinterMode = false;
 
   const btnBoutique = document.getElementById("btn-toggle-boutique");
   const btnCutaway = document.getElementById("btn-mode-cutaway"), btnBuilding = document.getElementById("btn-mode-building");
@@ -2447,8 +2352,10 @@
     boutiqueEntranceGroup.visible = isBoutiqueOn;
     buildingBoutiqueGroup.visible = isBoutiqueOn;
     vitrineBladeGroup.visible = boutiqueMode === "triple";
+    silverCenterCols.forEach((c) => (c.visible = !isBoutiqueOn));
     f6ColSign.visible = !isBoutiqueOn;
-    if (!isGuideMode) {
+    if (isPhotoMode) animGroup.visible = false;
+    if (!isGuideMode && !isPhotoMode) {
       if (btnBoutique) {
         btnBoutique.classList.toggle("active", isBoutiqueOn);
         btnBoutique.textContent = boutiqueMode === "twin" ? "🏮 选定款双立牌" : (boutiqueMode === "triple" ? "🏮 三片式袜艺橱窗" : "🏭 原工业门");
@@ -2477,20 +2384,22 @@
   function applyLightingTheme() {
     if (isGuideMode) return;
     if (isNightMode) {
-      scene.background.setHex(0x0b1526); if (scene.fog) scene.fog.color.setHex(0x0b1526);
+      scene.background.setHex(0x0c172b); if (scene.fog) scene.fog.color.setHex(0x0c172b);
       scene.environment = null;
       hemiLight.intensity = 0.28; sunLight.intensity = 0.14; sunLight.color.setHex(0x7ca6e8); fillLight.intensity = 0.16;
-      interiorLights.forEach((o) => (o.light.intensity = o.baseIntensity * 2.55));
-      matCottonSq.emissiveIntensity = 0.95; matWarmLantern.emissiveIntensity = 1.35;
-      ledFront.material.emissiveIntensity = 0.82; dirFront.material.emissiveIntensity = 0.55;
-      renderer.toneMappingExposure = 0.92;
+      interiorLights.forEach((o) => (o.light.intensity = o.baseIntensity * 2.95));
+      matCottonSq.emissiveIntensity = 1.08; matEmeraldSub.emissiveIntensity = 0.58; matWarmLantern.emissiveIntensity = 1.35;
+      matStepLed.emissiveIntensity = 1.65;
+      ledFront.material.emissiveIntensity = 0.88; dirFront.material.emissiveIntensity = 0.68;
+      renderer.toneMappingExposure = 0.96;
     } else {
-      scene.background.setHex(0x162235); if (scene.fog) scene.fog.color.setHex(0x162235);
+      scene.background.setHex(0xd8e4f0); if (scene.fog) scene.fog.color.setHex(0xd8e4f0);
       scene.environment = savedDayEnv;
-      hemiLight.intensity = 0.80; sunLight.intensity = 1.15; sunLight.color.setHex(0xfff6e8); fillLight.intensity = 0.35;
+      hemiLight.intensity = 0.85; sunLight.intensity = 1.18; sunLight.color.setHex(0xfff7ec); fillLight.intensity = 0.38;
       interiorLights.forEach((o) => (o.light.intensity = o.baseIntensity));
-      matCottonSq.emissiveIntensity = 0.32; matWarmLantern.emissiveIntensity = 0.58;
-      ledFront.material.emissiveIntensity = 0.42; dirFront.material.emissiveIntensity = 0.16;
+      matCottonSq.emissiveIntensity = 0.38; matEmeraldSub.emissiveIntensity = 0.22; matWarmLantern.emissiveIntensity = 0.58;
+      matStepLed.emissiveIntensity = 0.15;
+      ledFront.material.emissiveIntensity = 0.24; dirFront.material.emissiveIntensity = 0.16;
       renderer.toneMappingExposure = 1.08;
     }
   }
@@ -2608,12 +2517,12 @@
   }
 
   const GALLERY = [
-    { src: "./assets/v13_01_left_day.jpg",   title: "★ V13-01｜【左 45° · 白天】100% 统一炭黑横带 + 3.85m 悬挑原木顶 6 筒灯 + 同款 13F 双立牌" },
-    { src: "./assets/v13_02_center_day.jpg", title: "★ V13-02｜【正视中 · 白天】100% 统一炭黑方柱 + 原木雨棚顶 + 叠挂棉小妹®/浪迪智慧工厂 + 双立牌" },
-    { src: "./assets/v13_03_right_day.jpg",  title: "★ V13-03｜【右 45° · 白天】沿 13m 黑栏杆缓坡回望 · 100% 统一炭黑横带/原木顶/双立牌" },
-    { src: "./assets/v13_04_left_night.jpg", title: "★ V13-04｜【左 45° · 夜晚 17:45】与白天像素级同构 · 2700K 原木顶暖光筒灯 + 发光双立牌" },
-    { src: "./assets/v13_05_center_night.jpg",title:"★ V13-05｜【正视中 · 夜晚 17:45】与白天像素级同构 · 暖光大堂透视 + 发光 LD·MULTI 浪迪袜业" },
-    { src: "./assets/v13_06_right_night.jpg",title: "★ V13-06｜【右 45° · 夜晚 17:45】与白天像素级同构 · 暖光原木天花筒灯 + 发光 13F 双立牌" },
+    { src: "./assets/v14_01_left_day.jpg",   title: "★ V14-01｜【左 45° · 白天】锁定坐标零偏移 · 炭黑原木悬挑顶 + 13F 零乱码双立牌" },
+    { src: "./assets/v14_02_center_day.jpg", title: "★ V14-02｜【正视中 · 白天】锁定坐标零偏移 · 炭黑方柱/叠挂灯箱 + 13F 零乱码双立牌" },
+    { src: "./assets/v14_03_right_day.jpg",  title: "★ V14-03｜【右 45° · 白天】沿 13m 黑栏杆缓坡回望 · 同坐标双立牌 + 零乱码导视" },
+    { src: "./assets/v14_04_left_night.jpg", title: "★ V14-04｜【左 45° · 夜晚】同机位同物体零偏移 · 2700K 暖光原木顶 + 发光 13F 双立牌" },
+    { src: "./assets/v14_05_center_night.jpg",title:"★ V14-05｜【正视中 · 夜晚】同机位同物体零偏移 · 暖光大堂透视 + 5级台阶暗藏灯带" },
+    { src: "./assets/v14_06_right_night.jpg",title: "★ V14-06｜【右 45° · 夜晚】同机位同物体零偏移 · 暖光原木天花筒灯 + 发光 13F 双立牌" },
     { src: "./assets/v10_e4_exact_realgate_kyoto_dusk.jpg",   title: "★ V6-04｜实物厂区大门 1:1（傍晚）：左保安亭+中车道+右实拍米白原楼 · 京都微庭院与发光双立牌" },
     { src: "./assets/v5_01_real_f6_jp_microreno.jpg",         title: "★ V6-05｜实物 F6 侧角原图 1:1 修正版：零虚构街角 · 保连续主楼/蓝绿楼梯间/真实抬杆与 13F 双立牌" },
     { src: "./assets/v5_03_13f_twinblade_closeup.jpg",        title: "★ V6-06｜户外 13F–1F 超薄 15cm 拉丝钛钢双立牌 + P2.5 竖屏 LED 精工打样特写" },
