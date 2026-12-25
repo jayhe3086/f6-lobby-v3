@@ -2554,14 +2554,14 @@
   }
 
   const GALLERY = [
-    { src: "./assets/v5_01_real_f6_jp_microreno.jpg",        title: "★ V5-01｜F6 实拍原楼底楼日式轻改造：原木纤钢入口 + 户外 13F 双立牌 LED 直接落地" },
-    { src: "./assets/v5_02_realgate_kyoto_twilight.jpg",     title: "★ V5-02｜实景厂区大门匹配：左保安亭+中车道+右原楼 · 京都2700K暖光灯笼与 13F 双立牌" },
-    { src: "./assets/v5_03_13f_twinblade_closeup.jpg",       title: "★ V5-03｜户外 13F–1F 超薄 15cm 拉丝钛钢双立牌 + P2.5 竖屏 LED 精工打样特写" },
-    { src: "./assets/v5_04_taipei_3blade_vitrine.jpg",       title: "★ V5-04｜台北诚品讨巧三片式：13F 导视 + 竖屏 LED + 迷你玻璃袜艺博物馆橱窗" },
-    { src: "./assets/v5_05_kyoto_hinoki_gate.jpg",           title: "★ V5-05｜京都表参道桧木格栅轻雨棚 + 迷你棉小妹®侧挂方牌 + 户外 13F 双立牌" },
-    { src: "./assets/v5_06_taipei_fujin_gate.jpg",           title: "★ V5-06｜台北富锦街奶油白矮墙小院 + 原木长凳 + 香槟金双立牌与极简细道闸" },
-    { src: "./assets/v5_07_facade_front_f1.jpg",             title: "★ V5-07｜F6 实拍正面原位升级：保留原字位换拉丝银+暖橙织带 LD 浪迪袜业 MULTI" },
-    { src: "./assets/v5_08_facade_side_s1.jpg",              title: "★ V5-08｜F6 实拍侧面原楼升级：多色立体棉朵 + 孔雀蓝香槟金边竖排 棉小妹®" },
+    { src: "./assets/v10_e1_exact_f6_front_kyoto_day.jpg",    title: "★ V10-01｜实物 F6 正门 1:1 实景（日间）：京都桧木格栅门眉 + 户外 13F 双立牌 LED（零改动原柱/台阶/缓坡）" },
+    { src: "./assets/v10_e2_exact_f6_front_taipei_day.jpg",   title: "★ V10-02｜实物 F6 正门 1:1 实景（日间）：台北奶油白香槟边 + 三片式 13F/LED/迷你袜艺玻璃橱窗" },
+    { src: "./assets/v10_e3_exact_f6_front_kyoto_dusk.jpg",   title: "★ V10-03｜实物 F6 正门 1:1 实景（17:45 傍晚）：京都 2700K 暮色暖光 + 发光棉小妹®方灯箱与 13F 双立牌" },
+    { src: "./assets/v10_e4_exact_realgate_kyoto_dusk.jpg",   title: "★ V10-04｜实物厂区大门 1:1 实景（17:45 傍晚）：左保安亭+中车道+右实拍原楼 · 京都微庭院与发光双立牌" },
+    { src: "./assets/v5_01_real_f6_jp_microreno.jpg",         title: "★ V10-05｜实物 F6 侧角原楼 1:1 轻改造：零拆楼日式原木纤钢入口 + 户外 13F 双立牌直接落地" },
+    { src: "./assets/v5_03_13f_twinblade_closeup.jpg",        title: "★ V10-06｜户外 13F–1F 超薄 15cm 拉丝钛钢双立牌 + P2.5 竖屏 LED 精工打样特写" },
+    { src: "./assets/v5_07_facade_front_f1.jpg",              title: "★ V8-01｜F6 实拍正面原位升级：保留原字位换拉丝银+暖橙织带 LD 浪迪袜业 MULTI" },
+    { src: "./assets/v5_08_facade_side_s1.jpg",               title: "★ V8-02｜F6 实拍侧面原楼升级：多色立体棉朵 + 孔雀蓝香槟金边竖排 棉小妹®" },
     { src: "./assets/v4_01_smart_warehouse_epoxy_plan.jpg",    title: "★ V4-01｜右侧智能仓水泥灰环氧地坪目视化施工图（RAL 7037/7012/5008色卡+放线规范）" },
     { src: "./assets/v4_03_smart_warehouse_epoxy_render.jpg",  title: "★ V4-02｜东侧智能仓视角①：水泥灰 6S 主干道、AGV 动线与南侧办公区实景" },
     { src: "./assets/v4_07_smart_warehouse_west_docking.jpg",  title: "★ V4-03｜东侧智能仓视角②：西连廊入口 B1–B3 青色 AGV 接驳位与中轴纵深" },
