@@ -2608,9 +2608,11 @@
   }
 
   const GALLERY = [
-    { src: "./assets/v12_c1_canopy_roof_day.jpg",            title: "★ V7-01｜3.8m 悬挑炭黑原木大门顶（日间）：深炭灰大门雨棚顶 + 完整原木吊顶筒灯 + 方柱 + 13F 双立牌" },
-    { src: "./assets/v12_c2_canopy_roof_dusk.jpg",           title: "★ V7-02｜3.8m 悬挑炭黑原木大门顶（17:45 傍晚）：原木顶 2700K 暖光筒灯 + 发光棉小妹®与 13F 双立牌" },
-    { src: "./assets/v12_c3_canopy_roof_3blade_day.jpg",     title: "★ V7-03｜3.8m 悬挑炭黑原木大门顶（三片式备选）：同款大门挑檐顶 + 三片式（13F 导视 + LED + 袜艺橱窗）" },
+    { src: "./assets/v12_side_left45_real.jpg",              title: "★ V7-01｜【从左边45°实景】3.85m 悬挑炭黑原木大门顶 + 原木筒灯 + 叠挂棉小妹®/浪迪智慧工厂 + 13F 双立牌" },
+    { src: "./assets/v12_side_right45_real.jpg",             title: "★ V7-02｜【从右边45°实景】沿 13m 黑栏杆缓坡回望 3.85m 悬挑炭黑原木大门顶 + 5 级台阶 + 13F 双立牌" },
+    { src: "./assets/v12_c1_canopy_roof_day.jpg",            title: "★ V7-03｜【正视实景·日间】3.85m 悬挑炭黑原木大门顶 + 完整原木吊顶 6 筒灯 + 落地炭黑方柱 + 13F 双立牌" },
+    { src: "./assets/v12_c2_canopy_roof_dusk.jpg",           title: "★ V7-04｜【正视实景·17:45傍晚】原木顶 2700K 暖光筒灯 + 发光棉小妹®与 13F 双立牌" },
+    { src: "./assets/v12_c3_canopy_roof_3blade_day.jpg",     title: "★ V7-05｜【正视实景·三片式备选】同款大门挑檐顶 + 三片式（13F 导视 + LED + 袜艺橱窗）" },
     { src: "./assets/v10_e4_exact_realgate_kyoto_dusk.jpg",   title: "★ V6-04｜实物厂区大门 1:1（傍晚）：左保安亭+中车道+右实拍米白原楼 · 京都微庭院与发光双立牌" },
     { src: "./assets/v5_01_real_f6_jp_microreno.jpg",         title: "★ V6-05｜实物 F6 侧角原图 1:1 修正版：零虚构街角 · 保连续主楼/蓝绿楼梯间/真实抬杆与 13F 双立牌" },
     { src: "./assets/v5_03_13f_twinblade_closeup.jpg",        title: "★ V6-06｜户外 13F–1F 超薄 15cm 拉丝钛钢双立牌 + P2.5 竖屏 LED 精工打样特写" },
