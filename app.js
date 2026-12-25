@@ -2561,12 +2561,12 @@
   }
 
   const GALLERY = [
-    { src: "./assets/v16_01_left_day.jpg",   title: "★ V16-01｜【左 45° · 白天实景】正式银橙织纱 LD Logo + 全站零错字「棉小妹®」+ 同位双立牌" },
-    { src: "./assets/v16_02_center_day.jpg", title: "★ V16-02｜【正视中 · 白天实景】正式银橙织纱 LD Logo + 双立牌同位左移坡底外侧 + 全字零乱码" },
-    { src: "./assets/v16_03_right_day.jpg",  title: "★ V16-03｜【右 45° · 白天实景】正式银橙织纱 LD Logo + 同款左右门体 + 清晰棉小妹®/浪迪智慧工厂" },
-    { src: "./assets/v16_04_left_night.jpg", title: "★ V16-04｜【左 45° · 夜晚实景】像素级同位锁死 · 发光银橙 LD Logo + 5级台阶灯带 + 发光双立牌" },
-    { src: "./assets/v16_05_center_night.jpg",title:"★ V16-05｜【正视中 · 夜晚实景】像素级同位锁死 · 发光银橙 LD Logo + 暖光原木顶 + 5级台阶灯带" },
-    { src: "./assets/v16_06_right_night.jpg",title: "★ V16-06｜【右 45° · 夜晚实景】像素级同位锁死 · 发光银橙 LD Logo + 暖光挑檐雨棚顶 + 发光双立牌" },
+    { src: "./assets/v17_01_left_day.jpg",   title: "★ V17-01｜【左 45° · 白天实景】四扇套叠货门 + 坡顶连续黑钢护栏/转弯引导线 + 正式银橙 LD Logo" },
+    { src: "./assets/v17_02_center_day.jpg", title: "★ V17-02｜【正视中 · 白天实景】四扇套叠货门 + 坡顶连续黑钢护栏/转弯引导线 + 全字零错字" },
+    { src: "./assets/v17_03_right_day.jpg",  title: "★ V17-03｜【右 45° · 白天实景】四扇套叠货门 + 坡顶连续黑钢护栏/转弯引导线 + 同位双立牌" },
+    { src: "./assets/v17_04_left_night.jpg", title: "★ V17-04｜【左 45° · 夜晚实景】像素级同位锁死 · 发光银橙 LD Logo + 5级台阶灯带 + 发光双立牌" },
+    { src: "./assets/v17_05_center_night.jpg",title:"★ V17-05｜【正视中 · 夜晚实景】像素级同位锁死 · 暖光原木顶 + 四扇套叠门 + 5级台阶灯带" },
+    { src: "./assets/v17_06_right_night.jpg",title: "★ V17-06｜【右 45° · 夜晚实景】像素级同位锁死 · 暖光挑檐雨棚顶 + 连续黑护栏 + 发光双立牌" },
     { src: "./assets/v10_e4_exact_realgate_kyoto_dusk.jpg",   title: "★ V6-04｜实物厂区大门 1:1（傍晚）：左保安亭+中车道+右实拍米白原楼 · 京都微庭院与发光双立牌" },
     { src: "./assets/v5_01_real_f6_jp_microreno.jpg",         title: "★ V6-05｜实物 F6 侧角原图 1:1 修正版：零虚构街角 · 保连续主楼/蓝绿楼梯间/真实抬杆与 13F 双立牌" },
     { src: "./assets/v5_03_13f_twinblade_closeup.jpg",        title: "★ V6-06｜户外 13F–1F 超薄 15cm 拉丝钛钢双立牌 + P2.5 竖屏 LED 精工打样特写" },
