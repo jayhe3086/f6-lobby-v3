@@ -1317,7 +1317,7 @@
     ctx.fillStyle = "#3c5e78"; ctx.fillRect(0, 0, w, h);
     const rows = 11, rh = h / rows;
     for (let r = 0; r < rows; r++) {
-      ctx.fillStyle = "#914146"; ctx.fillRect(0, r * rh + rh * 0.72, w, rh * 0.24);
+      ctx.fillStyle = (r >= rows - 2) ? "#292e35" : "#4b5563"; ctx.fillRect(0, r * rh + rh * 0.72, w, rh * 0.24);
       const grad = ctx.createLinearGradient(0, r * rh, 0, r * rh + rh * 0.72);
       grad.addColorStop(0, "#5e86a4"); grad.addColorStop(1, "#35556e");
       ctx.fillStyle = grad; ctx.fillRect(0, r * rh, w, rh * 0.72);
@@ -2608,11 +2608,12 @@
   }
 
   const GALLERY = [
-    { src: "./assets/v12_side_left45_real.jpg",              title: "★ V7-01｜【从左边45°实景】3.85m 悬挑炭黑原木大门顶 + 原木筒灯 + 叠挂棉小妹®/浪迪智慧工厂 + 13F 双立牌" },
-    { src: "./assets/v12_side_right45_real.jpg",             title: "★ V7-02｜【从右边45°实景】沿 13m 黑栏杆缓坡回望 3.85m 悬挑炭黑原木大门顶 + 5 级台阶 + 13F 双立牌" },
-    { src: "./assets/v12_c1_canopy_roof_day.jpg",            title: "★ V7-03｜【正视实景·日间】3.85m 悬挑炭黑原木大门顶 + 完整原木吊顶 6 筒灯 + 落地炭黑方柱 + 13F 双立牌" },
-    { src: "./assets/v12_c2_canopy_roof_dusk.jpg",           title: "★ V7-04｜【正视实景·17:45傍晚】原木顶 2700K 暖光筒灯 + 发光棉小妹®与 13F 双立牌" },
-    { src: "./assets/v12_c3_canopy_roof_3blade_day.jpg",     title: "★ V7-05｜【正视实景·三片式备选】同款大门挑檐顶 + 三片式（13F 导视 + LED + 袜艺橱窗）" },
+    { src: "./assets/v13_01_left_day.jpg",   title: "★ V13-01｜【左 45° · 白天】100% 统一炭黑横带 + 3.85m 悬挑原木顶 6 筒灯 + 同款 13F 双立牌" },
+    { src: "./assets/v13_02_center_day.jpg", title: "★ V13-02｜【正视中 · 白天】100% 统一炭黑方柱 + 原木雨棚顶 + 叠挂棉小妹®/浪迪智慧工厂 + 双立牌" },
+    { src: "./assets/v13_03_right_day.jpg",  title: "★ V13-03｜【右 45° · 白天】沿 13m 黑栏杆缓坡回望 · 100% 统一炭黑横带/原木顶/双立牌" },
+    { src: "./assets/v13_04_left_night.jpg", title: "★ V13-04｜【左 45° · 夜晚 17:45】与白天像素级同构 · 2700K 原木顶暖光筒灯 + 发光双立牌" },
+    { src: "./assets/v13_05_center_night.jpg",title:"★ V13-05｜【正视中 · 夜晚 17:45】与白天像素级同构 · 暖光大堂透视 + 发光 LD·MULTI 浪迪袜业" },
+    { src: "./assets/v13_06_right_night.jpg",title: "★ V13-06｜【右 45° · 夜晚 17:45】与白天像素级同构 · 暖光原木天花筒灯 + 发光 13F 双立牌" },
     { src: "./assets/v10_e4_exact_realgate_kyoto_dusk.jpg",   title: "★ V6-04｜实物厂区大门 1:1（傍晚）：左保安亭+中车道+右实拍米白原楼 · 京都微庭院与发光双立牌" },
     { src: "./assets/v5_01_real_f6_jp_microreno.jpg",         title: "★ V6-05｜实物 F6 侧角原图 1:1 修正版：零虚构街角 · 保连续主楼/蓝绿楼梯间/真实抬杆与 13F 双立牌" },
     { src: "./assets/v5_03_13f_twinblade_closeup.jpg",        title: "★ V6-06｜户外 13F–1F 超薄 15cm 拉丝钛钢双立牌 + P2.5 竖屏 LED 精工打样特写" },
