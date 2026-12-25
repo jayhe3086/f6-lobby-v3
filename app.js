@@ -106,7 +106,11 @@
   const dimsInteriorGroup = new THREE.Group();
   const winterGroup = new THREE.Group();
   const animGroup = new THREE.Group();
-  scene.add(groundCoreGroup, wingInteriorsGroup, exteriorWholeGroup, ceilingGroup, dimsExteriorGroup, dimsInteriorGroup, winterGroup, animGroup);
+  const boutiqueEntranceGroup = new THREE.Group();
+  const buildingBoutiqueGroup = new THREE.Group();
+  const vitrineBladeGroup = new THREE.Group();
+  scene.add(groundCoreGroup, wingInteriorsGroup, exteriorWholeGroup, ceilingGroup, dimsExteriorGroup, dimsInteriorGroup, winterGroup, animGroup, boutiqueEntranceGroup);
+  exteriorWholeGroup.add(buildingBoutiqueGroup);
 
   // Real Purchasable PBR Textures Loader (scraped from Dongpeng IW, Fujian G654, Lienchy/Foshan 304 & Gunmetal, Nanjing Yuhuashi, Sika PurCem)
   const texLoader = new THREE.TextureLoader();
@@ -1342,6 +1346,442 @@
     addBox(exteriorWholeGroup, 0.82, 4.1, 0.82, x, 7.65, 3.55, matWallPlain);
   });
   for (let rx of [-7.2, -3.6, 0, 3.6, 7.2]) addBox(exteriorWholeGroup, 0.35, 0.45, 3.6, rx, 9.2, 1.8, matConcrete);
+
+  // ---------- 10A. ★ V5 BUILDING FACADE SIGNS (ORIGINAL FRONT POSITION LD+浪迪袜业MULTI & SIDE 棉小妹®) ----------
+  const frontFacadeSignTex = makeCanvasTex(2048, 256, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    // Subtle dark architectural backing shadow so metallic letters pop razor-sharp from 80m away
+    ctx.save();
+    ctx.translate(180, 128);
+    ctx.shadowColor = "rgba(10,20,35,0.85)"; ctx.shadowBlur = 14; ctx.shadowOffsetY = 6;
+    ctx.strokeStyle = "#f4f8fc"; ctx.lineWidth = 26; ctx.lineCap = "round"; ctx.lineJoin = "round";
+    ctx.beginPath(); ctx.moveTo(-62, -64); ctx.lineTo(-62, 62); ctx.lineTo(14, 62); ctx.stroke();
+    ctx.strokeStyle = "#ff7a29"; ctx.lineWidth = 24;
+    ctx.beginPath(); ctx.moveTo(-14, -56); ctx.bezierCurveTo(68, -68, 86, 46, -6, 62); ctx.stroke();
+    ctx.restore();
+    ctx.textAlign = "left"; ctx.textBaseline = "middle";
+    ctx.lineJoin = "round";
+    // Crisp white metallic 浪迪袜业 with subtle dark outline
+    ctx.font = '800 132px "Microsoft YaHei", sans-serif';
+    ctx.lineWidth = 14; ctx.strokeStyle = "rgba(18,32,48,0.82)"; ctx.strokeText("浪迪袜业", 310, 134);
+    ctx.fillStyle = "#ffffff"; ctx.fillText("浪迪袜业", 310, 134);
+    // Vibrant warm-orange MULTI
+    ctx.font = '900 132px "Inter", "Microsoft YaHei", sans-serif';
+    ctx.strokeText("MULTI", 920, 136);
+    ctx.fillStyle = "#ff8533"; ctx.fillText("MULTI", 920, 136);
+    // 大厦
+    ctx.font = '800 108px "Microsoft YaHei", sans-serif';
+    ctx.strokeText("大厦", 1410, 136);
+    ctx.fillStyle = "#eef4fb"; ctx.fillText("大厦", 1410, 136);
+  }).tex;
+  const frontFacadeSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(19.2, 2.45),
+    new THREE.MeshBasicMaterial({ map: frontFacadeSignTex, transparent: true })
+  );
+  frontFacadeSign.position.set(0, 50.15, 0.28);
+  exteriorWholeGroup.add(frontFacadeSign);
+
+  // East Park-Facing Side Wall Rich Vertical 棉小妹® COTTON MOPPET (matching V8 S1/S3!)
+  const sideCottonSignTex = makeCanvasTex(512, 1600, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    // Champagne-gold ring + multi-color sculptural cotton blossom emblem
+    ctx.save(); ctx.translate(w / 2, 230);
+    ctx.strokeStyle = "#d8b473"; ctx.lineWidth = 14;
+    ctx.beginPath(); ctx.arc(0, 0, 148, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#faf6ee";
+    for (let [cx, cy, r] of [[0, -48, 62], [-56, 14, 54], [56, 14, 54], [0, 34, 48]]) {
+      ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = "#d8b473"; ctx.lineWidth = 6; ctx.stroke();
+    }
+    ctx.fillStyle = "#2b7a78";
+    ctx.beginPath(); ctx.ellipse(-34, 78, 34, 16, -0.45, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(34, 78, 34, 16, 0.45, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+    // Vertical rich peacock-teal + champagne-gold rim lettering: 棉 小 妹 ®
+    const chars = ["棉", "小", "妹"];
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    chars.forEach((ch, idx) => {
+      const y = 580 + idx * 255;
+      ctx.font = '800 206px "Microsoft YaHei", sans-serif';
+      ctx.lineWidth = 14; ctx.strokeStyle = "#d8b473";
+      ctx.strokeText(ch, w / 2, y);
+      ctx.fillStyle = "#1f5e66";
+      ctx.fillText(ch, w / 2, y);
+    });
+    ctx.fillStyle = "#d8b473"; ctx.font = '700 44px sans-serif';
+    ctx.fillText("®", w / 2 + 128, 1020);
+    ctx.fillStyle = "#d8b473"; ctx.fillRect(w / 2 - 4, 1245, 8, 88);
+    ctx.fillStyle = "#225a62"; ctx.font = '700 48px "Inter", sans-serif';
+    ctx.fillText("COTTON", w / 2, 1405);
+    ctx.fillText("MOPPET", w / 2, 1465);
+  }).tex;
+  const sideCottonSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.8, 21.2),
+    new THREE.MeshBasicMaterial({ map: sideCottonSignTex, transparent: true, side: THREE.DoubleSide })
+  );
+  sideCottonSign.rotation.y = Math.PI / 2;
+  sideCottonSign.position.set(40.35, 34.0, -8.5);
+  exteriorWholeGroup.add(sideCottonSign);
+
+  // ---------- 10C. ★ V5 JAPANESE / TAIWANESE "小而美" BOUTIQUE ENTRANCE + OUTDOOR 13F–1F TWIN/TRIPLE-BLADE LED TOTEM ----------
+  const matHinokiCedar = new THREE.MeshStandardMaterial({ color: 0xc99c6b, roughness: 0.62, metalness: 0.04 });
+  const matCreamMatte  = new THREE.MeshStandardMaterial({ color: 0xf4f1e8, roughness: 0.66, metalness: 0.03 });
+  const matChampagne   = new THREE.MeshStandardMaterial({ color: 0xc8b28d, map: realSilverMap, metalness: 0.68, roughness: 0.28, envMapIntensity: 1.2 });
+  const matPeacockTeal = new THREE.MeshStandardMaterial({ color: 0x204d57, roughness: 0.44, metalness: 0.18 });
+  const matWarmLantern = new THREE.MeshStandardMaterial({ color: 0xfff8eb, emissive: 0xffd596, emissiveIntensity: 0.58, roughness: 0.28 });
+
+  // Helper: Sculpted 3D Wispy Japanese Maple Tree (鸡爪槭) — airy multi-stem boutique silhouette
+  function buildJapaneseMaple(parent, x, y, z, scale = 1.0) {
+    const g = new THREE.Group();
+    const matBark = new THREE.MeshStandardMaterial({ color: 0x5c4c3f, roughness: 0.92 });
+    const leafColors = [0x4c7c4a, 0x5f8f54, 0x769f58, 0xb87542];
+    const stems = [
+      { angX: 0.10, angZ: 0.14, h: 1.75, r: 0.055 },
+      { angX: -0.08, angZ: -0.18, h: 1.55, r: 0.045 },
+      { angX: 0.14, angZ: -0.06, h: 1.35, r: 0.038 }
+    ];
+    stems.forEach((s) => {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(s.r * 0.55, s.r, s.h, 8), matBark);
+      trunk.position.set(Math.sin(s.angZ) * s.h * 0.3, s.h * 0.48, Math.sin(s.angX) * s.h * 0.3);
+      trunk.rotation.set(s.angX, 0, -s.angZ);
+      trunk.castShadow = true; g.add(trunk);
+    });
+    const canopyPts = [
+      [0.0, 2.05, 0.0, 0.68, 0], [-0.55, 1.85, 0.25, 0.54, 1], [0.58, 1.92, -0.18, 0.56, 2],
+      [-0.25, 2.38, -0.22, 0.50, 3], [0.35, 2.30, 0.32, 0.48, 1], [0.05, 1.65, -0.45, 0.42, 0],
+      [-0.68, 2.18, -0.12, 0.42, 2], [0.68, 1.68, 0.28, 0.40, 3]
+    ];
+    canopyPts.forEach(([cx, cy, cz, cr, ci]) => {
+      const lf = new THREE.Mesh(
+        new THREE.IcosahedronGeometry(cr, 1),
+        new THREE.MeshStandardMaterial({ color: leafColors[ci], roughness: 0.84 })
+      );
+      lf.scale.set(1.25, 0.52, 1.15);
+      lf.position.set(cx, cy, cz); lf.castShadow = true; g.add(lf);
+    });
+    g.scale.setScalar(scale);
+    g.position.set(x, y, z);
+    parent.add(g);
+    return g;
+  }
+
+  // Helper: Draw cute Japanese cotton blossom + tiny sock icon
+  function drawCottonMascot(ctx, cx, cy, scale = 1.0) {
+    ctx.save(); ctx.translate(cx, cy); ctx.scale(scale, scale);
+    ctx.fillStyle = "#fffcf5"; ctx.strokeStyle = "#3f3831"; ctx.lineWidth = 4.5;
+    for (let [ox, oy, r] of [[0, -24, 30], [-28, 2, 26], [28, 2, 26], [-15, 20, 22], [15, 20, 22]]) {
+      ctx.beginPath(); ctx.arc(ox, oy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    ctx.fillStyle = "#fffcf5";
+    ctx.beginPath(); ctx.arc(0, 2, 30, 0, Math.PI * 2); ctx.fill();
+    // Cute eyes & smile
+    ctx.fillStyle = "#3f3831";
+    ctx.beginPath(); ctx.arc(-11, -2, 3.2, 0, Math.PI * 2); ctx.arc(11, -2, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#3f3831"; ctx.lineWidth = 3; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.arc(0, 4, 7, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
+    // Tiny sock charm next to cotton
+    ctx.fillStyle = "#f2dfd0"; ctx.strokeStyle = "#3f3831"; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.roundRect(22, 6, 16, 26, 5); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(24, 33, 14, 8, -0.15, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  // 1) Whisper-Light Kyoto Hinoki Cedar Vertical Slat Fascia & Petite Signage over REAL Front Airlock Portal
+  const portalFasciaY = 4.10;
+  addBox(boutiqueEntranceGroup, 7.26, 0.62, 0.18, 0, portalFasciaY, 0.36, matHinokiCedar);
+  for (let sx = -3.45; sx <= 3.45; sx += 0.14) {
+    addBox(boutiqueEntranceGroup, 0.045, 0.58, 0.06, sx, portalFasciaY, 0.46, matHinokiCedar, false);
+  }
+  addBox(boutiqueEntranceGroup, 7.36, 0.12, 0.32, 0, portalFasciaY + 0.34, 0.40, matCreamMatte);
+  addBox(boutiqueEntranceGroup, 7.10, 0.04, 0.06, 0, portalFasciaY - 0.31, 0.45, matLedWarm, false);
+
+  const boutiquePortalSignTex = makeCanvasTex(1600, 220, (ctx, w, h) => {
+    ctx.clearRect(0, 0, w, h);
+    ctx.fillStyle = "#2b251f";
+    ctx.shadowColor = "rgba(255,236,204,0.85)"; ctx.shadowBlur = 14;
+    ctx.font = '700 84px "Inter", "Microsoft YaHei", sans-serif';
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("LD · MULTI   浪迪袜业", w / 2 - 125, h / 2 + 2);
+    // Petite emerald-green ceramic badge: 浪迪智慧工厂
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#2d7d59";
+    ctx.beginPath(); ctx.roundRect(w / 2 + 375, h / 2 - 34, 290, 68, 16); ctx.fill();
+    ctx.strokeStyle = "#b9e8cf"; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = "#f4fbf7"; ctx.font = '700 36px "Microsoft YaHei", sans-serif';
+    ctx.fillText("浪迪智慧工厂", w / 2 + 520, h / 2 + 2);
+  }).tex;
+  const boutiquePortalSignMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(5.6, 0.76),
+    new THREE.MeshBasicMaterial({ map: boutiquePortalSignTex, transparent: true })
+  );
+  boutiquePortalSignMesh.position.set(0.15, portalFasciaY + 0.02, 0.51);
+  boutiqueEntranceGroup.add(boutiquePortalSignMesh);
+
+  // Outer Portico Lightweight Hinoki + White Eaves Trim (clean architectural eaves — ZERO duplicate text!)
+  addBox(buildingBoutiqueGroup, 7.20, 0.22, 0.28, 0, 5.48, 3.66, matCreamMatte);
+  for (let sx = -3.35; sx <= 3.35; sx += 0.16) {
+    addBox(buildingBoutiqueGroup, 0.045, 0.16, 0.24, sx, 5.29, 3.64, matHinokiCedar, false);
+  }
+  addBox(buildingBoutiqueGroup, 7.00, 0.035, 0.06, 0, 5.20, 3.72, matLedWarm, false);
+
+  // 2) Adorable Kyoto Perpendicular Glowing Square Light-Box (棉小妹®) on Left Stainless Column + Ground Frosted Lantern Cube
+  const cottonSqTex = makeCanvasTex(512, 512, (ctx, w, h) => {
+    ctx.fillStyle = "#fcf9f2"; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#d9cdb9"; ctx.lineWidth = 10; ctx.strokeRect(12, 12, w - 24, h - 24);
+    drawCottonMascot(ctx, w / 2, 185, 2.2);
+    ctx.fillStyle = "#2f2a24"; ctx.font = '700 84px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("棉小妹®", w / 2 + 6, 355);
+    ctx.fillStyle = "#6e655a"; ctx.font = '600 26px "Inter", sans-serif';
+    ctx.fillText("COTTON MOPPET", w / 2, 422);
+  }).tex;
+  const matCottonSq = new THREE.MeshStandardMaterial({ map: cottonSqTex, emissive: 0xffe4b8, emissiveIntensity: 0.32, roughness: 0.35 });
+  function addCottonFlagSign(parent, x, y, z) {
+    const fg = new THREE.Group();
+    addBox(fg, 0.16, 0.05, 0.05, 0.34, 0.16, 0, matGunmetal, false);
+    addBox(fg, 0.16, 0.05, 0.05, 0.34, -0.16, 0, matGunmetal, false);
+    addBox(fg, 0.56, 0.56, 0.12, 0, 0, 0, [matCreamMatte, matCreamMatte, matCreamMatte, matCreamMatte, matCottonSq, matCottonSq]);
+    fg.position.set(x, y, z);
+    parent.add(fg);
+  }
+  addCottonFlagSign(boutiqueEntranceGroup, -4.18, 3.15, 0.26);
+  addCottonFlagSign(buildingBoutiqueGroup, -4.22, 3.10, 3.55);
+
+  // Petite Ground-Level Kyoto Frosted Lantern Cube beside Left Steps Edge (X=-3.95, Y=0, Z=3.15 — zero step blockage!)
+  const lanternGrp = new THREE.Group();
+  addBox(lanternGrp, 0.54, 0.08, 0.54, 0, 0.04, 0, matDarkCharcoal);
+  addBox(lanternGrp, 0.48, 0.48, 0.48, 0, 0.32, 0, [matCottonSq, matCottonSq, matWarmLantern, matDarkCharcoal, matCottonSq, matCottonSq]);
+  lanternGrp.position.set(-4.05, 0.0, 3.10);
+  boutiqueEntranceGroup.add(lanternGrp);
+  addInteriorLight(-4.05, 0.65, 3.25, 0xffd296, 0.55, 5.5);
+
+  // 3) ★ HERO OUTDOOR ULTRA-SLIM 13F–1F DIRECTORY + LIVE ANIMATED VERTICAL LED + TOGGLEABLE TAIPEI MINI GLASS SOCK VITRINE
+  const totemGroup = new THREE.Group();
+  // Placed cleanly on -0.70m plaza in front of left ramp curb (Z=7.45) — ZERO collision with ramps (Z<=6.4) or 5 steps!
+  totemGroup.position.set(-5.45, -DROP_H, 7.55);
+  totemGroup.rotation.y = 0.24;
+  boutiqueEntranceGroup.add(totemGroup);
+
+  // White-Pebble Dry Garden Micro-Plinth (白砾石枯山水微花池) + Smooth Kyoto Boulders + Wispy Japanese Maple (shifted clear of 13F blade!)
+  addBox(totemGroup, 5.35, 0.16, 1.90, -0.65, 0.08, 0, matG654Granite, false);
+  const pebbleBed = new THREE.Mesh(
+    new THREE.BoxGeometry(5.12, 0.04, 1.68),
+    new THREE.MeshStandardMaterial({ color: 0xf4f2ec, map: realPebbleMap, bumpMap: realPebbleBump, bumpScale: 0.025, roughness: 0.92 })
+  );
+  pebbleBed.position.set(-0.65, 0.16, 0); pebbleBed.receiveShadow = true; totemGroup.add(pebbleBed);
+  for (let [bx, bz, bs] of [[-2.62, 0.42, 0.19], [-1.72, -0.46, 0.14], [1.45, 0.46, 0.13], [-1.18, 0.56, 0.11]]) {
+    const bld = new THREE.Mesh(new THREE.DodecahedronGeometry(bs, 1), new THREE.MeshStandardMaterial({ color: 0x9aa2aa, roughness: 0.88 }));
+    bld.scale.set(1.3, 0.62, 1.0); bld.position.set(bx, 0.20, bz); bld.castShadow = true; totemGroup.add(bld);
+  }
+  buildJapaneseMaple(totemGroup, -2.55, 0.18, -0.28, 0.94);
+
+  // High-Res 13F–1F Modular Floor Directory Texture (Blade 1 — Left)
+  const FLOORS_13 = [
+    ["13F", "贵宾沙龙"], ["12F", "品牌总部"], ["11F", "IP展厅"], ["10F", "海外业务"],
+    ["9F", "棉小妹中心"], ["8F", "设计研发"], ["7F", "智慧品控"], ["6F", "精工包装"],
+    ["5F", "自动整烫"], ["4F", "织袜车间B"], ["3F", "织袜车间A"], ["2F", "纱线仓储"], ["1F", "大厅/智能立库"]
+  ];
+  const dirBladeTex = makeCanvasTex(512, 2048, (ctx, w, h) => {
+    // Top 22% Crown: Soft Powder-Blue & Cream Cotton Cloud Header
+    const sky = ctx.createLinearGradient(0, 0, 0, 440);
+    sky.addColorStop(0, "#cfe6f2"); sky.addColorStop(1, "#e8f3f8");
+    ctx.fillStyle = sky; ctx.fillRect(0, 0, w, 440);
+    ctx.fillStyle = "#f9f6ef";
+    ctx.beginPath(); ctx.ellipse(90, 415, 110, 44, 0, 0, Math.PI * 2); ctx.ellipse(420, 420, 120, 48, 0, 0, Math.PI * 2); ctx.fill();
+    drawCottonMascot(ctx, w / 2, 165, 2.0);
+    ctx.fillStyle = "#2d353b"; ctx.font = '800 66px "Microsoft YaHei", sans-serif';
+    ctx.textAlign = "center"; ctx.fillText("棉小妹®", w / 2 + 8, 336);
+    ctx.fillStyle = "#52606b"; ctx.font = '700 24px "Inter", sans-serif';
+    ctx.fillText("COTTON MOPPET", w / 2, 382);
+
+    // Middle 60% Slate-Charcoal Modular Magnetic 13F–1F Floor Index
+    ctx.fillStyle = "#2d353a"; ctx.fillRect(0, 440, w, 1250);
+    const rowH = 1220 / 13;
+    FLOORS_13.forEach(([fl, zh], i) => {
+      const y = 456 + i * rowH;
+      ctx.strokeStyle = "rgba(255,255,255,0.16)"; ctx.lineWidth = 2;
+      if (i > 0) { ctx.beginPath(); ctx.moveTo(26, y); ctx.lineTo(w - 26, y); ctx.stroke(); }
+      ctx.fillStyle = "#ffffff"; ctx.font = '800 38px "Inter", sans-serif';
+      ctx.textAlign = "left"; ctx.textBaseline = "middle";
+      ctx.fillText(fl, 32, y + rowH / 2);
+      ctx.fillStyle = "#e5ecee"; ctx.font = '600 34px "Microsoft YaHei", sans-serif';
+      ctx.fillText(zh, 132, y + rowH / 2);
+      // Tiny minimalist circle icon on right
+      ctx.strokeStyle = "rgba(230,242,244,0.75)"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.arc(w - 48, y + rowH / 2, 14, 0, Math.PI * 2); ctx.stroke();
+    });
+
+    // Bottom 18% Deep Peacock-Teal Calm Brand Base
+    ctx.fillStyle = "#204d57"; ctx.fillRect(0, 1690, w, 358);
+    ctx.fillStyle = "#f0f5f6"; ctx.font = '700 44px "Inter", sans-serif';
+    ctx.textAlign = "center"; ctx.fillText("LD · MULTI", w / 2, 1845);
+    ctx.fillStyle = "#b8d5db"; ctx.font = '600 28px "Microsoft YaHei", sans-serif';
+    ctx.fillText("1F–13F 楼层导视", w / 2, 1905);
+  }).tex;
+
+  // Blade 1 Mesh (Left Narrow Blade: 0.64m × 2.58m × 0.15m ultra-thin!)
+  const bladeH = 2.58, bladeD = 0.15;
+  addBox(totemGroup, 0.64, bladeH, bladeD, -0.78, 0.16 + bladeH / 2, 0, matBrushedSilver);
+  const dirFront = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.58, bladeH - 0.08),
+    new THREE.MeshStandardMaterial({ map: dirBladeTex, emissiveMap: dirBladeTex, emissive: 0xffffff, emissiveIntensity: 0.16, roughness: 0.26 })
+  );
+  dirFront.position.set(-0.78, 0.16 + bladeH / 2, bladeD / 2 + 0.004);
+  totemGroup.add(dirFront);
+
+  // Blade 2 Mesh (Center Wider Blade: LIVE ANIMATED Vertical Outdoor P2.5 LED Screen! 0.94m × 2.58m × 0.15m)
+  const ledCanvas = document.createElement("canvas");
+  ledCanvas.width = 512; ledCanvas.height = 1024;
+  const ledCtx = ledCanvas.getContext("2d");
+  const ledTex = new THREE.CanvasTexture(ledCanvas);
+  if (THREE.sRGBEncoding) ledTex.encoding = THREE.sRGBEncoding;
+
+  function redrawOutdoorTotemLED(t) {
+    const w = 512, h = 1024;
+    const slide = Math.floor((t * 0.22) % 3);
+    // Upper 74% Editorial Vertical LED Display
+    if (slide === 0) {
+      const bg = ledCtx.createLinearGradient(0, 0, 0, 760);
+      bg.addColorStop(0, "#ede5d8"); bg.addColorStop(1, "#dfd3c1");
+      ledCtx.fillStyle = bg; ledCtx.fillRect(0, 0, w, 760);
+      ledCtx.fillStyle = "#4b3e32"; ledCtx.font = '800 58px "Inter", sans-serif'; ledCtx.textAlign = "center";
+      ledCtx.fillText("MULTI", w / 2, 110);
+      ledCtx.fillStyle = "#6e5d4c"; ledCtx.font = '600 30px "Microsoft YaHei", sans-serif';
+      ledCtx.fillText("棉小妹® · 精梳棉织造美学", w / 2, 166);
+      // Artistic folded cream, sage & terracotta ribbed cotton socks
+      const sockDefs = [[-76, 385, "#f7f2e8", -0.22], [6, 430, "#83967c", -0.18], [88, 475, "#b86b4e", -0.16]];
+      sockDefs.forEach(([sx, sy, col, rot]) => {
+        ledCtx.save(); ledCtx.translate(w / 2 + sx, sy); ledCtx.rotate(rot);
+        ledCtx.fillStyle = col; ledCtx.shadowColor = "rgba(40,30,20,0.22)"; ledCtx.shadowBlur = 18;
+        ledCtx.beginPath(); ledCtx.roundRect(-42, -110, 84, 210, 26); ledCtx.fill();
+        ledCtx.beginPath(); ledCtx.ellipse(18, 95, 58, 34, 0.15, 0, Math.PI * 2); ledCtx.fill();
+        ledCtx.strokeStyle = "rgba(255,255,255,0.28)"; ledCtx.lineWidth = 3;
+        for (let rx = -26; rx <= 26; rx += 13) { ledCtx.beginPath(); ledCtx.moveTo(rx, -95); ledCtx.lineTo(rx, 75); ledCtx.stroke(); }
+        ledCtx.restore();
+      });
+      drawCottonMascot(ledCtx, w - 95, 290, 0.95);
+      ledCtx.fillStyle = "#5b4d40"; ledCtx.font = '600 24px "Inter", sans-serif';
+      ledCtx.fillText("CRAFTED COMFORT · SINCE 2009", w / 2, 695);
+    } else if (slide === 1) {
+      const bg = ledCtx.createLinearGradient(0, 0, 0, 760);
+      bg.addColorStop(0, "#d7eaf4"); bg.addColorStop(1, "#f4efe6");
+      ledCtx.fillStyle = bg; ledCtx.fillRect(0, 0, w, 760);
+      drawCottonMascot(ledCtx, w / 2, 280, 2.5);
+      ledCtx.fillStyle = "#264653"; ledCtx.font = '800 68px "Microsoft YaHei", sans-serif'; ledCtx.textAlign = "center";
+      ledCtx.fillText("棉小妹®", w / 2 + 8, 470);
+      ledCtx.fillStyle = "#486b7a"; ledCtx.font = '700 28px "Inter", sans-serif';
+      ledCtx.fillText("COTTON MOPPET", w / 2, 526);
+      ledCtx.fillStyle = "#2f5d62"; ledCtx.font = '600 28px "Microsoft YaHei", sans-serif';
+      ledCtx.fillText("天然新疆精梳长绒棉 · 柔软日常", w / 2, 625);
+    } else {
+      const bg = ledCtx.createLinearGradient(0, 0, 0, 760);
+      bg.addColorStop(0, "#19353c"); bg.addColorStop(1, "#224a52");
+      ledCtx.fillStyle = bg; ledCtx.fillRect(0, 0, w, 760);
+      ledCtx.fillStyle = "#34d399";
+      ledCtx.beginPath(); ledCtx.arc(w / 2 - 125, 118, 10, 0, Math.PI * 2); ledCtx.fill();
+      ledCtx.fillStyle = "#ecfdf5"; ledCtx.font = '700 34px "Microsoft YaHei", sans-serif'; ledCtx.textAlign = "center";
+      ledCtx.fillText("浪迪智慧工厂 · LIVE", w / 2 + 22, 128);
+      ledCtx.fillStyle = "#f4f7f8"; ledCtx.font = '800 58px "Inter", sans-serif';
+      ledCtx.fillText("SMART KNIT", w / 2, 235);
+      const pulse = Math.round(98 + Math.sin(t * 2) * 1);
+      ledCtx.fillStyle = "rgba(255,255,255,0.09)";
+      ledCtx.beginPath(); ledCtx.roundRect(46, 310, w - 92, 165, 22); ledCtx.fill();
+      ledCtx.fillStyle = "#6ee7b7"; ledCtx.font = '800 72px "Inter", sans-serif';
+      ledCtx.fillText(`${pulse}.6%`, w / 2, 398);
+      ledCtx.fillStyle = "#cce6e4"; ledCtx.font = '600 26px "Microsoft YaHei", sans-serif';
+      ledCtx.fillText("Lonati 全自动智慧织袜开机率", w / 2, 448);
+      ledCtx.fillStyle = "rgba(255,255,255,0.09)";
+      ledCtx.beginPath(); ledCtx.roundRect(46, 510, w - 92, 155, 22); ledCtx.fill();
+      ledCtx.fillStyle = "#fbbf24"; ledCtx.font = '800 60px "Inter", sans-serif';
+      ledCtx.fillText("1F – 13F", w / 2, 588);
+      ledCtx.fillStyle = "#cce6e4"; ledCtx.font = '600 26px "Microsoft YaHei", sans-serif';
+      ledCtx.fillText("研发 · 智造 · 跨境 · 明星联名总部", w / 2, 636);
+    }
+    // Lower 26% Calm Peacock-Teal Brand Base
+    ledCtx.fillStyle = "#204d57"; ledCtx.fillRect(0, 760, w, 264);
+    ledCtx.fillStyle = "#f2f6f7"; ledCtx.font = '700 48px "Inter", sans-serif'; ledCtx.textAlign = "center";
+    ledCtx.fillText("LD · MULTI", w / 2, 875);
+    ledCtx.fillStyle = "#c8dfe3"; ledCtx.font = '600 32px "Microsoft YaHei", sans-serif';
+    ledCtx.fillText("浪迪袜业 · 辽源 F6 总部", w / 2, 938);
+    ledTex.needsUpdate = true;
+  }
+  redrawOutdoorTotemLED(0);
+
+  addBox(totemGroup, 0.94, bladeH, bladeD, 0.08, 0.16 + bladeH / 2, 0, matBrushedSilver);
+  const ledFront = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.86, bladeH - 0.08),
+    new THREE.MeshStandardMaterial({ map: ledTex, emissiveMap: ledTex, emissive: 0xffffff, emissiveIntensity: 0.42, roughness: 0.14 })
+  );
+  ledFront.position.set(0.08, 0.16 + bladeH / 2, bladeD / 2 + 0.005);
+  totemGroup.add(ledFront);
+
+  // Blade 3 Mesh (Right: Toggleable Taipei Eslite Mini Glass Sock Museum Showcase Vitrine! 0.62m × 2.58m × 0.15m)
+  vitrineBladeGroup.position.set(0.93, 0.16, 0);
+  totemGroup.add(vitrineBladeGroup);
+  // Lower champagne-titanium cabinet base + top/side hairline frame
+  addBox(vitrineBladeGroup, 0.62, 0.68, bladeD, 0, 0.34, 0, matChampagne);
+  addBox(vitrineBladeGroup, 0.62, 0.06, bladeD, 0, bladeH - 0.03, 0, matChampagne);
+  addBox(vitrineBladeGroup, 0.04, bladeH - 0.72, bladeD, -0.29, 0.68 + (bladeH - 0.72) / 2, 0, matChampagne);
+  addBox(vitrineBladeGroup, 0.04, bladeH - 0.72, bladeD,  0.29, 0.68 + (bladeH - 0.72) / 2, 0, matChampagne);
+  const matVitrineBack = new THREE.MeshStandardMaterial({ color: 0xc9b597, roughness: 0.78, metalness: 0.02 });
+  addBox(vitrineBladeGroup, 0.54, bladeH - 0.74, 0.03, 0, 0.68 + (bladeH - 0.74) / 2, -0.05, matVitrineBack, false);
+  // Warm top LED strip inside glass vitrine
+  addBox(vitrineBladeGroup, 0.50, 0.025, 0.06, 0, bladeH - 0.075, 0.0, matLedWarm, false);
+  // Clear glass front pane
+  const vitGlass = new THREE.Mesh(new THREE.PlaneGeometry(0.54, bladeH - 0.74), matGlassClear);
+  vitGlass.position.set(0, 0.68 + (bladeH - 0.74) / 2, bladeD / 2 - 0.004);
+  vitrineBladeGroup.add(vitGlass);
+  // 3 High-Contrast Real Sculpted 3D Designer Ribbed Socks (Oatmeal, Terracotta, Forest Sage) + 2 Yarn Cones floating inside!
+  const sockSpecs = [[-0.12, 2.08, 0xf6efe2, 0x3b4d3e], [-0.12, 1.56, 0xb85d3f, 0xf2e8d8], [0.09, 1.05, 0x456b52, 0xe8dcc8]];
+  sockSpecs.forEach(([sx, sy, scol, cuffCol]) => {
+    const sm = new THREE.MeshStandardMaterial({ color: scol, roughness: 0.85 });
+    const cm = new THREE.MeshStandardMaterial({ color: cuffCol, roughness: 0.82 });
+    const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.01, 0.01, 0.055, 8), matChampagne);
+    peg.rotation.x = Math.PI / 2; peg.position.set(sx, sy + 0.145, -0.01); vitrineBladeGroup.add(peg);
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.092, 0.26, 0.036), sm);
+    leg.position.set(sx, sy, 0.005); vitrineBladeGroup.add(leg);
+    const cuff = new THREE.Mesh(new THREE.BoxGeometry(0.096, 0.036, 0.038), cm);
+    cuff.position.set(sx, sy + 0.095, 0.006); vitrineBladeGroup.add(cuff);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.082, 0.036), sm);
+    foot.position.set(sx - 0.028, sy - 0.125, 0.005); foot.rotation.z = 0.25; vitrineBladeGroup.add(foot);
+  });
+  for (let [yx, yy, ycol] of [[0.14, 2.02, 0xf5ecd9], [0.14, 1.54, 0x8a9c83]]) {
+    const core = new THREE.Mesh(new THREE.CylinderGeometry(0.016, 0.016, 0.22, 12), matDarkCharcoal);
+    core.position.set(yx, yy, 0.005); vitrineBladeGroup.add(core);
+    const cone = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.058, 0.18, 16), new THREE.MeshStandardMaterial({ color: ycol, roughness: 0.84 }));
+    cone.position.set(yx, yy - 0.005, 0.005); vitrineBladeGroup.add(cone);
+  }
+  // Engraved Brass Badge on Lower Vitrine Base: LD · MULTI / 浪迪智慧工厂
+  const brassTex = makeCanvasTex(440, 260, (ctx, w, h) => {
+    ctx.fillStyle = "#c9b086"; ctx.fillRect(0, 0, w, h);
+    ctx.strokeStyle = "#8a7350"; ctx.lineWidth = 8; ctx.strokeRect(8, 8, w - 16, h - 16);
+    ctx.fillStyle = "#3d3020"; ctx.font = '700 64px "Inter", sans-serif'; ctx.textAlign = "center";
+    ctx.fillText("LD · MULTI", w / 2, 112);
+    ctx.font = '700 44px "Microsoft YaHei", sans-serif';
+    ctx.fillText("浪迪智慧工厂", w / 2, 188);
+  }).tex;
+  const brassPlaque = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.21), new THREE.MeshStandardMaterial({ map: brassTex, metalness: 0.55, roughness: 0.35 }));
+  brassPlaque.position.set(0, 0.36, bladeD / 2 + 0.004);
+  vitrineBladeGroup.add(brassPlaque);
+
+  // Soft warm accent light illuminating totem & micro-garden at dusk
+  addInteriorLight(-5.1, 1.6, 8.6, 0xffe4bc, 0.65, 8.5);
+
+  // 4) Softening the Real 13m Right Heavy-Cargo Ramp with Sleek Low White-Pebble & Japanese Maple Micro-Planters (Z=6.78, ZERO ramp collision!)
+  for (let [px, pw] of [[6.8, 4.6], [12.4, 4.4]]) {
+    addBox(boutiqueEntranceGroup, pw, 0.36, 0.72, px, -DROP_H + 0.18, 6.82, matG654Granite, false);
+    const pTop = new THREE.Mesh(
+      new THREE.BoxGeometry(pw - 0.14, 0.04, 0.58),
+      new THREE.MeshStandardMaterial({ color: 0xf4f2ec, map: realPebbleMap, roughness: 0.92 })
+    );
+    pTop.position.set(px, -DROP_H + 0.36, 6.82); boutiqueEntranceGroup.add(pTop);
+    for (let gx = px - pw * 0.35; gx <= px + pw * 0.35; gx += 0.72) {
+      const tuft = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.42, 7), new THREE.MeshStandardMaterial({ color: 0x5c8556, roughness: 0.88 }));
+      tuft.position.set(gx, -DROP_H + 0.56, 6.82); boutiqueEntranceGroup.add(tuft);
+    }
+  }
+  buildJapaneseMaple(boutiqueEntranceGroup, 14.3, -DROP_H + 0.36, 6.82, 0.85);
+
   exteriorWholeGroup.visible = false;
 
   // ---------- 10B. V4 FULL-FLOOR EAST SMART WAREHOUSE (~770㎡) & WEST DYEING WORKSHOP + HEATING PLANT (80.43m × 27.0m) ----------
@@ -1917,12 +2357,14 @@
     new THREE.Vector3(4.1,  0, -12.35)
   ];
 
-  // ---------- 14. CAMERA PRESETS (V4 FULL-FLOOR 80.43m × 27.0m) ----------
+  // ---------- 14. CAMERA PRESETS (V5 BOUTIQUE ENTRANCE + 13F TOTEM + V4 FULL-FLOOR 80.43m × 27.0m) ----------
   const CAM_PRESETS = {
+    boutique_gate:  { pos: [-2.4, 2.05, 16.0],   target: [-2.1, 1.55, 3.2],   building: true,  ceiling: true,  fov: 48 },
+    totem_closeup:  { pos: [-4.20, 1.15, 11.75], target: [-5.40, 0.78, 7.55], building: true,  ceiling: true,  fov: 44 },
     cutaway:        { pos: [0.0, 42.0, 44.0],    target: [0.0, 0.5, -12.0],   building: false, ceiling: false, fov: 48 },
     warehouse_east: { pos: [26.5, 19.5, 13.5],   target: [25.0, 1.0, -13.5],  building: false, ceiling: false, fov: 48 },
     workshop_west:  { pos: [-25.5, 19.5, 13.5],  target: [-25.0, 1.0, -13.5], building: false, ceiling: false, fov: 48 },
-    exterior:       { pos: [56.0, 36.0, 92.0],   target: [0, 23.0, -10.0],    building: true,  ceiling: true,  fov: 44 },
+    exterior:       { pos: [66.0, 34.0, 74.0],   target: [6.0, 24.0, -8.0],   building: true,  ceiling: true,  fov: 44 },
     entrance:       { pos: [1.8, 2.9, 15.8],     target: [2.8, 1.8, 0.2],     building: true,  ceiling: true,  fov: 52 },
     lobby_in:       { pos: [0.0, 2.25, -2.55],   target: [0.0, 1.95, -9.5],   building: false, ceiling: true,  fov: 96 },
     left_welcome:   { pos: [-2.1, 2.15, -2.35],  target: [-8.1, 1.65, -5.85], building: false, ceiling: true,  fov: 74 },
@@ -1930,9 +2372,11 @@
     elevators:      { pos: [0.0, 2.1, -7.6],     target: [0.0, 1.8, -15.5],   building: false, ceiling: true,  fov: 60 },
   };
 
-  let camLerp = null, isBuildingMode = false, isCeilingVisible = false;
+  let camLerp = null, isBuildingMode = true, isCeilingVisible = true;
+  let boutiqueMode = "triple"; // "triple" (三片式橱窗) | "twin" (双立牌极简) | "off" (原工业门)
   let isDimsVisible = !isGuideMode, isAnimPlaying = !isGuideMode, isNightMode = false, isWinterMode = false;
 
+  const btnBoutique = document.getElementById("btn-toggle-boutique");
   const btnCutaway = document.getElementById("btn-mode-cutaway"), btnBuilding = document.getElementById("btn-mode-building");
   const btnCeiling = document.getElementById("btn-toggle-ceiling"), btnDims = document.getElementById("btn-toggle-dims");
   const btnAnim = document.getElementById("btn-toggle-anim"), btnWinter = document.getElementById("btn-toggle-winter");
@@ -1945,7 +2389,16 @@
     dimsExteriorGroup.visible = isDimsVisible && isBuildingMode;
     dimsInteriorGroup.visible = isDimsVisible && !isBuildingMode;
     winterGroup.visible = isWinterMode;
+    const isBoutiqueOn = boutiqueMode !== "off";
+    boutiqueEntranceGroup.visible = isBoutiqueOn;
+    buildingBoutiqueGroup.visible = isBoutiqueOn;
+    vitrineBladeGroup.visible = boutiqueMode === "triple";
+    f6ColSign.visible = !isBoutiqueOn;
     if (!isGuideMode) {
+      if (btnBoutique) {
+        btnBoutique.classList.toggle("active", isBoutiqueOn);
+        btnBoutique.textContent = boutiqueMode === "triple" ? "🏮 三片式小而美" : (boutiqueMode === "twin" ? "🏮 双立牌极简" : "🏭 原工业门");
+      }
       btnCutaway.classList.toggle("active", !isBuildingMode);
       btnBuilding.classList.toggle("active", isBuildingMode);
       btnCeiling.classList.toggle("active", ceilingGroup.visible);
@@ -1953,7 +2406,7 @@
       btnAnim.classList.toggle("active", isAnimPlaying);
       btnWinter.classList.toggle("active", isWinterMode);
       btnNight.classList.toggle("active", isNightMode);
-      liveModeTag.textContent = isBuildingMode ? "12层整楼" : (isCeilingVisible ? "V4室内含顶棚" : "V4全层剖视");
+      liveModeTag.textContent = isBuildingMode ? (isBoutiqueOn ? "V5日台小而美正门" : "13层整楼") : (isCeilingVisible ? "V4室内含顶棚" : "V4全层剖视");
     }
   }
 
@@ -1966,19 +2419,35 @@
     document.querySelectorAll(".cam-btn").forEach((b) => b.classList.toggle("active", b.dataset.cam === presetKey));
   }
 
+  const savedDayEnv = scene.environment;
   function applyLightingTheme() {
     if (isGuideMode) return;
     if (isNightMode) {
-      scene.background.setHex(0x090f1a); if (scene.fog) scene.fog.color.setHex(0x090f1a);
-      hemiLight.intensity = 0.25; sunLight.intensity = 0.16; sunLight.color.setHex(0x8bb8ff); fillLight.intensity = 0.18;
-      interiorLights.forEach((o) => (o.light.intensity = o.baseIntensity * 1.95)); renderer.toneMappingExposure = 1.24;
+      scene.background.setHex(0x0b1526); if (scene.fog) scene.fog.color.setHex(0x0b1526);
+      scene.environment = null;
+      hemiLight.intensity = 0.28; sunLight.intensity = 0.14; sunLight.color.setHex(0x7ca6e8); fillLight.intensity = 0.16;
+      interiorLights.forEach((o) => (o.light.intensity = o.baseIntensity * 2.55));
+      matCottonSq.emissiveIntensity = 0.95; matWarmLantern.emissiveIntensity = 1.35;
+      ledFront.material.emissiveIntensity = 0.82; dirFront.material.emissiveIntensity = 0.55;
+      renderer.toneMappingExposure = 0.92;
     } else {
       scene.background.setHex(0x162235); if (scene.fog) scene.fog.color.setHex(0x162235);
+      scene.environment = savedDayEnv;
       hemiLight.intensity = 0.80; sunLight.intensity = 1.15; sunLight.color.setHex(0xfff6e8); fillLight.intensity = 0.35;
-      interiorLights.forEach((o) => (o.light.intensity = o.baseIntensity)); renderer.toneMappingExposure = 1.08;
+      interiorLights.forEach((o) => (o.light.intensity = o.baseIntensity));
+      matCottonSq.emissiveIntensity = 0.32; matWarmLantern.emissiveIntensity = 0.58;
+      ledFront.material.emissiveIntensity = 0.42; dirFront.material.emissiveIntensity = 0.16;
+      renderer.toneMappingExposure = 1.08;
     }
   }
 
+  if (btnBoutique) {
+    btnBoutique.addEventListener("click", () => {
+      boutiqueMode = boutiqueMode === "triple" ? "twin" : (boutiqueMode === "twin" ? "off" : "triple");
+      syncSceneVisibility();
+      if (!isBuildingMode) flyTo("boutique_gate");
+    });
+  }
   btnCutaway.addEventListener("click", () => flyTo("cutaway"));
   btnBuilding.addEventListener("click", () => flyTo("exterior"));
   btnCeiling.addEventListener("click", () => { isCeilingVisible = !isCeilingVisible; syncSceneVisibility(); });
@@ -2085,6 +2554,14 @@
   }
 
   const GALLERY = [
+    { src: "./assets/v5_01_real_f6_jp_microreno.jpg",        title: "★ V5-01｜F6 实拍原楼底楼日式轻改造：原木纤钢入口 + 户外 13F 双立牌 LED 直接落地" },
+    { src: "./assets/v5_02_realgate_kyoto_twilight.jpg",     title: "★ V5-02｜实景厂区大门匹配：左保安亭+中车道+右原楼 · 京都2700K暖光灯笼与 13F 双立牌" },
+    { src: "./assets/v5_03_13f_twinblade_closeup.jpg",       title: "★ V5-03｜户外 13F–1F 超薄 15cm 拉丝钛钢双立牌 + P2.5 竖屏 LED 精工打样特写" },
+    { src: "./assets/v5_04_taipei_3blade_vitrine.jpg",       title: "★ V5-04｜台北诚品讨巧三片式：13F 导视 + 竖屏 LED + 迷你玻璃袜艺博物馆橱窗" },
+    { src: "./assets/v5_05_kyoto_hinoki_gate.jpg",           title: "★ V5-05｜京都表参道桧木格栅轻雨棚 + 迷你棉小妹®侧挂方牌 + 户外 13F 双立牌" },
+    { src: "./assets/v5_06_taipei_fujin_gate.jpg",           title: "★ V5-06｜台北富锦街奶油白矮墙小院 + 原木长凳 + 香槟金双立牌与极简细道闸" },
+    { src: "./assets/v5_07_facade_front_f1.jpg",             title: "★ V5-07｜F6 实拍正面原位升级：保留原字位换拉丝银+暖橙织带 LD 浪迪袜业 MULTI" },
+    { src: "./assets/v5_08_facade_side_s1.jpg",              title: "★ V5-08｜F6 实拍侧面原楼升级：多色立体棉朵 + 孔雀蓝香槟金边竖排 棉小妹®" },
     { src: "./assets/v4_01_smart_warehouse_epoxy_plan.jpg",    title: "★ V4-01｜右侧智能仓水泥灰环氧地坪目视化施工图（RAL 7037/7012/5008色卡+放线规范）" },
     { src: "./assets/v4_03_smart_warehouse_epoxy_render.jpg",  title: "★ V4-02｜东侧智能仓视角①：水泥灰 6S 主干道、AGV 动线与南侧办公区实景" },
     { src: "./assets/v4_07_smart_warehouse_west_docking.jpg",  title: "★ V4-03｜东侧智能仓视角②：西连廊入口 B1–B3 青色 AGV 接驳位与中轴纵深" },
@@ -2194,7 +2671,7 @@
     if (isAnimPlaying) {
       simTime += dt; updateAgents(simTime, dt);
       if (isWinterMode) curtainSheetMat.opacity = 0.24 + 0.14 * Math.sin(simTime * 4.5);
-      if (simTime - lastTvUpdate > 0.12) { redrawTV(simTime); lastTvUpdate = simTime; }
+      if (simTime - lastTvUpdate > 0.12) { redrawTV(simTime); redrawOutdoorTotemLED(simTime); lastTvUpdate = simTime; }
     }
     controls.update(); renderer.render(scene, camera);
   }
@@ -2205,8 +2682,12 @@
   });
   if (!isGuideMode && window.innerWidth < 820) { specPanel.classList.add("collapsed"); btnToggleSpecs.classList.remove("active"); }
 
-  const initCam = urlParams.get("cam");
-  if (initCam && CAM_PRESETS[initCam]) {
+  const initCam = urlParams.get("cam") || "boutique_gate";
+  const initNight = urlParams.get("night") === "1";
+  const initStyle = urlParams.get("style");
+  if (initStyle === "twin" || initStyle === "off" || initStyle === "triple") boutiqueMode = initStyle;
+  if (initNight) isNightMode = true;
+  if (CAM_PRESETS[initCam]) {
     const p = CAM_PRESETS[initCam];
     isBuildingMode = p.building; isCeilingVisible = p.ceiling;
     if (p.fov) { camera.fov = p.fov; camera.updateProjectionMatrix(); }
