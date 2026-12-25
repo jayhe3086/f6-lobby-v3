@@ -1595,17 +1595,12 @@
   addBox(buildingBoutiqueGroup, 0.78, 0.90, 0.78, -3.60, 5.18, 0.0, matPortalCharcoal);
   addBox(buildingBoutiqueGroup, 0.78, 0.90, 0.78,  3.60, 5.18, 0.0, matPortalCharcoal);
 
-  // ★ BOLD WARM-PEARL METALLIC LETTERING CENTERED RIGHT ON THE OUTER PROJECTING CANOPY FASCIA (Z = +3.94, exact 6d927a12.jpg!)
-  const boutiquePortalSignTex = makeCanvasTex(2048, 280, (ctx, w, h) => {
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = "#f4ede2";
-    ctx.shadowColor = "rgba(255,222,170,0.72)"; ctx.shadowBlur = 18;
-    ctx.font = '700 122px "Inter", "Microsoft YaHei", sans-serif';
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.fillText("LD · MULTI   浪迪袜业", w / 2, h / 2 + 4);
-  }).tex;
+  // ★ BOLD #1312 SCULPTED SILVER+ORANGE LD LOGO + MULTI + 浪迪袜业 ON OUTER PROJECTING CANOPY FASCIA!
+  const boutiquePortalSignTex = texLoader.load("./assets/tex_canopy_ld_sign.png");
+  boutiquePortalSignTex.anisotropy = 16;
+  if (THREE.sRGBEncoding) boutiquePortalSignTex.encoding = THREE.sRGBEncoding;
   const boutiquePortalSignMesh = new THREE.Mesh(
-    new THREE.PlaneGeometry(6.4, 0.88),
+    new THREE.PlaneGeometry(6.8, 0.85),
     new THREE.MeshBasicMaterial({ map: boutiquePortalSignTex, transparent: true })
   );
   boutiquePortalSignMesh.position.set(0.0, canopyMidY + 0.01, canopyZ1 + 0.015);
@@ -2517,12 +2512,12 @@
   }
 
   const GALLERY = [
-    { src: "./assets/v15_01_left_day.jpg",   title: "★ V15-01｜【左 45° · 白天实景】同位零漂移双立牌（左侧坡底外侧）+ 炭黑原木悬挑顶 + 全字零乱码" },
-    { src: "./assets/v15_02_center_day.jpg", title: "★ V15-02｜【正视中 · 白天实景】双立牌同位左移坡底外侧（不挡坡道台阶）+ 13F 零乱码导视" },
-    { src: "./assets/v15_03_right_day.jpg",  title: "★ V15-03｜【右 45° · 白天实景】同款左2m玻璃+右4m白框货门 + 同位双立牌 + 清晰棉小妹®/浪迪智慧工厂" },
-    { src: "./assets/v15_04_left_night.jpg", title: "★ V15-04｜【左 45° · 夜晚实景】与白天像素级锁死 · 2700K 原木顶暖光筒灯 + 5级台阶灯带 + 发光双立牌" },
-    { src: "./assets/v15_05_center_night.jpg",title:"★ V15-05｜【正视中 · 夜晚实景】与白天像素级锁死 · 暖光大堂透视 + 5级台阶灯带 + 发光双立牌" },
-    { src: "./assets/v15_06_right_night.jpg",title: "★ V15-06｜【右 45° · 夜晚实景】与白天像素级锁死 · 暖光挑檐雨棚顶 + 5级台阶灯带 + 发光双立牌" },
+    { src: "./assets/v16_01_left_day.jpg",   title: "★ V16-01｜【左 45° · 白天实景】正式银橙织纱 LD Logo + 全站零错字「棉小妹®」+ 同位双立牌" },
+    { src: "./assets/v16_02_center_day.jpg", title: "★ V16-02｜【正视中 · 白天实景】正式银橙织纱 LD Logo + 双立牌同位左移坡底外侧 + 全字零乱码" },
+    { src: "./assets/v16_03_right_day.jpg",  title: "★ V16-03｜【右 45° · 白天实景】正式银橙织纱 LD Logo + 同款左右门体 + 清晰棉小妹®/浪迪智慧工厂" },
+    { src: "./assets/v16_04_left_night.jpg", title: "★ V16-04｜【左 45° · 夜晚实景】像素级同位锁死 · 发光银橙 LD Logo + 5级台阶灯带 + 发光双立牌" },
+    { src: "./assets/v16_05_center_night.jpg",title:"★ V16-05｜【正视中 · 夜晚实景】像素级同位锁死 · 发光银橙 LD Logo + 暖光原木顶 + 5级台阶灯带" },
+    { src: "./assets/v16_06_right_night.jpg",title: "★ V16-06｜【右 45° · 夜晚实景】像素级同位锁死 · 发光银橙 LD Logo + 暖光挑檐雨棚顶 + 发光双立牌" },
     { src: "./assets/v10_e4_exact_realgate_kyoto_dusk.jpg",   title: "★ V6-04｜实物厂区大门 1:1（傍晚）：左保安亭+中车道+右实拍米白原楼 · 京都微庭院与发光双立牌" },
     { src: "./assets/v5_01_real_f6_jp_microreno.jpg",         title: "★ V6-05｜实物 F6 侧角原图 1:1 修正版：零虚构街角 · 保连续主楼/蓝绿楼梯间/真实抬杆与 13F 双立牌" },
     { src: "./assets/v5_03_13f_twinblade_closeup.jpg",        title: "★ V6-06｜户外 13F–1F 超薄 15cm 拉丝钛钢双立牌 + P2.5 竖屏 LED 精工打样特写" },
