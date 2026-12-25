@@ -2517,12 +2517,12 @@
   }
 
   const GALLERY = [
-    { src: "./assets/v14_01_left_day.jpg",   title: "★ V14-01｜【左 45° · 白天】锁定坐标零偏移 · 炭黑原木悬挑顶 + 13F 零乱码双立牌" },
-    { src: "./assets/v14_02_center_day.jpg", title: "★ V14-02｜【正视中 · 白天】锁定坐标零偏移 · 炭黑方柱/叠挂灯箱 + 13F 零乱码双立牌" },
-    { src: "./assets/v14_03_right_day.jpg",  title: "★ V14-03｜【右 45° · 白天】沿 13m 黑栏杆缓坡回望 · 同坐标双立牌 + 零乱码导视" },
-    { src: "./assets/v14_04_left_night.jpg", title: "★ V14-04｜【左 45° · 夜晚】同机位同物体零偏移 · 2700K 暖光原木顶 + 发光 13F 双立牌" },
-    { src: "./assets/v14_05_center_night.jpg",title:"★ V14-05｜【正视中 · 夜晚】同机位同物体零偏移 · 暖光大堂透视 + 5级台阶暗藏灯带" },
-    { src: "./assets/v14_06_right_night.jpg",title: "★ V14-06｜【右 45° · 夜晚】同机位同物体零偏移 · 暖光原木天花筒灯 + 发光 13F 双立牌" },
+    { src: "./assets/v15_01_left_day.jpg",   title: "★ V15-01｜【左 45° · 白天实景】同位零漂移双立牌（左侧坡底外侧）+ 炭黑原木悬挑顶 + 全字零乱码" },
+    { src: "./assets/v15_02_center_day.jpg", title: "★ V15-02｜【正视中 · 白天实景】双立牌同位左移坡底外侧（不挡坡道台阶）+ 13F 零乱码导视" },
+    { src: "./assets/v15_03_right_day.jpg",  title: "★ V15-03｜【右 45° · 白天实景】同款左2m玻璃+右4m白框货门 + 同位双立牌 + 清晰棉小妹®/浪迪智慧工厂" },
+    { src: "./assets/v15_04_left_night.jpg", title: "★ V15-04｜【左 45° · 夜晚实景】与白天像素级锁死 · 2700K 原木顶暖光筒灯 + 5级台阶灯带 + 发光双立牌" },
+    { src: "./assets/v15_05_center_night.jpg",title:"★ V15-05｜【正视中 · 夜晚实景】与白天像素级锁死 · 暖光大堂透视 + 5级台阶灯带 + 发光双立牌" },
+    { src: "./assets/v15_06_right_night.jpg",title: "★ V15-06｜【右 45° · 夜晚实景】与白天像素级锁死 · 暖光挑檐雨棚顶 + 5级台阶灯带 + 发光双立牌" },
     { src: "./assets/v10_e4_exact_realgate_kyoto_dusk.jpg",   title: "★ V6-04｜实物厂区大门 1:1（傍晚）：左保安亭+中车道+右实拍米白原楼 · 京都微庭院与发光双立牌" },
     { src: "./assets/v5_01_real_f6_jp_microreno.jpg",         title: "★ V6-05｜实物 F6 侧角原图 1:1 修正版：零虚构街角 · 保连续主楼/蓝绿楼梯间/真实抬杆与 13F 双立牌" },
     { src: "./assets/v5_03_13f_twinblade_closeup.jpg",        title: "★ V6-06｜户外 13F–1F 超薄 15cm 拉丝钛钢双立牌 + P2.5 竖屏 LED 精工打样特写" },
