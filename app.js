@@ -2411,6 +2411,9 @@
   // ---------- 14. CAMERA PRESETS (V5 BOUTIQUE ENTRANCE + 13F TOTEM + V4 FULL-FLOOR 80.43m × 27.0m) ----------
   const CAM_PRESETS = {
     boutique_gate:  { pos: [-2.8, 1.78, 16.4],   target: [-1.6, 2.15, 2.4],   building: true,  ceiling: true,  fov: 48 },
+    side_left_45:   { pos: [-11.8, 2.05, 11.4],  target: [-0.8, 2.35, 2.4],   building: true,  ceiling: true,  fov: 48 },
+    side_right_45:  { pos: [12.4, 2.10, 12.6],   target: [-1.2, 2.25, 2.6],   building: true,  ceiling: true,  fov: 48 },
+    side_east_wall: { pos: [78.0, 28.0, 26.0],   target: [32.0, 26.0, -9.0],  building: true,  ceiling: true,  fov: 44 },
     totem_closeup:  { pos: [-4.20, 1.15, 11.75], target: [-5.40, 0.78, 7.55], building: true,  ceiling: true,  fov: 44 },
     cutaway:        { pos: [0.0, 42.0, 44.0],    target: [0.0, 0.5, -12.0],   building: false, ceiling: false, fov: 48 },
     warehouse_east: { pos: [26.5, 19.5, 13.5],   target: [25.0, 1.0, -13.5],  building: false, ceiling: false, fov: 48 },
